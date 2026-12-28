@@ -10,8 +10,8 @@ android {
         applicationId 'kr.yunpyo.boardgame.etchinstone'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName "1.1.0"
+        versionCode 3
+        versionName "1.2.0"
     }
 
     // 저장소에 포함된 debug keystore 로 서명한다 (로컬 빌드·GitHub Actions 동일 서명 → 업그레이드 설치 가능)

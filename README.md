@@ -20,15 +20,16 @@
 
 | 앱 이름 | 패키지명 | APK 파일 | 원본 미니앱 | www 용량 |
 | --- | --- | --- | --- | --- |
-| 에친스톤의 용들 | `kr.yunpyo.boardgame.etchinstone` | `dragons-of-etchinstone.apk` | `mini-apps/dragons-of-etchinstone` | 1.2 MB (html 136 KB + assets 1.04 MB) · **v1.1.0 (versionCode 2)** |
+| 에친스톤의 용들 | `kr.yunpyo.boardgame.etchinstone` | `dragons-of-etchinstone.apk` | `mini-apps/dragons-of-etchinstone` | 1.2 MB (html 138 KB + assets 1.04 MB) · **v1.2.0 (versionCode 3)** |
 
 - 프로젝트 위치: `dragons-of-etchinstone/` (독립 Gradle 프로젝트 — `apps/` 3종과 같은 구조·같은 debug keystore 서명, 같은 `gradle assembleDebug` 빌드).
 - 세로 화면(portrait) 전용 핸드폰 최적화로 제작된 《에친스톤의 용들》(Dragons of Etchinstone 팬 구현) 미니앱 사본(`assets/www/index.html` + 일러스트 10장)을 그대로 탑재했습니다. 권한 0건(완전 오프라인), 세로 고정.
+- **v1.2.0 (2026-12-28)**: 예측 패널의 `전투 피해 true` 표시를 실제 전투 피해 수치로 수정(원거리 선제 피해·총 피해 합산 포함), 로그·모달 문구 점검. 같은 debug keystore 서명이라 기존 v1.1.0 위에 업그레이드 설치됩니다.
 - **v1.1.0 (2026-12-28)**: 행동 세트 슬롯과 손패 역할 버튼 바의 표시 순서를 `원소 · 주문 · 증폭`으로 교체(내부 역할 인덱스·저장 데이터는 그대로). 같은 debug keystore 서명이라 기존 v1.0.0 위에 업그레이드 설치됩니다.
 - 빌드: `cd dragons-of-etchinstone && gradle assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
 - 직링크: `https://github.com/PYOSSAM/apk/raw/main/releases/dragons-of-etchinstone.apk`
 
-공통: `compileSdk 34` · `targetSdk 34` · `minSdk 24` (Android 7.0+) · `versionCode 1` · `versionName "1.0.0"` (에친스톤의 용들만 v1.1.0 · versionCode 2) · 세로 고정(`android:screenOrientation="portrait"`) · 외부 라이브러리 없음(순수 Java + 표준 SDK).
+공통: `compileSdk 34` · `targetSdk 34` · `minSdk 24` (Android 7.0+) · `versionCode 1` · `versionName "1.0.0"` (에친스톤의 용들만 v1.2.0 · versionCode 3) · 세로 고정(`android:screenOrientation="portrait"`) · 외부 라이브러리 없음(순수 Java + 표준 SDK).
 
 ## 폴더 구조
 

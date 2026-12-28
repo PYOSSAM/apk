@@ -764,10 +764,10 @@ var DOECore = (function () {
         terminal(g, false, '최종 여정에서 목표에 닿지 못했습니다.');
         return p;
       }
-      logPush(g, '최종 여정', '이동 ' + p.power + ' — ' + (p.tierIdx + 1) + '단계 · 시간 손실 ' + p.time, 'tier');
+      var over = Math.max(0, p.time - g.deck.length);
+      logPush(g, '최종 여정', '이동 ' + p.power + ' — ' + (p.tierIdx + 1) + '단계 · 시간 손실 ' + p.time + (over > 0 ? ' · 덱 부족 ' + over + ' → 최종 적 피해에 가산' : ''), 'tier');
       g.discard.push.apply(g.discard, g.hand);
       g.hand = [];
-      var over = Math.max(0, p.time - g.deck.length);
       var dd = g.deck.splice(0, p.time);
       g.discard.push.apply(g.discard, dd);
       g.hand = g.deck.splice(0);
@@ -785,7 +785,7 @@ var DOECore = (function () {
         return p;
       }
       var totalDmg = p.damage + g.pendingOverflow;
-      logPush(g, '최종 적', '공격 ' + p.power + ' — HP ' + (p.tierIdx + 1) + '단계 · 선제 ' + (p.early ? '패배(+' + p.earlyDmg + ')' : '승리') + ' · 피해 ' + totalDmg, p.outcome);
+      logPush(g, '최종 적', '공격 ' + p.power + ' — HP ' + (p.tierIdx + 1) + '단계 · 선제 ' + (p.early ? '패배 → 초기 피해 ' + p.earlyDmg : '승리') + ' · 전투 피해 ' + p.combatDmg + ' · 총 피해 ' + totalDmg, p.outcome);
       g.damage = totalDmg;
       g.damageElement = p.damageElement;
       g.damageKind = 'dragon';
@@ -809,14 +809,20 @@ var DOECore = (function () {
     g.hurt = [];
     g.ko = false;
     g.poison = p.poisonHits;
+    // 다음 조우가 없으면 독 피해는 다음 손패 대신 지금 피해에 합산된다 (로그에도 최종 피해를 적는다)
+    var poisonAdded = 0;
+    if (g.poison > 0 && nextRegionDue(g)) { poisonAdded = g.poison; g.damage += g.poison; g.poison = 0; }
     var txt;
+    var extraTxt = (overflow > 0 ? ' (덱 부족 +' + overflow + ' 포함)' : '') + (poisonAdded > 0 ? ' (독 +' + poisonAdded + ' 포함)' : '');
     if (enc.kind === 'journey') {
-      txt = '이동 ' + p.power + '/' + p.target + ' — ' + outKo(p.outcome) + ' · XP ' + p.xp + (p.time ? ' · 시간 손실 ' + p.time : '') + (g.damage ? ' · 피해 ' + g.damage : '');
+      txt = '이동 ' + p.power + '/' + p.target + ' — ' + outKo(p.outcome) + ' · XP ' + p.xp + (p.time ? ' · 시간 손실 ' + p.time : '') + (g.damage ? ' · 피해 ' + g.damage + extraTxt : '');
     } else {
-      txt = '공격 ' + p.power + '/' + p.target + ' — ' + outKo(p.outcome) + ' · XP ' + p.xp + (p.early ? ' · 선제 패배' : '') + (p.combat ? ' · 전투 피해' : '') + ' → 피해 ' + g.damage + ' (선제권 ' + p.initiative + ' vs ' + enc.init + ')';
+      var dmgTxt = '';
+      if (p.early) dmgTxt += (p.initiative < enc.init ? ' · 선제 패배 → 선제 피해 ' + p.earlyDmg : ' · 원거리 선제 피해 ' + p.earlyDmg);
+      if (p.combat) dmgTxt += ' · 전투 피해 ' + p.combatDmg;
+      txt = '공격 ' + p.power + '/' + p.target + ' — ' + outKo(p.outcome) + ' · XP ' + p.xp + dmgTxt + ' → 피해 ' + g.damage + extraTxt + ' (선제권 ' + p.initiative + ' vs ' + enc.init + ')';
     }
     logPush(g, enc.name + ' · ' + (enc.kind === 'journey' ? '여정' : '적'), txt, p.outcome);
-    if (g.poison > 0 && nextRegionDue(g)) { g.damage += g.poison; g.poison = 0; }
     if (g.damage > 0) g.phase = 'damage';
     else { g.damageKind = null; g.phase = 'upgrade'; }
     return p;
@@ -1311,7 +1317,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
         '<div class="stat"><span>초기 피해</span><b>' + dr.early.value + '<i class="el">' + EL_ICON[dr.early.element] + '</i></b></div>' +
         '<div class="stat"><span>방어</span><b>' + armorText(dr.armor) + '</b></div>' +
         '<div class="stat"><span>남은 손패</span><b>' + g.hand.length + '장</b></div>' +
-        '<div class="stat"><span>남은 피해</span><b>' + (p.damage + g.pendingOverflow) + '</b></div>' +
+        '<div class="stat"><span>남은 피해</span><b>' + (p.tierIdx >= 0 ? (p.damage + g.pendingOverflow) : 0) + '</b></div>' +
       '</div>';
       html += '<div class="tiers">' + dr.hp.map(function (t, i) {
         return '<div class="tier' + (p.tierIdx === i ? ' on' : '') + '"><span>HP ' + t[0] + '↑</span><b>피해 ' + t[1].value + EL_ICON[t[1].element] + '</b></div>';
@@ -1411,9 +1417,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
       var steep = enc.peril === 'steep' && p.reserve != null;
       var oc = p.outcome === 'complete' ? 'ok' : p.outcome === 'narrow' ? 'warn' : 'bad';
       main = '이동 <b>' + p.power + '</b> / 목표 <b>' + p.target + '</b> <span class="verdict ' + oc + '">' + C.outKo(p.outcome) + '</span>';
+      var jOver = Math.max(0, p.time - g.deck.length);
+      var jTotal = p.damage + jOver;
       if (p.xp > 0) sub.push('XP +' + p.xp);
       if (p.time > 0) sub.push('시간 손실 <b>' + p.time + '</b>');
-      if (p.damage > 0) sub.push('피해 <b>' + p.damage + '</b>');
+      if (jTotal > 0) sub.push('총 피해 <b>' + jTotal + '</b>' + (jOver > 0 ? ' (덱 부족 +' + jOver + ')' : ''));
       if (steep) sub.push('험준: 목표 +' + p.reserveBoost);
       if (p.bonusApplied) sub.push('여정 보너스(예비 ★) +' + p.reserveBoost);
       if (enc.hard === 'storm' && p.time > 0) sub.push('폭풍: 시간 손실만큼 피해');
@@ -1423,25 +1431,45 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
       main = '총 이동 <b>' + p.power + '</b> — ' + (p.tierIdx < 0 ? '<span class="verdict bad">최저 목표 ' + p.target + ' 미달 · 즉시 패배</span>' : '<span class="verdict info">' + (p.tierIdx + 1) + '단계 돌파 · 시간 손실 ' + p.time + '</span>');
       if (p.bonusApplied) sub.push('여정 보너스(예비 ★) +' + p.reserveBoost);
       sub.push('세트별: ' + p.sets.map(function (s, i) { return '세트' + (i + 1) + ' ' + (s.valid ? s.value : 0); }).join(' · '));
+      var fOver = Math.max(0, p.time - g.deck.length);
+      if (p.tierIdx >= 0 && fOver > 0) sub.push('덱 부족분 ' + fOver + ' → 최종 적 피해에 가산');
     } else if (!p.journey && !p.isDragon) {
       var oc3 = p.outcome === 'complete' ? 'ok' : p.outcome === 'narrow' ? 'warn' : 'bad';
       main = '공격 <b>' + p.power + '</b>' + (p.armorReduce ? ' <small>(방어 −' + p.armorReduce + ')</small>' : '') + ' / HP <b>' + p.target + '</b> <span class="verdict ' + oc3 + '">' + C.outKo(p.outcome) + '</span>';
       var initWin = p.initiative >= enc.init;
-      sub.push('선제권 <b>' + p.initiative + '</b> vs ' + enc.init + ' — ' + (initWin ? '<span style="color:#86efac">선제 승리</span>' : '<span style="color:#fca5a5">선제 패배 → 선제 피해 ' + enc.atk + (p.hard === 'ambush' ? '×2' : '') + '</span>'));
+      var rangedHit = enc.ability === 'ranged' && !(g.evade && p.reserve != null);
+      var initSpan = initWin
+        ? '<span style="color:#86efac">선제 승리</span>' + (rangedHit ? ' · <span style="color:#fca5a5">원거리 → 선제 피해 ' + p.earlyDmg + '</span>' : '')
+        : '<span style="color:#fca5a5">선제 패배 → 선제 피해 ' + p.earlyDmg + '</span>';
+      sub.push('선제권 <b>' + p.initiative + '</b> vs ' + enc.init + ' — ' + initSpan);
       if (p.xp > 0) sub.push('XP +' + p.xp);
-      if (p.combat) sub.push('전투 피해 ' + p.combat);
+      if (p.combat) sub.push('전투 피해 ' + p.combatDmg);
       if (p.time > 0) sub.push('시간 손실 <b>' + p.time + '</b>');
-      if (p.poisonHits > 0) sub.push('독 피해 ' + p.poisonHits + ' → 다음 손패');
-      if (p.discardReserve) sub.push('예비 카드 폐기');
+      var eOver = Math.max(0, p.time - g.deck.length);
+      var eKept = (p.reserve != null && !p.discardReserve) ? 1 : 0;
+      var eRegionEnds = Math.max(0, g.deck.length - p.time) + eKept < 5;
+      var ePoisonNow = (p.poisonHits > 0 && eRegionEnds) ? p.poisonHits : 0;
+      if (p.poisonHits > 0) sub.push('독 피해 ' + p.poisonHits + (ePoisonNow ? ' → 지역 종료라 현재 피해에 합산' : ' → 다음 손패'));
+      if (enc.ability === 'ranged' && g.evade) {
+        sub.push(p.reserve != null ? '원거리 무시: 예비 카드 폐기' : '원거리 무시: 예비 카드가 없어 효력 없음');
+      } else if (p.discardReserve) {
+        sub.push('동결: 예비 카드 폐기');
+      }
       if (p.early && p.hard === 'ambush') sub.push('매복: 선제 피해 2배');
-      if (g.evade && enc.ability === 'ranged') sub.push('원거리 무시 적용 중');
+      var eTotal = p.damage + eOver + ePoisonNow;
+      if (eTotal > 0) sub.push('총 피해 <b>' + eTotal + '</b>' + (eOver > 0 ? ' (덱 부족 +' + eOver + ')' : '') + (ePoisonNow > 0 ? ' (독 +' + ePoisonNow + ')' : ''));
     } else {
       var oc4 = p.tierIdx < 0 ? 'bad' : 'info';
       main = '총 공격 <b>' + p.power + '</b>' + (p.armorReduce ? ' <small>(방어 −' + p.armorReduce + ')</small>' : '') + ' — ' +
         (p.tierIdx < 0 ? '<span class="verdict bad">HP ' + p.target + ' 미달 · 즉시 패배</span>' : '<span class="verdict info">HP ' + (p.tierIdx + 1) + '단계 · 전투 피해 ' + p.combatDmg + '</span>');
       var dr = C.DRAGONS[g.dragon];
-      sub.push('총 선제권 <b>' + p.initiative + '</b> vs ' + dr.init + ' — ' + (p.early ? '<span style="color:#fca5a5">패배 → 초기 피해 ' + p.earlyDmg + '</span>' : '<span style="color:#86efac">승리</span>'));
-      if (p.tierIdx >= 0) sub.push('총 피해 <b>' + (p.damage + g.pendingOverflow) + '</b>' + (g.pendingOverflow ? ' (여정 넘침 +' + g.pendingOverflow + ')' : ''));
+      var dInitWin = p.initiative >= dr.init;
+      if (p.tierIdx >= 0) {
+        sub.push('총 선제권 <b>' + p.initiative + '</b> vs ' + dr.init + ' — ' + (dInitWin ? '<span style="color:#86efac">승리</span>' : '<span style="color:#fca5a5">패배 → 초기 피해 ' + p.earlyDmg + '</span>'));
+        sub.push('총 피해 <b>' + (p.damage + g.pendingOverflow) + '</b>' + (g.pendingOverflow ? ' (여정 넘침 +' + g.pendingOverflow + ')' : ''));
+      } else {
+        sub.push('총 선제권 <b>' + p.initiative + '</b> vs ' + dr.init + ' — ' + (dInitWin ? '<span style="color:#86efac">승리</span>' : '<span style="color:#fca5a5">패배</span>'));
+      }
       if (p.enhancedColors.length) sub.push('강화 공격 원소: ' + p.enhancedColors.map(function (c) { return EL_ICON[c]; }).join(' '));
     }
     var readyTxt = C.ready(g);
@@ -1464,7 +1492,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
     });
     var enough = maxSoak >= g.damage;
     return '<section class="dmgpanel">' +
-      '<div class="dmg-head"><span class="dmg-label">' + (g.damageKind === 'poison' ? '☠ 독 피해' : '받은 피해') + '</span><b class="dmg-num">' + g.damage + '</b>' + elChip(g.damageElement) + '</div>' +
+      '<div class="dmg-head"><span class="dmg-label">' + (g.damageKind === 'poison' ? '☠ 독 피해' : '받은 피해') + '</span><b class="dmg-num">' + g.damage + '</b>' + (g.damageKind === 'poison' ? '<span class="echip el-neutral">독</span>' : elChip(g.damageElement)) + '</div>' +
       '<p class="dmg-help">손패 카드를 눌러 <b>레벨을 1 낮추고</b> 그 카드의 방어력으로 피해를 흡수하세요. <b>적 공격 원소와 같은 방어 원소는 ' + (g.glass ? '+1' : '2배') + '</b>, 카드마다 이번 피해에서 한 번만!</p>' +
       (enough
         ? '<div class="ok-box">남은 카드로 모두 흡수 가능 (최대 ' + maxSoak + ')</div>'
