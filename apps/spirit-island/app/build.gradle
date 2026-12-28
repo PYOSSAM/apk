@@ -14,9 +14,20 @@ android {
         versionName "1.0.0"
     }
 
+    // 저장소에 포함된 debug keystore 로 서명한다 (로컬 빌드·GitHub Actions 동일 서명 → 업그레이드 설치 가능)
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('../../signing/debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled false
+            signingConfig signingConfigs.debug
         }
         release {
             minifyEnabled false

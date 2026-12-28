@@ -23,6 +23,7 @@
 ```
 .
 ├─ .github/workflows/build-apks.yml   # GitHub Actions: 3개 앱 assembleDebug → APK 아티팩트(+태그 시 Release)
+├─ signing/debug.keystore             # 모든 앱 공통 debug 서명 키 (비밀번호 android)
 ├─ apps/
 │  ├─ root/                           # 독립 Gradle 프로젝트 (settings.gradle · build.gradle · app/)
 │  │  └─ app/src/main/
@@ -43,7 +44,7 @@
 - `main`에 푸시하거나 Actions 탭에서 **Build APKs → Run workflow**를 실행하면 `ubuntu-latest`에서 3개 앱을 병렬 빌드합니다.
 - 결과물: 아티팩트 `root-boardgame-apk`, `spirit-island-apk`, `gloomhaven-jotl-apk` (각각 `<이름>.apk` 1개).
 - `v*` 태그를 푸시하거나 `workflow_dispatch`의 `release=true`로 실행하면 같은 APK를 **GitHub Release**에도 첨부합니다.
-- 서명: Android 기본 debug keystore(자동 생성)로 서명 → 폰에서 바로 사이드로드 설치 가능. Actions 캐시로 keystore를 유지해 이후 빌드도 같은 키로 서명되도록 했습니다.
+- 서명: 저장소의 `signing/debug.keystore`(debug 전용 키, 비밀번호 `android` · alias `androiddebugkey`)로 서명합니다. 로컬 빌드와 GitHub Actions 빌드가 **같은 키**로 서명되어 폰에서 바로 사이드로드·업그레이드 설치가 됩니다.
 
 ```bash
 gh workflow run build-apks.yml            # 또는 main에 push
@@ -65,7 +66,7 @@ Gradle 래퍼(`gradlew`)는 저장소에 넣지 않았습니다. CI는 `gradle/a
 1. `root-boardgame.apk` · `spirit-island.apk` · `gloomhaven-jotl.apk` 중 원하는 파일을 폰으로 옮깁니다(또는 GitHub Release/아티팩트 링크에서 내려받기).
 2. 파일 관리자에서 APK를 눌러 설치합니다. 처음이면 **설정 → 출처를 알 수 없는 앱 설치 허용**(파일 관리자/브라우저)을 켭니다.
 3. 설치 후 홈 화면의 아이콘(루트=고양이 기사, 정령섬=숲의 거인 정령, 사자의 턱=레드 가드)을 눌러 실행합니다.
-4. 진행 상황은 WebView `localStorage`에 자동 저장됩니다(앱을 지우면 함께 삭제). 두 번 빌드한 APK를 서로 덮어쓰려면 같은 서명이어야 합니다(위 캐시 사용).
+4. 진행 상황은 WebView `localStorage`에 자동 저장됩니다(앱을 지우면 함께 삭제). 이후 다시 빌드한 APK는 같은 키(`signing/debug.keystore`)로 서명되므로 그대로 덮어써 업그레이드할 수 있습니다.
 
 뒤로가기 버튼: 게임 안에서 되돌아갈 화면이 있으면 뒤로, 없으면 “한 번 더 누르면 앱이 종료됩니다” 안내 후 종료합니다.
 
