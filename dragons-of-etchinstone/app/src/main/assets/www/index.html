@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12100E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="에친스톤의 용들 — 1인용 솔로 카드게임 (Dragons of Etchinstone 팬 구현, 완전 오프라인)">
+<title>에친스톤의 용들</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312100E'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle'%3E%F0%9F%90%89%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#12100E; --panel:#1C1917; --card:#292524; --card2:#322d29; --line:#423b35;
+  --text:#F5F0E8; --muted:#A8A29E; --gold:#D4AF37; --gold2:#F1D27A; --dmg:#EF4444; --ok:#4ADE80; --warn:#FBBF24;
+  --fire:#F97316; --fire-bg:#5c2310; --water:#38BDF8; --water-bg:#0b3a59; --lightning:#FACC15; --lightning-bg:#5a330f;
+  --shadow:#A78BFA; --shadow-bg:#3b1a70; --neutral:#C4BDB5; --neutral-bg:#3a3531;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%; margin:0; background:#0b0a09; color:var(--text);
+  font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Roboto",sans-serif;
+  font-size:14px; line-height:1.35; overscroll-behavior:none;}
+body{overflow:hidden;}
+button{font-family:inherit;}
+.hidden{display:none !important;}
+#app{position:fixed; inset:0; max-width:520px; margin:0 auto; background:var(--bg); overflow:hidden;
+  box-shadow:0 0 0 1px #1f1b18, 0 0 60px rgba(0,0,0,.8);}
+@media (min-width:560px){ #app{border-left:1px solid #211d1a; border-right:1px solid #211d1a;} }
+.screen{position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden;}
+#scr-game{background:#12100E url('assets/journey_bg.jpg') center / cover no-repeat;}
+#scr-game:before{content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(18,16,14,.80) 0%, rgba(18,16,14,.90) 55%, rgba(18,16,14,.96) 100%); pointer-events:none;}
+#scr-game > *{position:relative; flex-shrink:0;}
+#scr-game > #gmain{flex:1 1 auto; min-height:0;}
+#scr-game > #topbar, #scr-game > #statstrip, #scr-game > #actionbar, #scr-game > #handpanel{background-color:rgba(18,16,14,.94);}
+#scr-game > #handpanel{background-color:rgba(18,16,14,.97);}
+
+/* ---------- 공통 버튼 ---------- */
+.btn{min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text);
+  font-weight:700; font-size:14px; padding:0 14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; line-height:1.15;}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:linear-gradient(180deg,#ecc964,#b8862e); color:#1a1408; border-color:#f1d27a;}
+.btn.ghost{background:transparent; color:var(--muted);}
+.btn.danger{background:#3b1212; border-color:#7f1d1d; color:#fecaca;}
+.btn.small{font-size:12.5px; min-height:44px; padding:0 10px; border-radius:10px;}
+.btn.tiny{font-size:12px; min-height:44px; min-width:44px; padding:0 10px; border-radius:9px;}
+.btn.big{min-height:56px; font-size:16.5px; flex-direction:column; gap:1px;}
+.btn.big small{font-size:11.5px; font-weight:600; opacity:.85;}
+.btn:disabled{opacity:.42; cursor:default;}
+.btn:disabled:active{transform:none;}
+.chipbtn{min-height:44px; padding:0 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); font:inherit; font-size:12px; font-weight:700;}
+.chipbtn.on{background:var(--gold); color:#1a1408; border-color:var(--gold2);}
+.muted{color:var(--muted);}
+.gold{color:var(--gold2);}
+
+/* ---------- 원소 색 ---------- */
+.el-fire{--el:var(--fire); --el-bg:var(--fire-bg); --el-txt:#ffd3bd;}
+.el-water{--el:var(--water); --el-bg:var(--water-bg); --el-txt:#bfe9ff;}
+.el-lightning{--el:var(--lightning); --el-bg:var(--lightning-bg); --el-txt:#fff0a8;}
+.el-shadow{--el:var(--shadow); --el-bg:var(--shadow-bg); --el-txt:#e2d4ff;}
+.el-neutral{--el:var(--neutral); --el-bg:var(--neutral-bg); --el-txt:#e7e2da;}
+.echip{display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:999px; font-size:11.5px; font-weight:800;
+  background:var(--el-bg); color:var(--el-txt); border:1px solid var(--el); white-space:nowrap;}
+.edot{display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--el); vertical-align:middle;}
+
+/* ---------- 타이틀 ---------- */
+#scr-title{justify-content:flex-end;}
+.title-bg{position:absolute; inset:0; background-size:cover; background-position:52% 24%; background-repeat:no-repeat;}
+.title-shade{position:absolute; inset:0; background:linear-gradient(180deg, rgba(18,16,14,.06) 0%, rgba(18,16,14,.32) 30%, rgba(18,16,14,.86) 62%, #12100E 96%);}
+.title-inner{position:relative; padding:18px 20px calc(18px + var(--safe-b)); display:flex; flex-direction:column; gap:8px;}
+.title-kicker{font-size:12px; letter-spacing:.12em; color:var(--gold2); font-weight:700; text-shadow:0 1px 4px #000;}
+.title-main{margin:0; font-family:Georgia,"Noto Serif KR","Nanum Myeongjo",serif; font-size:42px; line-height:1.08; font-weight:900;
+  color:#f7e6b0; text-shadow:0 2px 0 #2a1d06, 0 6px 22px rgba(0,0,0,.85); letter-spacing:-.01em;}
+.title-sub{font-family:Georgia,serif; font-size:15px; font-style:italic; color:#e8dcc2; letter-spacing:.04em; text-shadow:0 1px 4px #000;}
+.title-desc{font-size:13px; color:#d6cfc7; margin-bottom:8px; text-shadow:0 1px 4px #000;}
+.title-btns{display:flex; flex-direction:column; gap:8px;}
+.title-foot{margin-top:6px; font-size:11px; color:#8d857c; text-align:center; line-height:1.4;}
+
+/* ---------- 세팅 ---------- */
+#scr-setup{overflow:hidden;}
+.setup-head{display:flex; align-items:center; gap:8px; padding:calc(8px + var(--safe-t)) 10px 8px; border-bottom:1px solid #2b2622; background:rgba(18,16,14,.98);}
+.setup-head h2{margin:0; font-size:17px; flex:1;}
+.setup-body{flex:1; overflow-y:auto; padding:10px 12px 16px; -webkit-overflow-scrolling:touch;}
+.setup-sec{margin-bottom:14px;}
+.setup-sec h3{margin:0 0 6px; font-size:13px; color:var(--gold2); letter-spacing:.03em;}
+.dragon-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.dragon-opt{position:relative; border-radius:14px; border:1.5px solid var(--line); overflow:hidden; background:#1b1714; color:var(--text);
+  text-align:left; padding:0; cursor:pointer; display:flex; flex-direction:column; min-height:150px;}
+.dragon-opt .dart{position:absolute; inset:0; background-size:cover; background-position:center 30%; opacity:.42;}
+.dragon-opt .dbody{position:relative; padding:8px 9px; background:linear-gradient(180deg, rgba(18,16,14,.05), rgba(18,16,14,.9)); display:flex; flex-direction:column; gap:2px; flex:1; justify-content:flex-end;}
+.dragon-opt .dname{font-size:15px; font-weight:900;}
+.dragon-opt .den{font-size:11px; color:var(--muted);}
+.dragon-opt .dstat{font-size:11.5px; color:#e7ded4; line-height:1.35; margin-top:2px;}
+.dragon-opt.sel{border-color:var(--gold); box-shadow:0 0 0 2px var(--gold) inset;}
+.dragon-opt.sel:after{content:"✔ 선택"; position:absolute; top:6px; right:6px; background:var(--gold); color:#1a1408; font-size:11px; font-weight:900; padding:1px 6px; border-radius:999px;}
+.diff-list{display:flex; flex-direction:column; gap:6px;}
+.diff-opt{display:flex; align-items:center; gap:8px; text-align:left; min-height:46px; padding:6px 10px; border-radius:11px; border:1.5px solid var(--line); background:var(--card); color:var(--text); cursor:pointer;}
+.diff-opt b{font-size:13.5px; min-width:62px;}
+.diff-opt span{font-size:11.5px; color:var(--muted);}
+.diff-opt.sel{border-color:var(--gold); background:#2c2415;}
+.diff-opt.sel b{color:var(--gold2);}
+.var-row{display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:11px; border:1.5px solid var(--line); background:var(--card); margin-bottom:6px; cursor:pointer; min-height:48px;}
+.var-row .vchk{width:22px; height:22px; border-radius:6px; border:1.5px solid #78716c; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; color:#1a1408;}
+.var-row.on .vchk{background:var(--gold); border-color:var(--gold2);}
+.var-row b{font-size:13px; display:block;} .var-row span{font-size:11.5px; color:var(--muted);}
+.setup-foot{display:flex; gap:8px; padding:8px 12px calc(10px + var(--safe-b)); border-top:1px solid #2b2622; background:rgba(18,16,14,.98);}
+.setup-foot .btn.primary{flex:1; min-height:50px; font-size:15.5px;}
+
+/* ---------- 게임: 상단 ---------- */
+#topbar{display:flex; align-items:center; gap:6px; padding:calc(4px + var(--safe-t)) 6px 4px; background:rgba(18,16,14,.98); border-bottom:1px solid #2b2622; min-height:44px;}
+#topbar .iconbtn{width:44px; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:17px; font-weight:800; cursor:pointer; flex:0 0 auto;}
+#loc{flex:1; font-size:14px; font-weight:800; display:flex; align-items:center; gap:6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
+#loc .lochip{font-size:11px; font-weight:800; background:var(--card); border:1px solid var(--line); color:var(--gold2); border-radius:999px; padding:1px 7px;}
+#statstrip{display:flex; align-items:center; gap:4px 10px; padding:3px 10px 4px; font-size:11.5px; color:var(--muted); background:rgba(18,16,14,.98); border-bottom:1px solid #211d1a; flex-wrap:wrap; min-height:26px;}
+#statstrip b{color:var(--text); font-size:12.5px; font-variant-numeric:tabular-nums;}
+#statstrip .mini-variant{font-size:11px; color:#c4b5fd;}
+
+#gmain{flex:1; overflow-y:auto; overflow-x:hidden; padding:8px 8px 4px; -webkit-overflow-scrolling:touch;}
+
+/* ---------- 조우 패널 ---------- */
+.encpanel{position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#1b1714; margin-bottom:8px;}
+.enc-bg{position:absolute; inset:0; background-size:cover; background-position:center 35%; opacity:.32;}
+.enc-body{position:relative; padding:9px 11px 10px; background:linear-gradient(180deg, rgba(18,16,14,.2) 0%, rgba(18,16,14,.72) 46%, rgba(18,16,14,.9) 100%);}
+.enc-top{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+.region-label{font-size:11.5px; color:#d8cfc4; letter-spacing:.02em; font-weight:700; text-shadow:0 1px 3px #000; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
+.enc-type{flex:0 0 auto; font-size:12.5px; font-weight:900; padding:3px 10px; border-radius:999px; border:1px solid; white-space:nowrap;}
+.enc-type.enemy{color:#fecaca; border-color:#b91c1c; background:rgba(127,29,29,.62);}
+.enc-type.journey{color:#bbf7d0; border-color:#15803d; background:rgba(20,83,45,.62);}
+.enc-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:7px;}
+.enc-stats.four{grid-template-columns:repeat(4,1fr);}
+.enc-stats.four .stat{padding:4px 5px;}
+.enc-stats.four .stat b{font-size:16px;}
+.stat{background:rgba(28,25,23,.86); border:1px solid var(--line); border-radius:10px; padding:4px 7px; display:flex; flex-direction:column; min-width:0;}
+.stat span{font-size:11px; color:var(--muted); white-space:nowrap;}
+.stat b{font-size:17px; font-variant-numeric:tabular-nums; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.stat.hp{border-color:#7f1d1d; background:rgba(69,10,10,.55);} .stat.hp b{color:#fecaca; font-size:20px;}
+.stat .el{font-style:normal; font-size:13px; margin-left:2px;}
+.enc-key{margin-top:6px; font-size:11.5px; color:var(--muted); line-height:1.3;} .enc-key b{color:var(--text);}
+.enc-note{font-size:11.5px; color:#d9d2c9; margin-top:5px; line-height:1.35;}
+.hardship{margin-top:6px; font-size:11.5px; color:#fed7aa; background:rgba(124,45,18,.5); border:1px solid #9a3412; border-radius:8px; padding:5px 8px; line-height:1.3;}
+.enc-actions{margin-top:7px; display:flex; gap:6px; flex-wrap:wrap;}
+.tiers{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:7px;}
+.tier{background:rgba(28,25,23,.86); border:1px solid var(--line); border-radius:10px; padding:5px 4px; text-align:center; display:flex; flex-direction:column; gap:1px; min-width:0;}
+.tier span{font-size:11px; color:var(--muted);} .tier b{font-size:13.5px; font-variant-numeric:tabular-nums;} .tier small{font-size:11px; color:var(--muted); line-height:1.2;}
+.tier.on{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset; background:rgba(212,175,55,.16);}
+.tier.on span{color:var(--gold2);}
+
+/* ---------- 역할 패널 ---------- */
+.actpanel{background:rgba(28,25,23,.94); border:1px solid var(--line); border-radius:14px; padding:7px 9px 8px; margin-bottom:8px;}
+.sec-title{font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-weight:700;}
+.sec-title small{font-size:11px; opacity:.8; font-weight:600;}
+.set-row{margin-bottom:5px;}
+.set-label{font-size:11.5px; color:var(--gold2); margin-bottom:3px; font-weight:800;}
+.slots{display:grid; grid-template-columns:repeat(3,1fr); gap:5px;}
+.slot{position:relative; min-height:76px; border-radius:12px; border:1.5px dashed #5b544d; background:rgba(41,37,36,.55); color:var(--text); padding:15px 4px 5px; display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer;}
+.slot.filled{border-style:solid; border-color:var(--el); background:linear-gradient(180deg, var(--el-bg), #1c1917 92%);}
+.slot.pickable{border-color:#a8a29e; box-shadow:0 0 0 1px rgba(212,175,55,.45);}
+.slot-empty{display:flex; flex-direction:column; align-items:center; gap:1px; color:#8a8279; font-size:12px; font-weight:700;}
+.slot-ic{font-size:18px; line-height:1;}
+.slot-tag{position:absolute; top:4px; left:6px; font-size:11px; color:#9a928a; letter-spacing:.02em; font-weight:800;}
+.slot.filled .slot-tag{color:#fff; opacity:.88;}
+.slot-card{display:flex; flex-direction:column; gap:2px; align-items:center; width:100%;}
+.sc-name{font-size:11.5px; font-weight:800; line-height:1.12; color:#fff;}
+.sc-val{font-size:14px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.15;}
+.sc-val small{font-size:11px; font-weight:700; color:var(--el-txt, #d6cfc7);}
+.sc-enh{color:var(--gold2);}
+.boost-toggle{display:flex; align-items:center; gap:6px; margin-top:5px; font-size:11.5px; color:var(--muted);}
+.boost-toggle .bt{min-height:44px; padding:0 10px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--muted); font:inherit; font-size:12px; font-weight:800; cursor:pointer;}
+.boost-toggle .bt.on{background:var(--gold); color:#1a1408; border-color:var(--gold2);}
+.extra-row{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;}
+
+/* ---------- 예측 패널 ---------- */
+.previewpanel{background:linear-gradient(180deg, rgba(41,37,36,.97), rgba(28,25,23,.98)); border:1px solid var(--line); border-radius:14px; padding:7px 10px 8px; margin-bottom:6px; position:sticky; bottom:0; z-index:5; box-shadow:0 -4px 14px rgba(0,0,0,.45);}
+.pv-main{font-size:14px; font-weight:800; display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px;}
+.pv-main b{font-size:20px; font-variant-numeric:tabular-nums; color:var(--gold2); line-height:1.1;}
+.pv-sub{font-size:11.5px; color:#d0c8be; margin-top:4px; line-height:1.4; display:flex; flex-wrap:wrap; gap:2px 10px;}
+.pv-sub b{color:var(--text); font-variant-numeric:tabular-nums;}
+.pv-hint{font-size:11.5px; color:#fcd34d; margin-top:4px;}
+.verdict{padding:2px 8px; border-radius:999px; font-size:12px; font-weight:900; white-space:nowrap;}
+.verdict.ok{background:rgba(34,197,94,.2); color:#86efac; border:1px solid #166534;}
+.verdict.warn{background:rgba(251,191,36,.16); color:#fcd34d; border:1px solid #92400e;}
+.verdict.bad{background:rgba(239,68,68,.2); color:#fca5a5; border:1px solid #7f1d1d;}
+.verdict.info{background:rgba(212,175,55,.16); color:var(--gold2); border:1px solid #78662a;}
+
+/* ---------- 피해/업그레이드 패널 ---------- */
+.dmgpanel,.uppanel{background:rgba(28,25,23,.96); border:1px solid var(--line); border-radius:14px; padding:10px 11px; margin-bottom:8px;}
+.dmgpanel{border-color:#7f1d1d; background:linear-gradient(180deg, rgba(69,10,10,.55), rgba(28,25,23,.96));}
+.dmg-head{display:flex; align-items:center; gap:8px;}
+.dmg-label{font-size:12px; font-weight:800; color:#fca5a5;}
+.dmg-num{font-size:34px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; line-height:1; text-shadow:0 0 14px rgba(239,68,68,.8);}
+.dmg-help,.up-help{font-size:12px; color:#e7ded4; margin:7px 0 6px; line-height:1.45;}
+.warn-box{font-size:11.5px; color:#fecaca; background:rgba(127,29,29,.55); border:1px solid #b91c1c; border-radius:8px; padding:5px 8px; line-height:1.35;}
+.ok-box{font-size:11.5px; color:#bbf7d0; background:rgba(20,83,45,.45); border:1px solid #15803d; border-radius:8px; padding:5px 8px;}
+.up-head{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:800;}
+.xp-num{font-size:28px; color:var(--gold2); font-variant-numeric:tabular-nums; line-height:1;}
+.up-extra{font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.4;}
+.up-extra b{color:var(--text);} .up-extra .bad{color:#fca5a5;}
+
+/* ---------- 선택 바 / 액션바 / 손패 ---------- */
+#selbar{padding:6px 8px calc(5px + 0px); background:rgba(41,37,36,.99); border-top:1px solid #57534e;}
+.selhead{display:flex; align-items:center; gap:6px; font-size:13px;}
+.selname{font-weight:900; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
+.selroles{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:5px;}
+.rolebtn{min-height:44px; border-radius:10px; border:1.5px solid var(--el,#57534e); background:var(--el-bg,#292524); color:#fff; font:inherit; font-weight:900; font-size:13px; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; padding:0 4px; white-space:nowrap;}
+.rolebtn:active{transform:scale(.97);}
+#actionbar{display:flex; align-items:center; gap:7px; padding:5px 8px; background:var(--bg);}
+#actionbar .btn.primary{flex:1; min-height:50px; font-size:15.5px; flex-direction:column; gap:0; line-height:1.12;}
+#actionbar .btn.primary.is-disabled{min-height:54px;}
+#actionbar .btn.primary .abar-reason{font-size:11px; font-weight:700; opacity:.9; display:block;}
+.rtag-h{font-size:11px; font-weight:900; background:var(--gold); color:#1a1408; border-radius:5px; padding:0 4px; line-height:16px; white-space:nowrap;}
+.rtag-h.alt{background:#57534e; color:#f5f0e8;}
+.abar-msg{flex:1; font-size:12.5px; color:#fcd34d; line-height:1.3; font-weight:700;}
+.abar-reason{font-size:11px; color:var(--muted); font-weight:500; display:block;}
+#handpanel{padding:6px 8px calc(7px + var(--safe-b)); background:rgba(18,16,14,.99); border-top:1px solid #2b2622;}
+.handgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+.handgrid.two-rows{gap:5px;}
+.hcard{position:relative; min-height:112px; border-radius:12px; border:1.5px solid var(--el,#57534e);
+  background:linear-gradient(180deg, var(--el-bg,#292524) 0%, #1c1917 88%); color:var(--text);
+  padding:5px 5px 4px; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:2px; overflow:hidden;
+  transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;}
+.handgrid.two-rows .hcard{min-height:98px; padding:4px 4px 3px;}
+.hcard .hrow1{display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:900; line-height:1;}
+.lvbadge{background:#0c0a09; border:1px solid var(--el); color:var(--gold2); border-radius:999px; padding:0 5px; font-size:11.5px; line-height:17px; font-weight:900;}
+.hname{font-size:12px; font-weight:900; line-height:1.14; word-break:keep-all; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+.hline{font-size:11.5px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.hline .e{color:var(--gold2);}
+.hstats{font-size:11px; color:#d9d2c9; font-variant-numeric:tabular-nums; margin-top:auto; display:flex; justify-content:space-between; gap:2px; white-space:nowrap;}
+.hcard.selected{transform:translateY(-4px); box-shadow:0 0 0 2px var(--gold), 0 6px 16px rgba(0,0,0,.6);}
+.hcard.assigned{opacity:.5;}
+.hcard.fusebottom{opacity:.38; border-style:dashed;}
+.hcard.fusetop{box-shadow:0 0 0 2px var(--gold2);}
+.hcard.dim{opacity:.3;}
+.hcard.hurt{opacity:.4;}
+.hcard.suggest{box-shadow:0 0 0 2px #fbbf24, 0 0 12px rgba(251,191,36,.35);}
+.hcard:disabled{opacity:.42; cursor:default;}
+.hflag{position:absolute; right:4px; bottom:4px; font-size:11px; font-weight:900; background:rgba(12,10,9,.86); border-radius:6px; padding:0 4px; color:var(--gold2);}
+.hflag.role{background:var(--gold); color:#1a1408;}
+.hflag.top{top:4px; right:4px; bottom:auto;}
+.hsoak{font-size:17px; font-weight:900; color:#fde68a; font-variant-numeric:tabular-nums; line-height:1.1; margin-top:auto;}
+.hsoak.over{color:#fca5a5;}
+.hsoak small{font-size:11px; font-weight:800; color:#bbf7d0;}
+.hcost{font-size:11.5px; font-weight:900; color:var(--gold2); margin-top:auto; line-height:1.2; word-break:keep-all;}
+.hcost.no{color:var(--muted);}
+
+#toast{position:fixed; left:50%; bottom:calc(120px + var(--safe-b)); transform:translateX(-50%); background:rgba(28,25,23,.97); border:1px solid var(--gold); color:var(--gold2);
+  padding:8px 14px; border-radius:999px; font-size:12.5px; font-weight:800; z-index:90; pointer-events:none; white-space:nowrap; box-shadow:0 6px 20px rgba(0,0,0,.6);}
+
+/* ---------- 모달 ---------- */
+#modal-root{position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.74); display:flex; align-items:center; justify-content:center; padding:12px; overflow-y:auto;}
+.modal-card{width:100%; max-width:430px; max-height:calc(100dvh - 24px - var(--safe-t)); overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:var(--panel); border:1px solid #4a443e; border-radius:16px; padding:14px 14px calc(14px + var(--safe-b)); box-shadow:0 14px 44px rgba(0,0,0,.7);}
+.m-head{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+.m-head h2{margin:0; font-size:18px; flex:1;}
+.m-close{width:44px; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:16px; font-weight:800; cursor:pointer; flex:0 0 auto;}
+.m-btn{width:100%; min-height:48px; margin-top:6px;}
+.m-note{font-size:12px; color:var(--muted); line-height:1.45;}
+.m-art{height:120px; border-radius:12px; background-size:cover; background-position:center 38%; border:1px solid var(--line); margin-bottom:8px;}
+.m-title-big{font-size:24px; font-weight:900; line-height:1.15; margin:0 0 4px;}
+.m-sub{font-size:12.5px; color:var(--muted); margin:0 0 8px; line-height:1.45;}
+.m-big{font-size:44px; text-align:center; margin:4px 0 0;}
+.m-score{font-size:30px; font-weight:900; color:var(--gold2); text-align:center; font-variant-numeric:tabular-nums; margin:2px 0 6px;}
+.m-row{display:flex; gap:8px; margin-top:10px;} .m-row .btn{flex:1;}
+
+/* 카드 상세 */
+.cd-top{display:flex; align-items:flex-start; gap:8px;}
+.cd-name{font-size:20px; font-weight:900; line-height:1.15; margin:0;}
+.cd-en{font-size:12px; color:var(--muted); font-family:Georgia,serif; font-style:italic;}
+.cd-lv{margin-left:auto; text-align:center; flex:0 0 auto;}
+.cd-lv b{display:block; font-size:28px; color:var(--gold2); line-height:1; font-variant-numeric:tabular-nums;}
+.cd-lv span{font-size:11px; color:var(--muted);}
+.orient{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:8px 0 6px;}
+.orient div{text-align:center; border-radius:8px; border:1px solid var(--line); padding:4px 0; font-size:11.5px; color:var(--muted); background:var(--card);}
+.orient div.on{border-color:var(--gold); color:#1a1408; background:var(--gold); font-weight:900;}
+.cd-grid{display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:6px 0;}
+.cd-cell{background:var(--card); border:1px solid var(--line); border-radius:9px; padding:5px 8px; display:flex; flex-direction:column;}
+.cd-cell span{font-size:11px; color:var(--muted);} .cd-cell b{font-size:14px; font-variant-numeric:tabular-nums;}
+.cd-cell.wide{grid-column:1 / -1;}
+.cd-note{font-size:11.5px; color:#d9d2c9; line-height:1.4; background:rgba(41,37,36,.6); border-radius:9px; padding:6px 8px; margin-top:4px;}
+.ladder{width:100%; border-collapse:collapse; margin-top:8px; font-size:11.5px; font-variant-numeric:tabular-nums;}
+.ladder th,.ladder td{border-bottom:1px solid #33302c; padding:4px 3px; text-align:center;}
+.ladder th{color:var(--muted); font-weight:700; font-size:11px;}
+.ladder tr.cur td{background:rgba(212,175,55,.15); color:var(--gold2); font-weight:800;}
+.ladder td:first-child{text-align:left; font-weight:800;}
+
+/* 규칙 */
+.rules{font-size:12.5px; line-height:1.5; color:#e7ded4;}
+.rules h3{font-size:13.5px; color:var(--gold2); margin:12px 0 4px; border-bottom:1px solid #3a342f; padding-bottom:3px;}
+.rules h4{font-size:12.5px; margin:8px 0 2px; color:#fff;}
+.rules p{margin:3px 0;} .rules ul{margin:3px 0; padding-left:16px;} .rules li{margin:2px 0;}
+.rules b{color:#fff;}
+.rules .rtag{display:inline-block; font-size:11px; font-weight:800; padding:0 5px; border-radius:5px; background:var(--card); border:1px solid var(--line); color:var(--gold2);}
+.rules .guide{border:1px solid #5b4a1e; background:rgba(212,175,55,.08); border-radius:10px; padding:7px 9px; margin:6px 0;}
+
+/* 설정/로그 */
+.setrow{display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid #2e2a26; font-size:13px;}
+.setrow:last-child{border-bottom:none;}
+.logitem{display:flex; flex-direction:column; gap:1px; padding:6px 0; border-bottom:1px solid #2b2724;}
+.logt{font-size:11.5px; color:var(--gold2); font-weight:800;} .logx{font-size:12px; color:#d9d2c9; line-height:1.35;}
+.train-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:8px;}
+.train-grid .hcard{min-height:96px;}
+
+/* 선택 카드 확대(모달) */
+@media (max-height:700px){
+  .hcard{min-height:102px;}
+  .title-main{font-size:36px;}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="scr-title" class="screen"></section>
+  <section id="scr-setup" class="screen hidden"></section>
+  <section id="scr-game" class="screen hidden">
+    <header id="topbar"></header>
+    <div id="statstrip"></div>
+    <main id="gmain"></main>
+    <div id="selbar" class="hidden"></div>
+    <div id="actionbar"></div>
+    <footer id="handpanel"></footer>
+  </section>
+</div>
+<div id="modal-root" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+var DOE_DATA = {"cards":[{"id":0,"name":"Rain of Blood","ko":"피의 비","el":"lightning","lv":{"1":{"cost":1,"init":2,"boost":1,"basic":["attack",3],"enh":["attack",6,"fire"],"armor":2,"armorEl":null,"enc":"enemy","encN":3,"hard":"hazards"},"2":{"cost":3,"init":3,"boost":1,"basic":["attack",5],"enh":["attack",8,"fire"],"armor":2,"armorEl":null,"enc":"enemy","encN":2,"hard":"none"},"3":{"cost":4,"init":3,"boost":2,"basic":["attack",6],"enh":["attack",11,"fire"],"armor":3,"armorEl":null,"enc":"enemy","encN":4,"hard":"none"},"4":{"cost":0,"init":4,"boost":3,"basic":["attack",7],"enh":["attack",14,"fire"],"armor":5,"armorEl":null,"enc":"enemy","encN":4,"hard":"none"}}},{"id":1,"name":"Fleet Footed","ko":"신속한 발놀림","el":"lightning","lv":{"1":{"cost":2,"init":5,"boost":1,"basic":["move",3],"enh":["move",5,"lightning"],"armor":2,"armorEl":null,"enc":"journey","encN":4,"hard":"none"},"2":{"cost":4,"init":5,"boost":2,"basic":["move",5],"enh":["move",9,"lightning"],"armor":3,"armorEl":null,"enc":"journey","encN":3,"hard":"night_travel"},"3":{"cost":6,"init":6,"boost":4,"basic":["move",6],"enh":["move",11,"lightning"],"armor":3,"armorEl":"lightning","enc":"journey","encN":4,"hard":"none"},"4":{"cost":0,"init":7,"boost":5,"basic":["move",8],"enh":["move",14,"lightning"],"armor":4,"armorEl":"lightning","enc":"journey","encN":2,"hard":"none"}}},{"id":2,"name":"Adapt","ko":"적응","el":"lightning","lv":{"1":{"cost":2,"init":2,"boost":2,"basic":["attack/move",2],"enh":["attack/move",3,"shadow"],"armor":1,"armorEl":null,"enc":"enemy","encN":3,"hard":"none"},"2":{"cost":3,"init":3,"boost":3,"basic":["attack/move",3],"enh":["attack/move",5,"shadow"],"armor":2,"armorEl":null,"enc":"enemy","encN":4,"hard":"none"},"3":{"cost":4,"init":4,"boost":4,"basic":["attack/move",4],"enh":["attack/move",7,"shadow"],"armor":3,"armorEl":null,"enc":"enemy","encN":2,"hard":"none"},"4":{"cost":0,"init":4,"boost":5,"basic":["attack/move",6],"enh":["attack/move",9,"shadow"],"armor":3,"armorEl":"shadow","enc":"enemy","encN":2,"hard":"hazards"}}},{"id":3,"name":"River Swiftness","ko":"강물의 속도","el":"lightning","lv":{"1":{"cost":2,"init":5,"boost":1,"basic":["move",2],"enh":["move",4,"water"],"armor":2,"armorEl":null,"enc":"journey","encN":4,"hard":"none"},"2":{"cost":4,"init":6,"boost":2,"basic":["move",3],"enh":["move",6,"water"],"armor":2,"armorEl":null,"enc":"journey","encN":1,"hard":"none"},"3":{"cost":5,"init":8,"boost":3,"basic":["move",5],"enh":["move",9,"water"],"armor":5,"armorEl":null,"enc":"journey","encN":2,"hard":"none"},"4":{"cost":0,"init":9,"boost":5,"basic":["move",8],"enh":["move",12,"water"],"armor":5,"armorEl":"water","enc":"journey","encN":4,"hard":"storm"}}},{"id":4,"name":"Burning Bridges","ko":"불타는 다리","el":"fire","lv":{"1":{"cost":2,"init":1,"boost":1,"basic":["move",2],"enh":["move",4,"fire"],"armor":1,"armorEl":null,"enc":"enemy","encN":2,"hard":"hazards"},"2":{"cost":4,"init":1,"boost":2,"basic":["move",3],"enh":["move",5,"fire"],"armor":1,"armorEl":null,"enc":"enemy","encN":1,"hard":"none"},"3":{"cost":5,"init":2,"boost":2,"basic":["move",4],"enh":["move",7,"fire"],"armor":2,"armorEl":"fire","enc":"enemy","encN":3,"hard":"none"},"4":{"cost":0,"init":3,"boost":3,"basic":["move",5],"enh":["move",9,"fire"],"armor":3,"armorEl":"fire","enc":"enemy","encN":4,"hard":"none"}}},{"id":5,"name":"Motivated Flight","ko":"의지의 비상","el":"fire","lv":{"1":{"cost":1,"init":4,"boost":1,"basic":["move",2],"enh":["move",4,"lightning"],"armor":2,"armorEl":null,"enc":"journey","encN":3,"hard":"none"},"2":{"cost":3,"init":5,"boost":2,"basic":["move",4],"enh":["move",8,"lightning"],"armor":2,"armorEl":"lightning","enc":"journey","encN":3,"hard":"none"},"3":{"cost":4,"init":7,"boost":3,"basic":["move",5],"enh":["move",10,"lightning"],"armor":3,"armorEl":"lightning","enc":"journey","encN":4,"hard":"night_travel"},"4":{"cost":0,"init":9,"boost":5,"basic":["move",6],"enh":["move",12,"lightning"],"armor":5,"armorEl":"lightning","enc":"journey","encN":1,"hard":"none"}}},{"id":6,"name":"Adapt","ko":"적응","el":"fire","lv":{"1":{"cost":2,"init":2,"boost":2,"basic":["attack/move",2],"enh":["attack/move",3,"shadow"],"armor":1,"armorEl":null,"enc":"enemy","encN":2,"hard":"ambush"},"2":{"cost":3,"init":3,"boost":3,"basic":["attack/move",3],"enh":["attack/move",5,"shadow"],"armor":2,"armorEl":null,"enc":"enemy","encN":3,"hard":"none"},"3":{"cost":4,"init":4,"boost":4,"basic":["attack/move",4],"enh":["attack/move",7,"shadow"],"armor":3,"armorEl":null,"enc":"enemy","encN":1,"hard":"none"},"4":{"cost":0,"init":4,"boost":5,"basic":["attack/move",6],"enh":["attack/move",9,"shadow"],"armor":3,"armorEl":"shadow","enc":"enemy","encN":2,"hard":"none"}}},{"id":7,"name":"Frostfire Wall","ko":"서리불꽃 방벽","el":"fire","lv":{"1":{"cost":1,"init":4,"boost":1,"basic":["attack",2],"enh":["attack",3,"water"],"armor":2,"armorEl":null,"enc":"journey","encN":3,"hard":"storm"},"2":{"cost":3,"init":5,"boost":2,"basic":["attack",3],"enh":["attack",5,"water"],"armor":2,"armorEl":"water","enc":"journey","encN":2,"hard":"storm"},"3":{"cost":4,"init":6,"boost":4,"basic":["attack",4],"enh":["attack",7,"water"],"armor":4,"armorEl":"water","enc":"journey","encN":2,"hard":"none"},"4":{"cost":0,"init":7,"boost":5,"basic":["attack",6],"enh":["attack",10,"water"],"armor":6,"armorEl":"water","enc":"journey","encN":3,"hard":"none"}}},{"id":8,"name":"Destruction","ko":"파괴","el":"water","lv":{"1":{"cost":2,"init":1,"boost":1,"basic":["attack",2],"enh":["attack",6,"fire"],"armor":1,"armorEl":null,"enc":"enemy","encN":1,"hard":"hazards"},"2":{"cost":4,"init":1,"boost":2,"basic":["attack",3],"enh":["attack",8,"fire"],"armor":1,"armorEl":null,"enc":"enemy","encN":1,"hard":"none"},"3":{"cost":5,"init":2,"boost":2,"basic":["attack",5],"enh":["attack",10,"fire"],"armor":2,"armorEl":"fire","enc":"enemy","encN":3,"hard":"none"},"4":{"cost":0,"init":3,"boost":3,"basic":["attack",6],"enh":["attack",13,"fire"],"armor":3,"armorEl":"fire","enc":"enemy","encN":4,"hard":"none"}}},{"id":9,"name":"Sword of Light","ko":"빛의 검","el":"water","lv":{"1":{"cost":2,"init":4,"boost":2,"basic":["attack",2],"enh":["attack",4,"lightning"],"armor":1,"armorEl":null,"enc":"journey","encN":2,"hard":"none"},"2":{"cost":3,"init":6,"boost":2,"basic":["attack",3],"enh":["attack",6,"lightning"],"armor":2,"armorEl":null,"enc":"journey","encN":1,"hard":"night_travel"},"3":{"cost":4,"init":8,"boost":3,"basic":["attack",4],"enh":["attack",7,"lightning"],"armor":3,"armorEl":null,"enc":"journey","encN":3,"hard":"none"},"4":{"cost":0,"init":10,"boost":4,"basic":["attack",6],"enh":["attack",10,"lightning"],"armor":4,"armorEl":null,"enc":"journey","encN":1,"hard":"none"}}},{"id":10,"name":"Brute Force","ko":"완력","el":"water","lv":{"1":{"cost":1,"init":1,"boost":2,"basic":["move",2],"enh":["attack",4,"shadow"],"armor":1,"armorEl":null,"enc":"enemy","encN":1,"hard":"ambush"},"2":{"cost":3,"init":1,"boost":3,"basic":["move",3],"enh":["attack",5,"shadow"],"armor":2,"armorEl":null,"enc":"enemy","encN":3,"hard":"none"},"3":{"cost":4,"init":2,"boost":4,"basic":["move",5],"enh":["attack",9,"shadow"],"armor":2,"armorEl":"shadow","enc":"enemy","encN":1,"hard":"none"},"4":{"cost":0,"init":3,"boost":5,"basic":["move",6],"enh":["attack",11,"shadow"],"armor":3,"armorEl":"shadow","enc":"enemy","encN":2,"hard":"none"}}},{"id":11,"name":"Frostfire Wall","ko":"서리불꽃 방벽","el":"water","lv":{"1":{"cost":1,"init":4,"boost":1,"basic":["attack",2],"enh":["attack",3,"water"],"armor":2,"armorEl":null,"enc":"journey","encN":2,"hard":"none"},"2":{"cost":3,"init":5,"boost":2,"basic":["attack",3],"enh":["attack",5,"water"],"armor":2,"armorEl":"water","enc":"journey","encN":2,"hard":"storm"},"3":{"cost":4,"init":6,"boost":4,"basic":["attack",4],"enh":["attack",7,"water"],"armor":4,"armorEl":"water","enc":"journey","encN":1,"hard":"none"},"4":{"cost":0,"init":7,"boost":5,"basic":["attack",6],"enh":["attack",10,"water"],"armor":6,"armorEl":"water","enc":"journey","encN":3,"hard":"none"}}},{"id":12,"name":"Rain of Blood","ko":"피의 비","el":"shadow","lv":{"1":{"cost":1,"init":2,"boost":1,"basic":["attack",3],"enh":["attack",6,"fire"],"armor":2,"armorEl":null,"enc":"enemy","encN":4,"hard":"none"},"2":{"cost":3,"init":3,"boost":1,"basic":["attack",5],"enh":["attack",8,"fire"],"armor":2,"armorEl":null,"enc":"enemy","encN":2,"hard":"none"},"3":{"cost":4,"init":3,"boost":2,"basic":["attack",6],"enh":["attack",11,"fire"],"armor":3,"armorEl":null,"enc":"enemy","encN":4,"hard":"ambush"},"4":{"cost":0,"init":4,"boost":3,"basic":["attack",7],"enh":["attack",14,"fire"],"armor":5,"armorEl":null,"enc":"enemy","encN":1,"hard":"none"}}},{"id":13,"name":"Fleet Footed","ko":"신속한 발놀림","el":"shadow","lv":{"1":{"cost":2,"init":5,"boost":1,"basic":["move",3],"enh":["move",5,"lightning"],"armor":2,"armorEl":null,"enc":"journey","encN":1,"hard":"none"},"2":{"cost":4,"init":5,"boost":2,"basic":["move",5],"enh":["move",9,"lightning"],"armor":3,"armorEl":null,"enc":"journey","encN":1,"hard":"none"},"3":{"cost":6,"init":6,"boost":4,"basic":["move",6],"enh":["move",11,"lightning"],"armor":3,"armorEl":"lightning","enc":"journey","encN":1,"hard":"none"},"4":{"cost":0,"init":7,"boost":5,"basic":["move",8],"enh":["move",14,"lightning"],"armor":4,"armorEl":"lightning","enc":"journey","encN":2,"hard":"night_travel"}}},{"id":14,"name":"Determined March","ko":"단호한 행군","el":"shadow","lv":{"1":{"cost":2,"init":2,"boost":2,"basic":["attack",3],"enh":["move",5,"shadow"],"armor":2,"armorEl":null,"enc":"enemy","encN":4,"hard":"none"},"2":{"cost":3,"init":3,"boost":3,"basic":["attack",4],"enh":["move",7,"shadow"],"armor":3,"armorEl":null,"enc":"enemy","encN":4,"hard":"none"},"3":{"cost":5,"init":4,"boost":5,"basic":["attack",5],"enh":["move",9,"shadow"],"armor":3,"armorEl":null,"enc":"enemy","encN":2,"hard":"ambush"},"4":{"cost":0,"init":5,"boost":6,"basic":["attack",5],"enh":["move",12,"shadow"],"armor":4,"armorEl":"shadow","enc":"enemy","encN":2,"hard":"none"}}},{"id":15,"name":"River Swiftness","ko":"강물의 속도","el":"shadow","lv":{"1":{"cost":2,"init":5,"boost":1,"basic":["move",2],"enh":["move",4,"water"],"armor":2,"armorEl":null,"enc":"journey","encN":1,"hard":"none"},"2":{"cost":4,"init":6,"boost":2,"basic":["move",3],"enh":["move",6,"water"],"armor":2,"armorEl":null,"enc":"journey","encN":2,"hard":"none"},"3":{"cost":5,"init":8,"boost":3,"basic":["move",5],"enh":["move",9,"water"],"armor":5,"armorEl":null,"enc":"journey","encN":3,"hard":"storm"},"4":{"cost":0,"init":9,"boost":5,"basic":["move",8],"enh":["move",12,"water"],"armor":5,"armorEl":"water","enc":"journey","encN":4,"hard":"none"}}}],"regions":{"1":{"name":"Jade Mountains","enemies":[{"hp":7,"init":8,"atk":1,"atkEl":"lightning","armor":[{"value":1,"element":"lightning"}],"xp":4,"ability":null},{"hp":11,"init":4,"atk":2,"atkEl":"fire","armor":[{"value":1,"element":"fire"}],"xp":7,"ability":null},{"hp":9,"init":6,"atk":2,"atkEl":"water","armor":[{"value":2,"element":"water"}],"xp":5,"ability":null},{"hp":13,"init":2,"atk":3,"atkEl":"shadow","armor":[{"value":3,"element":"shadow"}],"xp":8,"ability":null}],"journeys":[{"mp":12,"mpEl":"lightning","time":2,"xp":5,"peril":null},{"mp":8,"mpEl":"water","time":1,"xp":3,"peril":null},{"mp":11,"mpEl":"fire","time":2,"xp":4,"peril":null},{"mp":10,"mpEl":"shadow","time":1,"xp":3,"peril":null}]},"2":{"name":"Living Marshes","enemies":[{"hp":9,"init":6,"atk":2,"atkEl":"shadow","armor":[{"value":1,"element":"shadow"}],"xp":5,"ability":"ranged"},{"hp":10,"init":8,"atk":2,"atkEl":"lightning","armor":[{"value":1,"element":"lightning"}],"xp":4,"ability":null},{"hp":15,"init":2,"atk":4,"atkEl":"fire","armor":[{"value":3,"element":"fire"}],"xp":8,"ability":"slow"},{"hp":13,"init":5,"atk":3,"atkEl":"water","armor":[{"value":2,"element":"water"}],"xp":7,"ability":"freeze"}],"journeys":[{"mp":10,"mpEl":"fire","time":2,"xp":4,"peril":"treacherous"},{"mp":13,"mpEl":"water","time":2,"xp":7,"peril":null},{"mp":11,"mpEl":"lightning","time":3,"xp":5,"peril":null},{"mp":9,"mpEl":"shadow","time":2,"xp":4,"peril":"steep"}]},"3":{"name":"Burning Basin","enemies":[{"hp":17,"init":5,"atk":3,"atkEl":"shadow","armor":[{"value":3,"element":"shadow"}],"xp":9,"ability":null},{"hp":14,"init":4,"atk":3,"atkEl":"water","armor":[{"value":3,"element":"water"}],"xp":8,"ability":"slow"},{"hp":11,"init":9,"atk":2,"atkEl":"fire","armor":[{"value":2,"element":"fire"}],"xp":7,"ability":"poison"},{"hp":9,"init":7,"atk":2,"atkEl":"lightning","armor":[{"value":2,"element":"lightning"}],"xp":5,"ability":"ranged"}],"journeys":[{"mp":14,"mpEl":"water","time":2,"xp":7,"peril":"steep"},{"mp":12,"mpEl":"lightning","time":3,"xp":6,"peril":null},{"mp":10,"mpEl":"fire","time":3,"xp":5,"peril":"treacherous"},{"mp":11,"mpEl":"shadow","time":2,"xp":5,"peril":null}]},"4":{"name":"Forest of Gath","enemies":[{"hp":13,"init":6,"atk":2,"atkEl":"shadow","armor":[{"value":3,"element":"shadow"},{"value":2,"element":"water"}],"xp":7,"ability":"poison"},{"hp":9,"init":10,"atk":3,"atkEl":"fire","armor":[{"value":1,"element":"fire"}],"xp":5,"ability":"ranged"},{"hp":14,"init":8,"atk":4,"atkEl":"lightning","armor":[{"value":2,"element":"lightning"},{"value":2,"element":"fire"}],"xp":8,"ability":"freeze"},{"hp":17,"init":7,"atk":5,"atkEl":"water","armor":[{"value":3,"element":"water"},{"value":2,"element":"shadow"}],"xp":9,"ability":null}],"journeys":[{"mp":14,"mpEl":"water","time":2,"xp":7,"peril":"treacherous"},{"mp":13,"mpEl":"shadow","time":3,"xp":6,"peril":null},{"mp":12,"mpEl":"fire","time":2,"xp":5,"peril":null},{"mp":11,"mpEl":"lightning","time":3,"xp":5,"peril":"steep"}]}},"dragons":{"red":{"name":"Rodving","init":9,"early":{"value":9,"element":"fire"},"armor":[{"value":4,"element":"fire"}],"mp":[[20,"fire",3],[23,"fire",2],[28,"fire",1]],"hp":[[22,{"value":27,"element":"fire"}],[27,{"value":24,"element":"fire"}],[32,{"value":15,"element":"fire"}]]},"yellow":{"name":"Vuurhast","init":13,"early":{"value":8,"element":"lightning"},"armor":[{"value":4,"element":"lightning"},{"value":1,"element":"fire"}],"mp":[[17,"lightning",4],[21,"lightning",3],[25,"lightning",2]],"hp":[[16,{"value":23,"element":"lightning"}],[21,{"value":20,"element":"lightning"}],[29,{"value":13,"element":"lightning"}]]},"blue":{"name":"Grimroch","init":10,"early":{"value":4,"element":"water"},"armor":[{"value":5,"element":"water"},{"value":3,"element":"lightning"},{"value":2,"element":"shadow"}],"mp":[[15,"water",4],[21,"water",3],[27,"water",1]],"hp":[[22,{"value":26,"element":"water"}],[25,{"value":20,"element":"water"}],[31,{"value":11,"element":"water"}]]},"gray":{"name":"Helsang","init":12,"early":{"value":6,"element":"shadow"},"armor":[{"value":4,"element":"shadow"},{"value":3,"element":"water"}],"mp":[[19,"shadow",3],[23,"shadow",2],[29,"shadow",1]],"hp":[[21,{"value":26,"element":"shadow"}],[26,{"value":20,"element":"shadow"}],[30,{"value":12,"element":"shadow"}]]}}};
+
+</script>
+<script>
+/* ============================================================
+   《에친스톤의 용들》 코어 엔진 (순수 로직 · DOM 의존 없음)
+   원작: Dragons of Etchinstone (Joe Klipfel) — 1인용 16 Mage 카드 + 4지역 + 4드래곤
+   ============================================================ */
+var DOECore = (function () {
+  'use strict';
+  var DATA = DOE_DATA;
+  var CARDS = DATA.cards;
+  var REGIONS = DATA.regions;
+  var DRAGONS = DATA.dragons;
+  var ELEMENTS = ['fire', 'water', 'lightning', 'shadow'];
+  var ELEMENT_KO = { fire: '불', water: '물', lightning: '번개', shadow: '그림자', neutral: '무속성' };
+  var ABILITY_KO = { ranged: '원거리', slow: '둔중', poison: '독', freeze: '동결' };
+  var PERIL_KO = { steep: '험준', treacherous: '험악' };
+  var HARDSHIP_KO = { night_travel: '야간 이동', storm: '폭풍', hazards: '위험 지대', ambush: '매복' };
+  var DIFFICULTY = {
+    casual:     { ko: '캐주얼',   delta: 4,  count: 5, dir: 1,  desc: '뽑은 5장 중 4장을 레벨 3으로' },
+    easy:       { ko: '쉬움',     delta: 2,  count: 5, dir: 1,  desc: '뽑은 5장 중 2장을 레벨 3으로' },
+    normal:     { ko: '보통',     delta: 0,  count: 0, dir: 0,  desc: '모든 카드를 레벨 2로 시작' },
+    hard:       { ko: '어려움',   delta: -2, count: 5, dir: -1, desc: '뽑은 5장 중 2장을 레벨 1로' },
+    impossible: { ko: '불가능',   delta: -5, count: 5, dir: -1, desc: '뽑은 5장 전부를 레벨 1로' },
+    dont:       { ko: '도전 금지', delta: -7, count: 7, dir: -1, desc: '뽑은 7장 전부를 레벨 1로' }
+  };
+
+  var _rng = Math.random;
+  function setRng(f) { _rng = (typeof f === 'function') ? f : Math.random; }
+  function rnd() { return _rng(); }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function sumLevels(g) {
+    var s = 0;
+    for (var i = 0; i < g.levels.length; i++) s += g.levels[i];
+    return s;
+  }
+  function outKo(o) {
+    return o === 'complete' ? '완전 승리' : o === 'narrow' ? '부분 승리' : o === 'loss' ? '실패' : o === 'defeat' ? '목표 미달' : o === 'victory' ? '승리' : o;
+  }
+  function logPush(g, title, text, tag) {
+    if (!g.log) g.log = [];
+    g.log.unshift({ turn: g.turn, region: g.region, stage: g.stage, title: title, text: text, tag: tag || '' });
+    if (g.log.length > 60) g.log.length = 60;
+  }
+
+  /* ---------- 카드 접근 ---------- */
+  function face(g, id) {
+    if (id == null) return null;
+    var lv = g.levels[id];
+    if (!lv || lv < 1) return null;
+    return CARDS[id].lv[String(lv)];
+  }
+  function cardDef(id) { return CARDS[id]; }
+  function background(g, id) {
+    if (id == null) return null;
+    if (g.fuse && g.fuse.top === id) return g.fuse.element;
+    return CARDS[id].el;
+  }
+  function activeHand(g) {
+    return g.hand.filter(function (id) { return !(g.fuse && g.fuse.bottom === id); });
+  }
+  function reservesOf(g) {
+    return g.hand.filter(function (id) {
+      return g.roles.indexOf(id) === -1 && !(g.fuse && g.fuse.bottom === id);
+    });
+  }
+  function reserveCard(g) {
+    var r = reservesOf(g);
+    return r.length ? r[0] : null;
+  }
+
+  /* ---------- 게임 생성 ---------- */
+  function newGame(opts) {
+    opts = opts || {};
+    var g = {
+      v: 1,
+      dragon: opts.dragon || 'red',
+      difficulty: opts.difficulty || 'normal',
+      cavalier: !!opts.cavalier,
+      glass: !!opts.glass,
+      levels: CARDS.map(function () { return 2; }),
+      region: 1,
+      stage: 'region',
+      deck: CARDS.map(function (_, i) { return i; }), hand: [], discard: [],
+      phase: 'play',
+      roles: [null, null, null],
+      boostTarget: ['power', 'power'],
+      fuse: null, fusedThisTurn: false,
+      diverts: 0, evade: false, regrouped: false,
+      turn: 0, hurt: [], xp: 0,
+      damage: 0, damageElement: null, damageKind: null,
+      poison: 0, reserve: null, deadReserve: false, pendingOverflow: 0, ko: false,
+      training: null, last: null, log: [], result: null
+    };
+    var d = DIFFICULTY[g.difficulty];
+    if (d && d.delta) {
+      var pool = CARDS.map(function (_, i) { return i; });
+      g.training = { candidates: shuffle(pool).slice(0, d.count), remaining: Math.abs(d.delta), dir: d.delta > 0 ? 1 : -1 };
+      g.phase = 'training';
+    } else {
+      enterRegion(g);
+    }
+    return g;
+  }
+
+  function train(g, id) {
+    if (g.phase !== 'training' || !g.training) return false;
+    var t = g.training;
+    if (t.candidates.indexOf(id) === -1 || g.levels[id] !== 2) return false;
+    g.levels[id] += t.dir;
+    t.remaining--;
+    if (t.remaining <= 0) { g.training = null; enterRegion(g); }
+    return true;
+  }
+
+  function enterRegion(g) {
+    var pool = g.hand.concat(g.deck, g.discard).filter(function (id) { return g.levels[id] > 0; });
+    g.deck = shuffle(pool);
+    var n = g.region === 5 ? 7 : 4;
+    g.hand = g.deck.splice(0, n);
+    g.discard = [];
+    g.stage = g.region === 5 ? 'approach' : 'region';
+    g.poison = 0; g.pendingOverflow = 0;
+    if (!g.hand.length) { terminal(g, false, '마법사 카드가 모두 소진되어 모험이 끝났습니다.'); return; }
+    prepare(g);
+  }
+
+  function prepare(g) {
+    var n = g.region === 5 ? 6 : 3;
+    g.roles = n === 6 ? [null, null, null, null, null, null] : [null, null, null];
+    g.boostTarget = ['power', 'power'];
+    g.fuse = null; g.fusedThisTurn = false;
+    g.diverts = 0; g.evade = false; g.hurt = [];
+    g.xp = 0; g.damage = 0; g.damageElement = null; g.damageKind = null;
+    g.reserve = null; g.deadReserve = false; g.ko = false;
+    g.phase = 'play';
+    g.turn++;
+  }
+
+  function advanceRegion(g) {
+    if (g.region < 4) { g.region++; enterRegion(g); }
+    else if (g.region === 4) { g.region = 5; enterRegion(g); }
+    else { enterRegion(g); }
+  }
+
+  function terminal(g, won, reason, score) {
+    g.phase = 'end';
+    g.result = {
+      won: !!won,
+      score: won ? (score != null ? score : sumLevels(g)) : 0,
+      reason: reason || '',
+      dragon: g.dragon, region: g.region, stage: g.stage, turn: g.turn
+    };
+    if (!won) logPush(g, '패배', reason || '', 'loss');
+  }
+
+  /* ---------- 현재 조우 ---------- */
+  function encounterOf(g) {
+    if (g.region === 5) return null;
+    var key = g.deck[0];
+    if (key == null) return null;
+    var kf = face(g, key);
+    var reg = REGIONS[String(g.region)];
+    var isEnemy = kf.enc === 'enemy';
+    var idx = kf.encN - 1;
+    var e = isEnemy ? reg.enemies[idx] : reg.journeys[idx];
+    if (isEnemy) {
+      return { kind: 'enemy', idx: idx, name: '적 ' + (idx + 1), hp: e.hp, init: e.init, atk: e.atk, atkEl: e.atkEl,
+        armor: e.armor, xp: e.xp, ability: e.ability, hard: kf.hard || 'none', keyId: key, keyFace: kf };
+    }
+    return { kind: 'journey', idx: idx, name: '여정 ' + (idx + 1), mp: e.mp, mpEl: e.mpEl, time: e.time,
+      xp: e.xp, peril: e.peril, hard: kf.hard || 'none', keyId: key, keyFace: kf };
+  }
+
+  /* ---------- 역할 배정 ---------- */
+  function assignRole(g, slot, id) {
+    if (g.phase !== 'play') return false;
+    if (slot < 0 || slot >= g.roles.length) return false;
+    if (g.hand.indexOf(id) === -1) return false;
+    if (g.fuse && g.fuse.bottom === id) g.fuse = null; // 융합 아래 카드를 쓰면 융합 해제
+    var old = g.roles.indexOf(id);
+    if (old === slot) {
+      g.roles[slot] = null;
+      return true;
+    }
+    var displaced = g.roles[slot];
+    if (old !== -1) g.roles[old] = null;
+    g.roles[slot] = id;
+    if (old !== -1 && old !== slot) g.roles[old] = displaced;
+    return true;
+  }
+  function unassignRole(g, slot) {
+    if (g.phase !== 'play') return false;
+    if (slot < 0 || slot >= g.roles.length || g.roles[slot] == null) return false;
+    g.roles[slot] = null;
+    return true;
+  }
+  function clearRoles(g) {
+    if (g.phase !== 'play') return false;
+    g.roles = g.roles.map(function () { return null; });
+    return true;
+  }
+  function setBoostTarget(g, si, t) {
+    if (g.phase !== 'play') return false;
+    if (t !== 'power' && t !== 'init') return false;
+    if (si < 0 || si >= g.boostTarget.length) return false;
+    g.boostTarget[si] = t;
+    return true;
+  }
+  function setEvade(g, v) {
+    if (g.phase !== 'play') return false;
+    g.evade = !!v;
+    return true;
+  }
+
+  /* ---------- 융합 ---------- */
+  function canFuse(g) {
+    if (g.phase !== 'play' || g.cavalier || g.fuse || g.fusedThisTurn) return false;
+    var act = activeHand(g);
+    for (var i = 0; i < act.length; i++)
+      for (var j = i + 1; j < act.length; j++)
+        if (CARDS[act[i]].el === CARDS[act[j]].el) return true;
+    return false;
+  }
+  function fuseCards(g, top, bottom, element) {
+    if (g.phase !== 'play' || g.cavalier || g.fuse || g.fusedThisTurn) return false;
+    if (top === bottom || g.hand.indexOf(top) === -1 || g.hand.indexOf(bottom) === -1) return false;
+    if (CARDS[top].el !== CARDS[bottom].el) return false;
+    if (ELEMENTS.indexOf(element) === -1) return false;
+    var bi = g.roles.indexOf(bottom);
+    if (bi !== -1) g.roles[bi] = null;
+    g.fuse = { top: top, bottom: bottom, element: element };
+    g.fusedThisTurn = true;
+    return true;
+  }
+  function clearFuse(g) {
+    if (g.phase !== 'play' || !g.fuse) return false;
+    g.fuse = null;
+    return true;
+  }
+  function fuseCandidates(g) {
+    if (g.phase !== 'play' || g.cavalier || g.fuse || g.fusedThisTurn) return [];
+    var act = activeHand(g);
+    var out = [];
+    for (var i = 0; i < act.length; i++)
+      for (var j = i + 1; j < act.length; j++)
+        if (CARDS[act[i]].el === CARDS[act[j]].el) out.push([act[i], act[j]]);
+    return out;
+  }
+
+  /* ---------- 준비 완료 ---------- */
+  function ready(g) {
+    if (g.phase !== 'play') return false;
+    var act = activeHand(g);
+    var need = Math.min(act.length, g.roles.length);
+    if (need <= 0) return false;
+    var filled = 0;
+    for (var i = 0; i < g.roles.length; i++) {
+      var id = g.roles[i];
+      if (id != null) {
+        if (act.indexOf(id) === -1) return false;
+        filled++;
+      }
+    }
+    if (filled !== need) return false;
+    if (g.roles[0] == null) return false;
+    if (g.region === 5) {
+      var set2 = 0;
+      for (var j = 3; j < g.roles.length; j++) if (g.roles[j] != null) set2++;
+      if (set2 > 0 && g.roles[3] == null) return false;
+    }
+    return true;
+  }
+
+  /* ---------- 미리보기 계산 ---------- */
+  function preview(g) {
+    var isDragon = g.region === 5;
+    var dr = DRAGONS[g.dragon];
+    var isFinalJourney = isDragon && g.stage === 'approach';
+    var isFinalEnemy = isDragon && g.stage === 'dragon';
+    var enc = isDragon ? null : encounterOf(g);
+    var journey = isDragon ? isFinalJourney : enc.kind === 'journey';
+    var reserves = reservesOf(g);
+    var reserve = reserves.length ? reserves[0] : null;
+    var reserveBoost = reserve != null ? face(g, reserve).boost : 0;
+    var hard = isDragon ? 'none' : (enc.hard || 'none');
+    var slow = !isDragon && !journey && enc.ability === 'slow';
+    var sets = isDragon ? [g.roles.slice(0, 3), g.roles.slice(3, 6)] : [g.roles.slice(0, 3)];
+    var power = 0, initiative = 0;
+    var enhancedColors = [];
+    function addColor(c) { if (c && enhancedColors.indexOf(c) === -1) enhancedColors.push(c); }
+    var setDetails = [];
+
+    for (var si = 0; si < sets.length; si++) {
+      var sp = sets[si][0], el = sets[si][1], bo = sets[si][2];
+      var det = { spell: sp, element: el, boost: bo, valid: sp != null, raw: 0, boostApplied: 0, enhanced: false,
+        matches: true, asMove: false, elColor: null, elInit: 0, toInit: false, value: 0, addInit: 0 };
+      if (sp != null) {
+        var sf = face(g, sp);
+        var elColor = el != null ? background(g, el) : null;
+        var enhanced = el != null && elColor === sf.enh[2];
+        var act = enhanced ? sf.enh : sf.basic;
+        var at = act[0];
+        var matches = true, asMove = false;
+        if (journey) {
+          matches = at.indexOf('move') !== -1;
+        } else if (at === 'move') {
+          if (slow) { matches = true; asMove = true; } else { matches = false; }
+        } else if (at === 'attack/move') {
+          matches = true;
+          if (slow) asMove = true;
+        } else {
+          matches = true;
+        }
+        var rawVal = matches ? act[1] : 1;
+        var boost = bo != null ? face(g, bo).boost : 0;
+        var elInit = el != null ? face(g, el).init : 0;
+        if (hard === 'night_travel') boost = Math.max(0, boost - elInit);
+        var toInit = !journey && g.boostTarget[si] === 'init';
+        var addPower = rawVal + (toInit ? 0 : boost);
+        var addInit = elInit + (toInit ? boost : 0);
+        if (enhanced && matches && (journey || !asMove)) addColor(elColor);
+        power += addPower; initiative += addInit;
+        det.raw = rawVal; det.boostApplied = boost; det.enhanced = enhanced; det.matches = matches;
+        det.asMove = asMove; det.elColor = elColor; det.elInit = elInit; det.toInit = toInit;
+        det.value = addPower; det.addInit = addInit;
+      }
+      setDetails.push(det);
+    }
+
+    var mpEl = journey ? (isDragon ? dr.mp[0][1] : enc.mpEl) : null;
+    var bonusApplied = false;
+    if (journey && reserve != null && enhancedColors.indexOf(mpEl) !== -1) {
+      power += reserveBoost; bonusApplied = reserveBoost > 0;
+    }
+
+    var target, armorReduce = 0, preArmor = power, full = false, win = false, outcome = 'loss';
+    var xp = 0, time = 0, baseDamage = 0, early = false, earlyDmg = 0, combat = false, combatDmg = 0;
+    var hits = 0, poisonHits = 0, discard = false, tierIdx = -1, tiers = null, dmgEl = null;
+
+    if (journey && !isDragon) {
+      target = enc.mp + (enc.peril === 'steep' && reserve != null ? reserveBoost : 0);
+      full = power >= target; win = power >= Math.ceil(target / 2);
+      outcome = full ? 'complete' : (win ? 'narrow' : 'loss');
+      xp = win ? enc.xp : 0;
+      if (!full) {
+        time = enc.time;
+        if (enc.peril === 'treacherous') baseDamage += 1;
+        if (hard === 'storm') baseDamage += time;
+      }
+    } else if (isFinalJourney) {
+      tiers = dr.mp;
+      target = tiers[0][0];
+      for (var i = 0; i < tiers.length; i++) if (power >= tiers[i][0]) tierIdx = i;
+      outcome = tierIdx < 0 ? 'defeat' : ('tier' + (tierIdx + 1));
+      if (tierIdx >= 0) time = tiers[tierIdx][2];
+    } else if (!journey && !isDragon) {
+      target = enc.hp;
+      for (var ai = 0; ai < enhancedColors.length; ai++) {
+        for (var k = 0; k < enc.armor.length; k++) if (enc.armor[k].element === enhancedColors[ai]) armorReduce += enc.armor[k].value;
+      }
+      power = Math.max(0, power - armorReduce);
+      full = power >= target; win = power >= Math.ceil(target / 2);
+      outcome = full ? 'complete' : (win ? 'narrow' : 'loss');
+      xp = win ? enc.xp : 0;
+      var ranged = enc.ability === 'ranged';
+      early = initiative < enc.init || (ranged && !(g.evade && reserve != null));
+      earlyDmg = early ? enc.atk * (hard === 'ambush' ? 2 : 1) : 0;
+      combat = !full; combatDmg = combat ? enc.atk : 0;
+      hits = (early ? 1 : 0) + (combat ? 1 : 0);
+      if (hard === 'hazards') time += hits;
+      if (enc.ability === 'poison') poisonHits = hits;
+      discard = (early && enc.ability === 'freeze') || (ranged && g.evade && reserve != null);
+      baseDamage = earlyDmg + combatDmg;
+      dmgEl = enc.atkEl;
+    } else {
+      tiers = dr.hp;
+      target = tiers[0][0];
+      for (var a2 = 0; a2 < enhancedColors.length; a2++) {
+        for (var k2 = 0; k2 < dr.armor.length; k2++) if (dr.armor[k2].element === enhancedColors[a2]) armorReduce += dr.armor[k2].value;
+      }
+      power = Math.max(0, power - armorReduce);
+      for (var hi = 0; hi < tiers.length; hi++) if (power >= tiers[hi][0]) tierIdx = hi;
+      outcome = tierIdx < 0 ? 'defeat' : ('tier' + (tierIdx + 1));
+      if (tierIdx >= 0) {
+        combat = true; combatDmg = tiers[tierIdx][1].value;
+        early = initiative < dr.init; earlyDmg = early ? dr.early.value : 0;
+        baseDamage = earlyDmg + combatDmg; dmgEl = dr.early.element;
+        hits = (early ? 1 : 0) + 1;
+      }
+    }
+
+    return {
+      isDragon: isDragon, journey: journey, isFinalJourney: isFinalJourney, isFinalEnemy: isFinalEnemy,
+      enc: enc, hard: hard, slow: slow,
+      power: power, preArmor: preArmor, armorReduce: armorReduce, initiative: initiative,
+      target: target, outcome: outcome, tierIdx: tierIdx, tiers: tiers,
+      xp: xp, time: time, damage: baseDamage, damageElement: dmgEl,
+      early: early, earlyDmg: earlyDmg, combat: combat, combatDmg: combatDmg, hits: hits,
+      poisonHits: poisonHits, discardReserve: discard,
+      bonusApplied: bonusApplied, mpEl: mpEl, reserve: reserve, reserveBoost: reserveBoost,
+      enhancedColors: enhancedColors, sets: setDetails,
+      ready: ready(g)
+    };
+  }
+
+  /* ---------- 피해/시간/지역 종료 ---------- */
+  function protection(g, id) {
+    var f = face(g, id);
+    if (!f) return 0;
+    var a = f.armor;
+    if (f.armorEl && f.armorEl === g.damageElement) a = g.glass ? a + 1 : a * 2;
+    return a;
+  }
+  function nextRegionDue(g) {
+    var kept = (g.reserve != null && !g.deadReserve && g.levels[g.reserve] > 0) ? 1 : 0;
+    return g.deck.length + kept < 5;
+  }
+
+  function resolve(g) {
+    if (g.phase !== 'play' || !ready(g)) return null;
+    var p = preview(g);
+    g.last = p;
+    var isDragon = g.region === 5;
+
+    if (isDragon && g.stage === 'approach') {
+      if (p.tierIdx < 0) {
+        logPush(g, '최종 여정', '이동 ' + p.power + ' — 최저 목표 ' + p.target + ' 미달', 'loss');
+        terminal(g, false, '최종 여정에서 목표에 닿지 못했습니다.');
+        return p;
+      }
+      logPush(g, '최종 여정', '이동 ' + p.power + ' — ' + (p.tierIdx + 1) + '단계 · 시간 손실 ' + p.time, 'tier');
+      g.discard.push.apply(g.discard, g.hand);
+      g.hand = [];
+      var over = Math.max(0, p.time - g.deck.length);
+      var dd = g.deck.splice(0, p.time);
+      g.discard.push.apply(g.discard, dd);
+      g.hand = g.deck.splice(0);
+      g.pendingOverflow = over;
+      g.stage = 'dragon';
+      prepare(g);
+      if (!g.hand.length) { terminal(g, false, '드래곤과 맞설 카드가 남지 않았습니다.'); return p; }
+      return p;
+    }
+
+    if (isDragon && g.stage === 'dragon') {
+      if (p.tierIdx < 0) {
+        logPush(g, '최종 적', '공격 ' + p.power + ' — 최저 HP ' + p.target + ' 미달', 'loss');
+        terminal(g, false, '드래곤의 HP 등급에 닿지 못했습니다.');
+        return p;
+      }
+      var totalDmg = p.damage + g.pendingOverflow;
+      logPush(g, '최종 적', '공격 ' + p.power + ' — HP ' + (p.tierIdx + 1) + '단계 · 선제 ' + (p.early ? '패배(+' + p.earlyDmg + ')' : '승리') + ' · 피해 ' + totalDmg, p.outcome);
+      g.damage = totalDmg;
+      g.damageElement = p.damageElement;
+      g.damageKind = 'dragon';
+      g.hurt = []; g.xp = 0; g.reserve = null; g.deadReserve = false;
+      if (g.damage > 0) { g.phase = 'damage'; }
+      else { g.damageKind = null; finishDragon(g); }
+      return p;
+    }
+
+    var enc = p.enc;
+    var overflow = Math.max(0, p.time - g.deck.length);
+    var discarded = g.deck.splice(0, p.time);
+    g.discard.push.apply(g.discard, discarded);
+    g.xp = p.xp;
+    var rs = reservesOf(g);
+    g.reserve = rs.length ? rs[0] : null;
+    g.deadReserve = p.discardReserve;
+    g.damage = p.damage + overflow;
+    g.damageElement = p.damageElement;
+    g.damageKind = 'combat';
+    g.hurt = [];
+    g.ko = false;
+    g.poison = p.poisonHits;
+    var txt;
+    if (enc.kind === 'journey') {
+      txt = '이동 ' + p.power + '/' + p.target + ' — ' + outKo(p.outcome) + ' · XP ' + p.xp + (p.time ? ' · 시간 손실 ' + p.time : '') + (g.damage ? ' · 피해 ' + g.damage : '');
+    } else {
+      txt = '공격 ' + p.power + '/' + p.target + ' — ' + outKo(p.outcome) + ' · XP ' + p.xp + (p.early ? ' · 선제 패배' : '') + (p.combat ? ' · 전투 피해' : '') + ' → 피해 ' + g.damage + ' (선제권 ' + p.initiative + ' vs ' + enc.init + ')';
+    }
+    logPush(g, enc.name + ' · ' + (enc.kind === 'journey' ? '여정' : '적'), txt, p.outcome);
+    if (g.poison > 0 && nextRegionDue(g)) { g.damage += g.poison; g.poison = 0; }
+    if (g.damage > 0) g.phase = 'damage';
+    else { g.damageKind = null; g.phase = 'upgrade'; }
+    return p;
+  }
+
+  function afterDamage(g) {
+    if (g.damage > 0) {
+      var can = g.hand.some(function (id) { return g.hurt.indexOf(id) === -1 && g.levels[id] > 0; });
+      if (can) return;
+      if (g.damageKind === 'dragon') {
+        g.damage = 0; g.damageKind = null;
+        terminal(g, false, '드래곤의 공격을 버티지 못하고 쓰러졌습니다.');
+        return;
+      }
+      g.ko = true;
+      var ids = g.hand.slice();
+      for (var i = 0; i < ids.length; i++) {
+        var id = ids[i];
+        if (g.hurt.indexOf(id) === -1) { g.levels[id]--; g.hurt.push(id); }
+      }
+      g.hand = g.hand.filter(function (x) { return g.levels[x] > 0; });
+      g.discard.push.apply(g.discard, g.hand);
+      g.hand = [];
+      g.reserve = null;
+      var dd = g.deck.splice(0, 4);
+      g.discard.push.apply(g.discard, dd);
+      g.damage = 0; g.damageElement = null;
+      g.hurt = [];
+      if (g.damageKind === 'poison') {
+        g.damageKind = null; g.poison = 0;
+        logPush(g, '전투 불능', '독 피해를 다 흡수하지 못했습니다 — 남은 카드 하락 · 덱 4장 버림', 'ko');
+        if (g.hand.length === 0 || g.deck.length === 0) advanceRegion(g); else g.phase = 'play';
+        return;
+      }
+      g.damageKind = null;
+      logPush(g, '전투 불능', '피해를 다 흡수하지 못해 남은 카드가 모두 하락하고 덱 4장을 버립니다', 'ko');
+      g.phase = 'upgrade';
+      return;
+    }
+    if (g.damageKind === 'dragon') { g.damageKind = null; finishDragon(g); return; }
+    if (g.damageKind === 'poison') {
+      g.damageKind = null; g.hurt = [];
+      if (g.hand.length === 0 || g.deck.length === 0) advanceRegion(g); else g.phase = 'play';
+      return;
+    }
+    g.damageKind = null;
+    g.phase = 'upgrade';
+  }
+
+  function finishDragon(g) {
+    var score = sumLevels(g);
+    logPush(g, '드래곤 격파', '마지막 공격을 버텨냈습니다 · 최종 점수 ' + score, 'victory');
+    terminal(g, true, '드래곤의 마지막 공격을 버텨냈습니다!', score);
+  }
+
+  function soak(g, id) {
+    if (g.phase !== 'damage') return false;
+    if (g.hand.indexOf(id) === -1 || g.hurt.indexOf(id) !== -1 || g.levels[id] <= 0) return false;
+    var prot = protection(g, id);
+    g.damage = Math.max(0, g.damage - prot);
+    g.levels[id]--;
+    g.hurt.push(id);
+    if (g.levels[id] <= 0) g.hand = g.hand.filter(function (x) { return x !== id; });
+    afterDamage(g);
+    return true;
+  }
+
+  function upgradeCard(g, id) {
+    if (g.phase !== 'upgrade') return false;
+    if (g.hand.indexOf(id) === -1 || g.hurt.indexOf(id) !== -1) return false;
+    if (g.levels[id] >= 4) return false;
+    var cost = face(g, id).cost;
+    if (cost > g.xp) return false;
+    g.xp -= cost; g.levels[id]++;
+    return true;
+  }
+
+  function cleanup(g) {
+    if (g.phase !== 'upgrade') return false;
+    if (nextRegionDue(g)) {
+      g.xp = 0;
+      advanceRegion(g);
+      return true;
+    }
+    var kept = (g.reserve != null && !g.deadReserve && g.levels[g.reserve] > 0) ? g.reserve : null;
+    if (g.fuse && kept === g.fuse.top) kept = null; // 융합한 두 장은 정리 때 반드시 함께 버림
+    var going = [];
+    for (var i = 0; i < g.hand.length; i++) if (g.hand[i] !== kept) going.push(g.hand[i]);
+    g.discard.push.apply(g.discard, going);
+    g.hand = kept != null ? [kept] : [];
+    var need = 4 - g.hand.length;
+    if (need > 0) g.hand.push.apply(g.hand, g.deck.splice(0, need));
+    prepare(g);
+    if (g.poison > 0) {
+      g.damage = g.poison; g.poison = 0;
+      g.damageElement = null; g.damageKind = 'poison';
+      g.phase = 'damage';
+    }
+    return true;
+  }
+
+  function divert(g, id) {
+    if (g.phase !== 'play' || g.region === 5 || g.diverts >= 2) return false;
+    if (g.hand.indexOf(id) === -1) return false;
+    g.hand = g.hand.filter(function (x) { return x !== id; });
+    g.discard.push(id);
+    var key = g.deck.shift();
+    if (key != null) g.discard.push(key);
+    g.diverts++;
+    g.roles = g.roles.map(function () { return null; });
+    g.boostTarget = ['power', 'power'];
+    g.fuse = null; g.evade = false;
+    logPush(g, '우회', '키 카드와 손패 1장을 버리고 다음 조우로 (이번 조우 우회 ' + g.diverts + '/2)', 'divert');
+    if (g.deck.length === 0 || g.hand.length === 0) { advanceRegion(g); return true; }
+    return true;
+  }
+
+  function regroup(g, id) {
+    if (g.region !== 5 || g.stage !== 'approach' || g.regrouped) return false;
+    if (g.hand.indexOf(id) === -1) return false;
+    if (g.deck.length + g.hand.length - 1 < 7) return false;
+    g.regrouped = true;
+    g.discard.push(id);
+    var rest = g.hand.filter(function (x) { return x !== id; });
+    g.deck.push.apply(g.deck, shuffle(rest));
+    g.hand = g.deck.splice(0, 7);
+    g.roles = [null, null, null, null, null, null];
+    g.boostTarget = ['power', 'power'];
+    g.fuse = null; g.evade = false;
+    logPush(g, '재정비', '카드 1장을 버리고 남은 6장을 덱 뒤로 — 7장을 다시 뽑습니다', 'regroup');
+    return true;
+  }
+
+  return {
+    CARDS: CARDS, REGIONS: REGIONS, DRAGONS: DRAGONS, DIFFICULTY: DIFFICULTY,
+    ELEMENTS: ELEMENTS, ELEMENT_KO: ELEMENT_KO, ABILITY_KO: ABILITY_KO, PERIL_KO: PERIL_KO, HARDSHIP_KO: HARDSHIP_KO,
+    setRng: setRng, shuffle: shuffle, sumLevels: sumLevels, outKo: outKo,
+    face: face, cardDef: cardDef, background: background, activeHand: activeHand, reservesOf: reservesOf, reserveCard: reserveCard,
+    newGame: newGame, train: train, enterRegion: enterRegion, advanceRegion: advanceRegion,
+    encounterOf: encounterOf,
+    assignRole: assignRole, unassignRole: unassignRole, clearRoles: clearRoles,
+    setBoostTarget: setBoostTarget, setEvade: setEvade,
+    canFuse: canFuse, fuseCandidates: fuseCandidates, fuseCards: fuseCards, clearFuse: clearFuse,
+    ready: ready, preview: preview, resolve: resolve,
+    protection: protection, soak: soak, upgradeCard: upgradeCard, cleanup: cleanup,
+    nextRegionDue: nextRegionDue, divert: divert, regroup: regroup
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
+
+</script>
+<script>
+/* ============================================================
+   《에친스톤의 용들》 UI (DOM · 렌더 · 이벤트 · 저장)
+   ============================================================ */
+(function () {
+  'use strict';
+  var C = DOECore;
+  var SAVE_KEY = 'doe_classic_save_v1';
+  var UNDO_KEY = 'doe_classic_undo_v1';
+  var MAX_UNDO = 30;
+
+  var REGION_INFO = {
+    1: { name: '비취 산맥', en: 'Jade Mountains', art: 'assets/region_mountain.jpg', color: '#3f8f6a', icon: '⛰️',
+      lore: '옥빛 능선과 눈 덮인 고갯길. 첫 번째 지역 — 적과 여정이 가장 순합니다.' },
+    2: { name: '살아있는 늪', en: 'Living Marshes', art: 'assets/region_swamp.jpg', color: '#4f8f7a', icon: '🌿',
+      lore: '안개와 고목이 뒤엉킨 늪. 원거리·둔중·동결 능력의 적이 기다립니다.' },
+    3: { name: '불타는 분지', en: 'Burning Basin', art: 'assets/region_ruins.jpg', color: '#c0562f', icon: '🔥',
+      lore: '달빛 아래 수정 기둥이 선 폐허. 적의 체력과 여정의 위험이 한층 높아집니다.' },
+    4: { name: '가트의 숲', en: 'Forest of Gath', art: 'assets/region_forest.jpg', color: '#6a9a3a', icon: '🌲',
+      lore: '고대 룬 다리가 놓인 깊은 숲. 마지막 지역의 강적들 — 여기까지 오면 드래곤이 기다립니다.' }
+  };
+  var DRAGON_INFO = {
+    red:    { ko: '적룡', name: '로드빙', en: 'Red Dragon · Rodving', art: 'assets/dragon_red.jpg', el: 'fire', color: '#e2573c' },
+    yellow: { ko: '황룡', name: '뷔르하스트', en: 'Yellow Dragon · Vuurhast', art: 'assets/dragon_green.jpg', el: 'lightning', color: '#e8c23a' },
+    blue:   { ko: '청룡', name: '그림로쉬', en: 'Blue Dragon · Grimroch', art: 'assets/dragon_blue.jpg', el: 'water', color: '#3f9fe0' },
+    gray:   { ko: '회룡', name: '헬상', en: 'Gray Dragon · Helsang', art: 'assets/dragon_purple.jpg', el: 'shadow', color: '#9d6fe0' }
+  };
+  var DRAGON_ORDER = ['red', 'yellow', 'blue', 'gray'];
+  var EL_ICON = { fire: '🔥', water: '💧', lightning: '⚡', shadow: '🌑', neutral: '⛨' };
+  var EL_NAME = { fire: '불', water: '물', lightning: '번개', shadow: '그림자', neutral: '무속성' };
+  var ROLE_NAMES = ['주문', '원소', '증폭'];
+  var ROLE_ICONS = ['✦', '◈', '▲'];
+  var ROLE_EN = ['Spell', 'Element', 'Boost'];
+  var HARD_DESC = {
+    night_travel: '야간 이동 — 이번 조우의 증폭값이 선제권만큼 감소(최소 0)',
+    storm: '폭풍 — 이번 조우에서 시간 손실을 받으면 같은 양의 피해',
+    hazards: '위험 지대 — 선제 피해·전투 피해를 받을 때마다 시간 손실 1',
+    ambush: '매복 — 선제 피해가 2배'
+  };
+  var ABILITY_DESC = {
+    ranged: '원거리 — 선제권을 이겨도 선제 피해를 입힘. 이번 조우 예비 카드를 버리면 무시.',
+    slow: '둔중 — 공격 대신 이동으로 피해를 줄 수 있음.',
+    poison: '독 — 피해를 받을 때마다(선제·전투 각각) 다음 손패에 피해 1.',
+    freeze: '동결 — 선제 피해를 받으면 정리 때 예비 카드를 버림.'
+  };
+  var PERIL_DESC = {
+    steep: '험준 — 목표 MP가 예비 카드의 증폭값만큼 증가합니다.',
+    treacherous: '험악 — 완전 승리에 실패하면 시간 손실에 더해 피해 1.'
+  };
+
+  /* ---------- 상태 ---------- */
+  var g = null;
+  var undoStack = [];
+  var ui = {
+    screen: 'title',
+    setup: { dragon: 'red', diff: 'normal', cavalier: false, glass: false },
+    sel: null, modal: null, mode: null, fuse: null
+  };
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
+  /* ---------- 저장 ---------- */
+  function loadSave() {
+    try { var s = localStorage.getItem(SAVE_KEY); if (!s) return null; var o = JSON.parse(s); if (!o || o.v !== 1) return null; return o; } catch (e) { return null; }
+  }
+  function loadUndo() {
+    try { var s = localStorage.getItem(UNDO_KEY); if (!s) return []; var a = JSON.parse(s); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function persist() {
+    try {
+      if (g) localStorage.setItem(SAVE_KEY, JSON.stringify(g));
+      localStorage.setItem(UNDO_KEY, JSON.stringify(undoStack));
+    } catch (e) { /* 저장 실패 무시 */ }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = el('toast');
+    if (!t) return;
+    t.textContent = msg; t.className = '';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'hidden'; }, 1900);
+  }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+
+  /* ---------- 액션 래퍼(실행 취소 스냅샷 + 저장 + 렌더) ---------- */
+  function act(fn, opts) {
+    opts = opts || {};
+    if (!g) return;
+    var prev = { region: g.region, stage: g.stage, phase: g.phase };
+    var snap = JSON.stringify(g);
+    var res = fn();
+    if (res === false) return;
+    undoStack.push(snap);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    persist();
+    if (opts.vibrate) buzz(opts.vibrate);
+    renderAll();
+    if (!opts.silent) maybeAnnounce(prev);
+  }
+
+  function maybeAnnounce(prev) {
+    if (!g || g.phase === 'end') return;
+    if (g.region === 5 && g.stage === 'approach' && (prev.region !== 5 || prev.stage !== 'approach')) {
+      ui.modal = { type: 'announce', kind: 'dragon', id: g.dragon }; renderModal();
+    } else if (g.region === 5 && g.stage === 'dragon' && prev.stage !== 'dragon') {
+      ui.modal = { type: 'announce', kind: 'dragonEnemy', id: g.dragon }; renderModal();
+    } else if (g.region !== prev.region && g.region <= 4) {
+      ui.modal = { type: 'announce', kind: 'region', id: g.region }; renderModal();
+    }
+  }
+
+  function startNewGame() {
+    g = C.newGame({ dragon: ui.setup.dragon, difficulty: ui.setup.diff, cavalier: ui.setup.cavalier, glass: ui.setup.glass });
+    undoStack = [];
+    ui.sel = null; ui.mode = null; ui.fuse = null; ui.modal = null;
+    ui.screen = 'game';
+    persist();
+    renderAll();
+    if (g && g.phase === 'play') maybeAnnounce({ region: 0, stage: '' });
+    else if (g && g.phase === 'training') { ui.modal = { type: 'training' }; renderModal(); }
+  }
+
+  /* ============================================================
+     렌더: 타이틀
+     ============================================================ */
+  function renderTitle() {
+    var save = loadSave();
+    var hasSave = save && save.phase !== 'end';
+    var info = '';
+    if (hasSave) {
+      var loc = save.region === 5
+        ? (DRAGON_INFO[save.dragon].ko + ' ' + DRAGON_INFO[save.dragon].name + ' · 최종 결전')
+        : (REGION_INFO[save.region].name + ' ' + save.region + '/4');
+      info = loc + ' · 턴 ' + save.turn;
+    }
+    el('scr-title').innerHTML =
+      '<div class="title-bg" style="background-image:url(\'assets/hero_banner.jpg\')"></div>' +
+      '<div class="title-shade"></div>' +
+      '<div class="title-inner">' +
+        '<div class="title-kicker">1인용 솔로 카드게임 · 손안의 18장 모험</div>' +
+        '<h1 class="title-main">에친스톤의 용들</h1>' +
+        '<div class="title-sub">Dragons of Etchinstone</div>' +
+        '<div class="title-desc">네 지역을 헤쳐 나와 드래곤과 맞서는 에테르 마법사의 여정</div>' +
+        '<div class="title-btns">' +
+          (hasSave ? '<button class="btn primary big" data-act="title-continue"><span>모험 이어하기</span><small>' + esc(info) + '</small></button>' : '') +
+          '<button class="btn ' + (hasSave ? '' : 'primary ') + 'big" data-act="title-new">새 모험 시작</button>' +
+          '<button class="btn ghost" data-act="rules-open">규칙 보기</button>' +
+        '</div>' +
+        '<div class="title-foot">원작 Dragons of Etchinstone (Joe Klipfel) · 비공식 팬 구현<br>완전 오프라인 · 자동 저장</div>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     렌더: 새 모험 세팅
+     ============================================================ */
+  function renderSetup() {
+    var s = ui.setup;
+    var dOpts = DRAGON_ORDER.map(function (id) {
+      var dr = C.DRAGONS[id]; var di = DRAGON_INFO[id];
+      return '<button class="dragon-opt ' + (s.dragon === id ? 'sel' : '') + '" data-act="setup-dragon" data-id="' + id + '">' +
+        '<div class="dart" style="background-image:url(\'' + di.art + '\')"></div>' +
+        '<div class="dbody">' +
+          '<div class="dname">' + di.ko + ' ' + di.name + '</div>' +
+          '<div class="den">' + esc(di.en) + '</div>' +
+          '<div class="dstat">' + EL_ICON[di.el] + ' ' + EL_NAME[di.el] + ' · 선제 ' + dr.init + ' · 초기 피해 ' + dr.early.value + EL_ICON[dr.early.element] + '</div>' +
+          '<div class="dstat">HP ' + dr.hp.map(function (t) { return t[0]; }).join('/') + ' · MP ' + dr.mp.map(function (t) { return t[0]; }).join('/') + '</div>' +
+          '<div class="dstat">방어 ' + armorText(dr.armor) + '</div>' +
+        '</div>' +
+      '</button>';
+    }).join('');
+    var diffOpts = Object.keys(C.DIFFICULTY).map(function (k) {
+      var d = C.DIFFICULTY[k];
+      return '<button class="diff-opt ' + (s.diff === k ? 'sel' : '') + '" data-act="setup-diff" data-id="' + k + '"><b>' + d.ko + '</b><span>' + d.desc + '</span></button>';
+    }).join('');
+    el('scr-setup').innerHTML =
+      '<div class="setup-head"><button class="iconbtn" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:17px;font-weight:800" data-act="setup-back">←</button><h2>새 모험 준비</h2></div>' +
+      '<div class="setup-body">' +
+        '<div class="setup-sec"><h3>1. 맞설 드래곤 선택</h3><div class="dragon-grid">' + dOpts + '</div></div>' +
+        '<div class="setup-sec"><h3>2. 난이도</h3><div class="diff-list">' + diffOpts + '</div></div>' +
+        '<div class="setup-sec"><h3>3. 변형 규칙 (선택 사항)</h3>' +
+          '<div class="var-row ' + (s.cavalier ? 'on' : '') + '" data-act="setup-toggle" data-k="cavalier"><span class="vchk">' + (s.cavalier ? '✔' : '') + '</span><div><b>카발리에 (Cavalier)</b><span>융합(Fuse) 금지 — 더 어려운 도전</span></div></div>' +
+          '<div class="var-row ' + (s.glass ? 'on' : '') + '" data-act="setup-toggle" data-k="glass"><span class="vchk">' + (s.glass ? '✔' : '') + '</span><div><b>유리 대포 (Glass Cannon)</b><span>같은 원소 방어가 2배 대신 +1 — 더 어려운 도전</span></div></div>' +
+        '</div>' +
+        '<p class="m-note">모든 마법사 카드는 레벨 2에서 시작합니다. 지역 1→4를 지나 최종 여정을 통과하고 드래곤(최종 적)의 공격을 버티면 승리 — 최종 점수는 남은 모든 카드 레벨의 합계입니다.</p>' +
+      '</div>' +
+      '<div class="setup-foot"><button class="btn ghost" data-act="setup-back">취소</button><button class="btn primary" data-act="setup-start">모험 시작 ▶</button></div>';
+  }
+
+  /* ============================================================
+     렌더: 게임 화면
+     ============================================================ */
+  function renderAll() {
+    if (g && g.phase !== 'training' && ui.modal && ui.modal.type === 'training') ui.modal = null;
+    if (g && g.phase === 'training' && ui.screen === 'game' && (!ui.modal || ui.modal.type !== 'training')) ui.modal = { type: 'training' };
+    if (g && g.phase === 'end' && ui.screen === 'game' && (!ui.modal || ui.modal.type !== 'end')) ui.modal = { type: 'end' };
+    if (ui.screen === 'title') { renderTitle(); showScreen('scr-title'); }
+    else if (ui.screen === 'setup') { renderSetup(); showScreen('scr-setup'); }
+    else {
+      if (!g) { ui.screen = 'title'; renderTitle(); showScreen('scr-title'); }
+      else { renderGame(); showScreen('scr-game'); }
+    }
+    renderModal();
+  }
+  function showScreen(id) {
+    ['scr-title', 'scr-setup', 'scr-game'].forEach(function (s) { el(s).classList.toggle('hidden', s !== id); });
+  }
+
+  function armorText(armor) {
+    if (!armor || !armor.length) return '없음';
+    return armor.map(function (a) { return a.value + EL_ICON[a.element]; }).join(' ');
+  }
+  function elChip(elName) {
+    if (!elName || elName === 'neutral') return '<span class="echip el-neutral">무속성</span>';
+    return '<span class="echip el-' + elName + '">' + EL_ICON[elName] + ' ' + EL_NAME[elName] + '</span>';
+  }
+  function typeIcon(t) { return t === 'attack' ? '⚔' : t === 'move' ? '👣' : '⚔👣'; }
+  function typeKo(t) { return t === 'attack' ? '공격' : t === 'move' ? '이동' : '공격/이동'; }
+
+  function renderGame() {
+    // 상단바
+    var loc;
+    if (g.region <= 4) {
+      var ri = REGION_INFO[g.region];
+      loc = '<span>' + ri.icon + ' ' + ri.name + '</span><span class="lochip">지역 ' + g.region + '/4</span>';
+    } else {
+      var di = DRAGON_INFO[g.dragon];
+      loc = '<span>' + di.ko + ' ' + di.name + '</span><span class="lochip">최종 결전' + (g.stage === 'approach' ? ' · 여정' : ' · 적') + '</span>';
+    }
+    el('topbar').innerHTML =
+      '<button class="iconbtn" data-act="menu-open" aria-label="메뉴">☰</button>' +
+      '<div id="loc">' + loc + '</div>' +
+      '<button class="iconbtn" data-act="rules-open" aria-label="규칙">?</button>';
+
+    // 상태 스트립
+    var vars = '';
+    if (g.cavalier) vars += '<span class="mini-variant">카발리에</span>';
+    if (g.glass) vars += '<span class="mini-variant">유리대포</span>';
+    el('statstrip').innerHTML =
+      '<span>🂠 덱 <b>' + g.deck.length + '</b></span>' +
+      '<span>✋ 손 <b>' + g.hand.length + '</b></span>' +
+      '<span>★ XP <b>' + g.xp + '</b></span>' +
+      '<span>🔄 턴 <b>' + g.turn + '</b></span>' +
+      '<span>🏆 레벨합 <b>' + C.sumLevels(g) + '</b></span>' + vars;
+
+    // 메인
+    var mainHTML = '';
+    if (g.phase === 'play') {
+      mainHTML = encounterHTML() + rolesHTML() + previewHTML();
+    } else if (g.phase === 'damage') {
+      mainHTML = damageHTML() + '<div class="previewpanel"><div class="pv-hint">💡 같은 원소 방어는 2배! <b>이번에 레벨이 내려간 카드는 다음 업그레이드에서 제외</b>됩니다.</div></div>';
+    } else if (g.phase === 'upgrade') {
+      mainHTML = upgradeHTML();
+    } else if (g.phase === 'end') {
+      mainHTML = encounterHTML();
+    } else if (g.phase === 'training') {
+      mainHTML = '<section class="previewpanel"><div class="pv-main">난이도 보정 중…</div><div class="pv-sub">열린 창에서 카드를 선택하세요.</div></section>';
+    }
+    el('gmain').innerHTML = mainHTML;
+
+    // 선택 바
+    renderSelbar();
+
+    // 액션바
+    renderActionbar();
+
+    // 손패
+    el('handpanel').innerHTML = handHTML();
+  }
+
+  /* ---------- 조우 패널 ---------- */
+  function encounterHTML() {
+    if (g.region === 5) return dragonHTML();
+    var enc = C.encounterOf(g);
+    if (!enc) return '';
+    var info = REGION_INFO[g.region];
+    var kcard = C.cardDef(enc.keyId); var klv = g.levels[enc.keyId];
+    var head, stats, extra = '';
+    var statsCls = enc.kind === 'enemy' ? 'enc-stats' : 'enc-stats four';
+    if (enc.kind === 'enemy') {
+      head = '<div class="enc-type enemy">적 ' + (enc.idx + 1) + '</div>';
+      stats =
+        '<div class="stat hp"><span>HP</span><b>' + enc.hp + '</b></div>' +
+        '<div class="stat"><span>선제권</span><b>' + enc.init + '</b></div>' +
+        '<div class="stat"><span>공격</span><b>' + enc.atk + '<i class="el">' + EL_ICON[enc.atkEl] + '</i></b></div>' +
+        '<div class="stat"><span>방어</span><b>' + armorText(enc.armor) + '</b></div>' +
+        '<div class="stat"><span>XP</span><b>' + enc.xp + '</b></div>' +
+        '<div class="stat"><span>능력</span><b>' + (enc.ability ? C.ABILITY_KO[enc.ability] : '없음') + '</b></div>';
+      if (enc.ability) extra += '<div class="enc-note">' + ABILITY_DESC[enc.ability] + '</div>';
+    } else {
+      head = '<div class="enc-type journey">여정 ' + (enc.idx + 1) + '</div>';
+      stats =
+        '<div class="stat hp"><span>이동 MP</span><b>' + enc.mp + '<i class="el">' + EL_ICON[enc.mpEl] + '</i></b></div>' +
+        '<div class="stat"><span>시간 손실</span><b>' + enc.time + '</b></div>' +
+        '<div class="stat"><span>XP</span><b>' + enc.xp + '</b></div>' +
+        '<div class="stat"><span>위험</span><b>' + (enc.peril ? C.PERIL_KO[enc.peril] : '없음') + '</b></div>';
+      if (enc.peril) extra += '<div class="enc-note">' + PERIL_DESC[enc.peril] + '</div>';
+    }
+    if (enc.hard && enc.hard !== 'none') extra += '<div class="hardship">⚠ 역경 — ' + C.HARDSHIP_KO[enc.hard] + ': ' + HARD_DESC[enc.hard] + '</div>';
+    var divertBtn = '';
+    if (g.phase === 'play') {
+      divertBtn = '<button class="btn small" data-act="divert-start"' + (g.diverts >= 2 ? ' disabled' : '') + '>↪ 다른 길로 (우회 ' + g.diverts + '/2)</button>';
+    }
+    return '<section class="encpanel">' +
+      '<div class="enc-bg" style="background-image:url(\'' + info.art + '\')"></div>' +
+      '<div class="enc-body">' +
+        '<div class="enc-top"><span class="region-label">' + info.icon + ' ' + info.name + ' · ' + info.en + '</span>' + head + '</div>' +
+        '<div class="' + statsCls + '">' + stats + '</div>' +
+        '<div class="enc-key">키 카드: <b>' + kcard.ko + '</b> L' + klv + ' <span class="edot el-' + kcard.el + '"></span> <span class="muted">— 덱 맨 위 카드가 이번 조우를 정합니다</span></div>' +
+        extra +
+        (divertBtn ? '<div class="enc-actions">' + divertBtn + '</div>' : '') +
+      '</div></section>';
+  }
+
+  function dragonHTML() {
+    var dr = C.DRAGONS[g.dragon]; var di = DRAGON_INFO[g.dragon];
+    var p = C.preview(g);
+    var isJ = g.stage === 'approach';
+    var html = '<section class="encpanel">' +
+      '<div class="enc-bg" style="background-image:url(\'' + di.art + '\')"></div>' +
+      '<div class="enc-body">' +
+        '<div class="enc-top"><span class="region-label">' + di.ko + ' ' + di.name + ' · ' + esc(di.en) + '</span>' +
+        '<div class="enc-type ' + (isJ ? 'journey' : 'enemy') + '">' + (isJ ? '최종 여정' : '최종 적') + '</div></div>';
+    if (isJ) {
+      html += '<div class="tiers">' + dr.mp.map(function (t, i) {
+        return '<div class="tier' + (p.tierIdx === i ? ' on' : '') + '"><span>이동 ' + t[0] + '↑</span><b>시간 손실 ' + t[2] + '</b><small>' + EL_ICON[t[1]] + ' 강화 이동 보너스</small></div>';
+      }).join('') + '</div>';
+      html += '<div class="enc-note">손패 7장으로 세트 2개(예비 1장). 총 이동이 최저 목표 미달이면 즉시 패배, 통과하면 시간 손실만큼 덱에서 버리고 남은 카드로 최종 적과 싸웁니다. ' + EL_ICON[dr.mp[0][1]] + ' 강화 이동이면 여정 보너스 1회(예비 증폭 +' + p.reserveBoost + ').</div>';
+      if (g.phase === 'play' && !g.regrouped) {
+        html += '<div class="enc-actions"><button class="btn small" data-act="regroup-start">♻ 재정비 (게임당 1회) — 카드 1장 버리고 7장 다시 뽑기</button></div>';
+      } else if (g.regrouped) {
+        html += '<div class="enc-key">♻ 이번 게임 재정비 사용 완료</div>';
+      }
+    } else {
+      html += '<div class="enc-stats">' +
+        '<div class="stat hp"><span>최저 HP</span><b>' + dr.hp[0][0] + '</b></div>' +
+        '<div class="stat"><span>선제권</span><b>' + dr.init + '</b></div>' +
+        '<div class="stat"><span>초기 피해</span><b>' + dr.early.value + '<i class="el">' + EL_ICON[dr.early.element] + '</i></b></div>' +
+        '<div class="stat"><span>방어</span><b>' + armorText(dr.armor) + '</b></div>' +
+        '<div class="stat"><span>남은 손패</span><b>' + g.hand.length + '장</b></div>' +
+        '<div class="stat"><span>남은 피해</span><b>' + (p.damage + g.pendingOverflow) + '</b></div>' +
+      '</div>';
+      html += '<div class="tiers">' + dr.hp.map(function (t, i) {
+        return '<div class="tier' + (p.tierIdx === i ? ' on' : '') + '"><span>HP ' + t[0] + '↑</span><b>피해 ' + t[1].value + EL_ICON[t[1].element] + '</b></div>';
+      }).join('') + '</div>';
+      html += '<div class="enc-note">남은 카드 전부로 세트 2개 공격. 총 선제권이 ' + dr.init + ' 미만이면 초기 피해 +' + dr.early.value + '. 같은 원소 강화 공격에만 방어 1회 차감. HP 최저 등급 미달은 즉시 패배 — 총 피해를 손패 전체로 흡수하면 승리!</div>';
+      if (g.pendingOverflow > 0) html += '<div class="hardship">최종 여정에서 덱이 부족해 넘어온 피해 +' + g.pendingOverflow + '가 총 피해에 더해집니다.</div>';
+    }
+    html += '</div></section>';
+    return html;
+  }
+
+  /* ---------- 역할 패널 ---------- */
+  function isEnemyNow() {
+    if (g.region === 5) return g.stage === 'dragon';
+    var e = C.encounterOf(g);
+    return e && e.kind === 'enemy';
+  }
+  function rolesHTML() {
+    var isDragon = g.region === 5;
+    var nSets = isDragon ? 2 : 1;
+    var p = C.preview(g);
+    var enemyNow = isEnemyNow();
+    var html = '<section class="actpanel"><div class="sec-title"><span>행동 세트</span><small>손패 카드 탭 → 역할 선택 · 칸 탭으로 해제</small></div>';
+    for (var si = 0; si < nSets; si++) {
+      var base = si * 3;
+      html += '<div class="set-row">';
+      if (isDragon) html += '<div class="set-label">세트 ' + (si + 1) + '</div>';
+      html += '<div class="slots">';
+      for (var r = 0; r < 3; r++) {
+        var slot = base + r; var id = g.roles[slot];
+        var body;
+        if (id != null) body = slotCardHTML(id, si, r, p.sets[si] || {});
+        else body = '<div class="slot-empty"><span class="slot-ic">' + ROLE_ICONS[r] + '</span><span>' + ROLE_NAMES[r] + '</span></div>';
+        html += '<button class="slot ' + (id != null ? 'filled el-' + (r === 0 ? C.cardDef(id).el : r === 1 ? (C.background(g, id) || 'neutral') : C.cardDef(id).el) : '') + (ui.sel != null ? ' pickable' : '') + '" data-act="slot-tap" data-slot="' + slot + '">' +
+          '<span class="slot-tag">' + ROLE_NAMES[r] + '</span>' + body + '</button>';
+      }
+      html += '</div>';
+      if (enemyNow) {
+        var t = g.boostTarget[si];
+        html += '<div class="boost-toggle"><span>증폭 →</span>' +
+          '<button class="bt ' + (t === 'power' ? 'on' : '') + '" data-act="boost-target" data-si="' + si + '" data-t="power">' + (isDragon ? '공격' : '공격') + ' +</button>' +
+          '<button class="bt ' + (t === 'init' ? 'on' : '') + '" data-act="boost-target" data-si="' + si + '" data-t="init">선제 +</button>' +
+          '</div>';
+      } else {
+        html += '<div class="boost-toggle"><span>증폭 → 이동 +</span></div>';
+      }
+      html += '</div>';
+    }
+    html += extraControlsHTML();
+    html += '</section>';
+    return html;
+  }
+
+  function slotCardHTML(id, si, r, det) {
+    var cd = C.cardDef(id); var f = C.face(g, id); var lv = g.levels[id];
+    if (r === 0) {
+      var basicVal = det.matches ? f.basic[1] : 1;
+      var actTxt = det.enhanced ? '<span class="sc-enh">' + EL_ICON[f.enh[2]] + typeIcon(f.enh[0]) + ' ' + (det.matches ? f.enh[1] : 1) + '</span>'
+        : typeIcon(f.basic[0]) + ' ' + basicVal;
+      var note = det.matches ? '' : '<small>반대 행동 1</small>';
+      return '<div class="slot-card"><div class="sc-name">' + cd.ko + '</div><div class="sc-val">' + actTxt + '</div>' + note + '</div>';
+    }
+    if (r === 1) {
+      var elc = C.background(g, id) || 'neutral';
+      return '<div class="slot-card"><div class="sc-name">' + cd.ko + '</div><div class="sc-val">' + EL_ICON[elc] + ' 선제 <small>' + det.elInit + '</small></div>' + (g.fuse && g.fuse.top === id ? '<small>융합 ' + EL_NAME[g.fuse.element] + '</small>' : '') + '</div>';
+    }
+    var b = det.boostApplied != null ? det.boostApplied : f.boost;
+    return '<div class="slot-card"><div class="sc-name">' + cd.ko + '</div><div class="sc-val">★ +' + b + '</div>' + (b !== f.boost ? '<small>야간 이동 −' + (f.boost - b) + '</small>' : '') + '</div>';
+  }
+
+  function extraControlsHTML() {
+    var html = '<div class="extra-row">';
+    if (g.fuse) {
+      var topN = C.cardDef(g.fuse.top).ko, botN = C.cardDef(g.fuse.bottom).ko;
+      html += '<button class="btn small" data-act="fuse-clear">⚗ 융합 해제: ' + topN + ' + ' + botN + ' → ' + EL_ICON[g.fuse.element] + EL_NAME[g.fuse.element] + '</button>';
+    } else if (C.canFuse(g)) {
+      html += '<button class="btn small" data-act="fuse-start">⚗ 융합 — 같은 원소 2장을 한 장으로(원소 변경)</button>';
+    }
+    if (g.region < 5) {
+      var enc = C.encounterOf(g);
+      if (enc && enc.kind === 'enemy' && enc.ability === 'ranged') {
+        html += '<button class="chipbtn ' + (g.evade ? 'on' : '') + '" data-act="evade-toggle">원거리 무시 — 예비 카드 버리기 ' + (g.evade ? '✔' : '') + '</button>';
+      }
+    }
+    if (ui.sel == null) html += '<button class="btn small ghost" data-act="clear-roles">역할 비우기</button>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- 예측 패널 ---------- */
+  function previewHTML() {
+    var p = C.preview(g);
+    var enc = p.enc;
+    var main = '', sub = [], hint = '';
+    if (p.journey && !p.isDragon) {
+      var steep = enc.peril === 'steep' && p.reserve != null;
+      var oc = p.outcome === 'complete' ? 'ok' : p.outcome === 'narrow' ? 'warn' : 'bad';
+      main = '이동 <b>' + p.power + '</b> / 목표 <b>' + p.target + '</b> <span class="verdict ' + oc + '">' + C.outKo(p.outcome) + '</span>';
+      if (p.xp > 0) sub.push('XP +' + p.xp);
+      if (p.time > 0) sub.push('시간 손실 <b>' + p.time + '</b>');
+      if (p.damage > 0) sub.push('피해 <b>' + p.damage + '</b>');
+      if (steep) sub.push('험준: 목표 +' + p.reserveBoost);
+      if (p.bonusApplied) sub.push('여정 보너스(예비 ★) +' + p.reserveBoost);
+      if (enc.hard === 'storm' && p.time > 0) sub.push('폭풍: 시간 손실만큼 피해');
+      if (enc.peril === 'treacherous' && p.outcome !== 'complete') sub.push('험악: 피해 1 추가');
+    } else if (p.isFinalJourney) {
+      var oc2 = p.tierIdx < 0 ? 'bad' : 'info';
+      main = '총 이동 <b>' + p.power + '</b> — ' + (p.tierIdx < 0 ? '<span class="verdict bad">최저 목표 ' + p.target + ' 미달 · 즉시 패배</span>' : '<span class="verdict info">' + (p.tierIdx + 1) + '단계 돌파 · 시간 손실 ' + p.time + '</span>');
+      if (p.bonusApplied) sub.push('여정 보너스(예비 ★) +' + p.reserveBoost);
+      sub.push('세트별: ' + p.sets.map(function (s, i) { return '세트' + (i + 1) + ' ' + (s.valid ? s.value : 0); }).join(' · '));
+    } else if (!p.journey && !p.isDragon) {
+      var oc3 = p.outcome === 'complete' ? 'ok' : p.outcome === 'narrow' ? 'warn' : 'bad';
+      main = '공격 <b>' + p.power + '</b>' + (p.armorReduce ? ' <small>(방어 −' + p.armorReduce + ')</small>' : '') + ' / HP <b>' + p.target + '</b> <span class="verdict ' + oc3 + '">' + C.outKo(p.outcome) + '</span>';
+      var initWin = p.initiative >= enc.init;
+      sub.push('선제권 <b>' + p.initiative + '</b> vs ' + enc.init + ' — ' + (initWin ? '<span style="color:#86efac">선제 승리</span>' : '<span style="color:#fca5a5">선제 패배 → 선제 피해 ' + enc.atk + (p.hard === 'ambush' ? '×2' : '') + '</span>'));
+      if (p.xp > 0) sub.push('XP +' + p.xp);
+      if (p.combat) sub.push('전투 피해 ' + p.combat);
+      if (p.time > 0) sub.push('시간 손실 <b>' + p.time + '</b>');
+      if (p.poisonHits > 0) sub.push('독 피해 ' + p.poisonHits + ' → 다음 손패');
+      if (p.discardReserve) sub.push('예비 카드 폐기');
+      if (p.early && p.hard === 'ambush') sub.push('매복: 선제 피해 2배');
+      if (g.evade && enc.ability === 'ranged') sub.push('원거리 무시 적용 중');
+    } else {
+      var oc4 = p.tierIdx < 0 ? 'bad' : 'info';
+      main = '총 공격 <b>' + p.power + '</b>' + (p.armorReduce ? ' <small>(방어 −' + p.armorReduce + ')</small>' : '') + ' — ' +
+        (p.tierIdx < 0 ? '<span class="verdict bad">HP ' + p.target + ' 미달 · 즉시 패배</span>' : '<span class="verdict info">HP ' + (p.tierIdx + 1) + '단계 · 전투 피해 ' + p.combatDmg + '</span>');
+      var dr = C.DRAGONS[g.dragon];
+      sub.push('총 선제권 <b>' + p.initiative + '</b> vs ' + dr.init + ' — ' + (p.early ? '<span style="color:#fca5a5">패배 → 초기 피해 ' + p.earlyDmg + '</span>' : '<span style="color:#86efac">승리</span>'));
+      if (p.tierIdx >= 0) sub.push('총 피해 <b>' + (p.damage + g.pendingOverflow) + '</b>' + (g.pendingOverflow ? ' (여정 넘침 +' + g.pendingOverflow + ')' : ''));
+      if (p.enhancedColors.length) sub.push('강화 공격 원소: ' + p.enhancedColors.map(function (c) { return EL_ICON[c]; }).join(' '));
+    }
+    var readyTxt = C.ready(g);
+    if (!readyTxt) hint = '역할 배정을 마치면 결전을 실행할 수 있습니다' + readyReason(g);
+    return '<section class="previewpanel">' +
+      '<div class="pv-main">' + main + '</div>' +
+      (sub.length ? '<div class="pv-sub">' + sub.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>' : '') +
+      (hint ? '<div class="pv-hint">' + hint + '</div>' : '') +
+      '<div class="pv-sub" style="opacity:.7;margin-top:5px"><span>⚔ 공격</span><span>👣 이동</span><span>★ 증폭</span><span>⏩ 선제권</span><span>🛡 방어력</span></div>' +
+    '</section>';
+  }
+
+  /* ---------- 피해/업그레이드 패널 ---------- */
+  function damageHTML() {
+    var isDragon = g.damageKind === 'dragon';
+    var maxSoak = 0;
+    g.hand.forEach(function (id) {
+      if (g.hurt.indexOf(id) !== -1 || g.levels[id] <= 0) return;
+      maxSoak += C.protection(g, id);
+    });
+    var enough = maxSoak >= g.damage;
+    return '<section class="dmgpanel">' +
+      '<div class="dmg-head"><span class="dmg-label">' + (g.damageKind === 'poison' ? '☠ 독 피해' : '받은 피해') + '</span><b class="dmg-num">' + g.damage + '</b>' + elChip(g.damageElement) + '</div>' +
+      '<p class="dmg-help">손패 카드를 눌러 <b>레벨을 1 낮추고</b> 그 카드의 방어력으로 피해를 흡수하세요. <b>적 공격 원소와 같은 방어 원소는 ' + (g.glass ? '+1' : '2배') + '</b>, 카드마다 이번 피해에서 한 번만!</p>' +
+      (enough
+        ? '<div class="ok-box">남은 카드로 모두 흡수 가능 (최대 ' + maxSoak + ')</div>'
+        : '<div class="warn-box">⚠ 남은 카드로 모두 흡수 불가 (최대 ' + maxSoak + ') — 이대로면 ' + (isDragon ? '패배! 모든 카드를 써도 부족합니다' : '전투 불능: 남은 카드 전부 하락 + 덱 4장 버림') + '</div>') +
+      '</section>';
+  }
+
+  function upgradeHTML() {
+    var canAny = g.hand.some(function (id) { return g.hurt.indexOf(id) === -1 && g.levels[id] < 4 && C.face(g, id).cost <= g.xp; });
+    var kept = (g.reserve != null && !g.deadReserve && g.levels[g.reserve] > 0);
+    return '<section class="uppanel">' +
+      '<div class="up-head"><span class="gold">★ XP</span> <b class="xp-num">' + g.xp + '</b></div>' +
+      '<p class="up-help">' + (g.ko ? '전투 불능 — 손패가 모두 버려졌습니다. 정리 단계로 넘어가세요.' : (canAny ? '손패 카드를 눌러 레벨업하세요 (카드의 업그레이드 비용 소모 · 여러 번 가능). 이번 조우에 하락한 카드는 업그레이드할 수 없습니다.' : '업그레이드할 카드가 없습니다. 정리 단계로 넘어가세요.')) + '</p>' +
+      '<div class="up-extra">예비 카드: ' + (kept ? '<b>' + C.cardDef(g.reserve).ko + ' L' + g.levels[g.reserve] + '</b> — 정리 후 손에 남아 3장을 새로 뽑습니다' : '<span class="muted">없음 — 정리 후 4장을 새로 뽑습니다</span>') + (g.deadReserve ? ' <span class="bad">· 원거리/동결 효과로 예비 카드 폐기</span>' : '') + '</div>' +
+      '</section>';
+  }
+
+  /* ---------- 선택 바 ---------- */
+  function renderSelbar() {
+    var bar = el('selbar');
+    if (g.phase !== 'play') { bar.className = 'hidden'; bar.innerHTML = ''; return; }
+    if (ui.sel == null) { bar.className = 'hidden'; bar.innerHTML = ''; return; }
+    var id = ui.sel; var cd = C.cardDef(id); var lv = g.levels[id];
+    var nSlots = g.roles.length;
+    var btns = '';
+    for (var s = 0; s < nSlots; s++) {
+      var r = s % 3;
+      var cur = g.roles[s];
+      var label = (nSlots > 3 ? (Math.floor(s / 3) + 1) + '·' : '') + ROLE_NAMES[r];
+      btns += '<button class="rolebtn el-' + (r === 0 ? cd.el : r === 1 ? cd.el : cd.el) + '" data-act="role-btn" data-slot="' + s + '">' + ROLE_ICONS[r] + ' ' + label + (cur != null ? ' ↻' : '') + '</button>';
+    }
+    bar.className = '';
+    bar.innerHTML =
+      '<div class="selhead">' +
+        '<span class="selname">' + cd.ko + ' <b class="gold">L' + lv + '</b></span>' +
+        '<span class="echip el-' + cd.el + '">' + EL_ICON[cd.el] + ' ' + EL_NAME[cd.el] + '</span>' +
+        '<button class="btn tiny" data-act="card-detail" data-id="' + id + '">🔍 크게 보기</button>' +
+        '<button class="btn tiny ghost" data-act="select-clear">✕</button>' +
+      '</div>' +
+      '<div class="selroles">' + btns + '</div>';
+  }
+
+  function readyReason() {
+    var actN = C.activeHand(g).length; var need = Math.min(actN, g.roles.length);
+    var filled = g.roles.filter(function (x) { return x != null; }).length;
+    if (filled < need) return ' (' + filled + '/' + need + ')';
+    if (g.roles[0] == null) return ' (주문 필요)';
+    if (g.region === 5) {
+      var set2 = g.roles.slice(3).filter(function (x) { return x != null; }).length;
+      if (set2 > 0 && g.roles[3] == null) return ' (세트 2 주문 필요)';
+    }
+    return '';
+  }
+
+  /* ---------- 액션바 ---------- */
+  function renderActionbar() {
+    var bar = el('actionbar');
+    if (g.phase === 'play') {
+      if (ui.mode === 'divert') {
+        bar.innerHTML = '<div class="abar-msg">↪ 우회: 버릴 손패 카드를 고르세요 (키 카드도 함께 버려짐 · 이번 조우 ' + (g.diverts + 1) + '/2)</div><button class="btn ghost" data-act="mode-cancel">취소</button>';
+      } else if (ui.mode === 'regroup') {
+        bar.innerHTML = '<div class="abar-msg">♻ 재정비: 버릴 카드 1장을 고르세요 (남은 6장은 덱 뒤로 → 7장 재드로우)</div><button class="btn ghost" data-act="mode-cancel">취소</button>';
+      } else if (ui.mode === 'fuse') {
+        var msg;
+        if (!ui.fuse || ui.fuse.top == null) msg = '⚗ 융합 1/2: 윗카드(위에 올릴 카드)를 고르세요';
+        else if (ui.fuse.bottom == null) msg = '⚗ 융합 2/2: ' + C.cardDef(ui.fuse.top).ko + '와 같은 원소 카드를 고르세요';
+        else msg = '⚗ 새 원소 선택';
+        bar.innerHTML = '<div class="abar-msg">' + msg + '</div><button class="btn ghost" data-act="mode-cancel">취소</button>';
+      } else {
+        var ok = C.ready(g);
+        bar.innerHTML = '<button class="btn primary' + (ok ? '' : ' is-disabled') + '" data-act="resolve"' + (ok ? '' : ' disabled') + '><span>⚔ 결전 실행</span>' + (ok ? '' : '<span class="abar-reason">역할 배정 필요' + readyReason() + '</span>') + '</button>' +
+          (undoStack.length ? '<button class="btn ghost small" data-act="undo">↶ 되돌리기</button>' : '');
+      }
+    } else if (g.phase === 'damage') {
+      bar.innerHTML = '<div class="abar-msg">💥 피해 ' + g.damage + ' — 손패 카드를 눌러 흡수</div>' +
+        (undoStack.length ? '<button class="btn ghost small" data-act="undo">↶ 되돌리기</button>' : '');
+    } else if (g.phase === 'upgrade') {
+      bar.innerHTML = '<button class="btn primary" data-act="finish-upgrade">정리 단계로 →</button>' +
+        (undoStack.length ? '<button class="btn ghost small" data-act="undo">↶ 되돌리기</button>' : '');
+    } else if (g.phase === 'end') {
+      bar.innerHTML = '';
+    } else if (g.phase === 'training') {
+      bar.innerHTML = '';
+    }
+  }
+
+  /* ---------- 손패 ---------- */
+  function handHTML() {
+    if (!g.hand.length) return '<div class="pv-sub" style="justify-content:center"><span class="muted">손패가 없습니다</span></div>';
+    var many = g.hand.length > 4;
+    var html = '<div class="handgrid' + (many ? ' two-rows' : '') + '">';
+    var suggestId = -1;
+    if (g.phase === 'damage') {
+      // 추천 카드: 남은 피해 이하에서 가장 큰 방어, 없으면 가장 작은 방어
+      var best = -1, bestP = -1, minId = -1, minP = 1e9;
+      g.hand.forEach(function (id) {
+        if (g.hurt.indexOf(id) !== -1 || g.levels[id] <= 0) return;
+        var pr = C.protection(g, id);
+        if (pr <= g.damage && pr > bestP) { bestP = pr; best = id; }
+        if (pr < minP) { minP = pr; minId = id; }
+      });
+      suggestId = best !== -1 ? best : minId;
+    }
+    for (var i = 0; i < g.hand.length; i++) {
+      html += hcardHTML(g.hand[i], suggestId);
+    }
+    return html + '</div>';
+  }
+
+  function hcardHTML(id, suggestId) {
+    var cd = C.cardDef(id); var lv = g.levels[id]; var f = C.face(g, id);
+    var elc = C.background(g, id) || cd.el;
+    var cls = 'hcard el-' + elc;
+    var extra = '';
+    var act = 'hand-tap';
+    var inner = '';
+
+    if (g.phase === 'play') {
+      var assignedSlot = g.roles.indexOf(id);
+      var isFuseBottom = g.fuse && g.fuse.bottom === id;
+      var isFuseTop = g.fuse && g.fuse.top === id;
+      if (ui.sel === id) cls += ' selected';
+      if (assignedSlot !== -1) cls += ' assigned';
+      if (isFuseBottom) cls += ' fusebottom';
+      if (isFuseTop) cls += ' fusetop';
+      if (ui.mode === 'fuse' && ui.fuse && ui.fuse.top != null && ui.fuse.top !== id && cd.el !== C.cardDef(ui.fuse.top).el) cls += ' dim';
+      var rtag = '';
+      if (assignedSlot !== -1) rtag = '<span class="rtag-h">' + (g.roles.length > 3 ? (Math.floor(assignedSlot / 3) + 1) + '·' : '') + ROLE_NAMES[assignedSlot % 3] + '</span>';
+      else if (isFuseBottom) rtag = '<span class="rtag-h alt">융합↓</span>';
+      else if (isFuseTop) rtag = '<span class="rtag-h">융합→' + EL_NAME[g.fuse.element] + '</span>';
+      inner = '<div class="hrow1"><span class="lvbadge">L' + lv + '</span>' + (rtag || ('<span>' + EL_ICON[elc] + '</span>')) + '</div>' +
+        '<div class="hname">' + cd.ko + '</div>' +
+        '<div class="hline">' + typeIcon(f.basic[0]) + ' ' + f.basic[1] + '</div>' +
+        '<div class="hline e">' + EL_ICON[f.enh[2]] + typeIcon(f.enh[0]) + ' ' + f.enh[1] + '</div>' +
+        '<div class="hstats"><span>★' + f.boost + '</span><span>⏩' + f.init + '</span><span>🛡' + f.armor + (f.armorEl ? EL_ICON[f.armorEl] : '') + '</span></div>';
+      if (ui.mode === 'divert' || ui.mode === 'regroup') cls += ' pickable';
+    } else if (g.phase === 'damage') {
+      var hurt = g.hurt.indexOf(id) !== -1;
+      var prot = C.protection(g, id);
+      var doubled = f.armorEl && f.armorEl === g.damageElement;
+      if (hurt) { cls += ' hurt'; }
+      if (id === suggestId && !hurt) cls += ' suggest';
+      inner = '<div class="hrow1"><span class="lvbadge">L' + lv + '</span><span>' + EL_ICON[elc] + '</span></div>' +
+        '<div class="hname">' + cd.ko + '</div>' +
+        '<div class="hsoak' + (prot > g.damage ? ' over' : '') + '">🛡 ' + prot + (doubled ? ' <small>' + (g.glass ? '+1' : '×2') + '</small>' : '') + '</div>' +
+        '<div class="hcost no">' + (hurt ? '이미 하락' : ('L' + lv + ' → L' + (lv - 1) + (lv === 1 ? ' (트래시)' : ''))) + '</div>';
+      if (hurt) { extra += '<span class="hflag">하락됨</span>'; extra += ''; }
+      if (id === suggestId && !hurt) extra += '<span class="hflag top">추천</span>';
+    } else if (g.phase === 'upgrade') {
+      var hurt2 = g.hurt.indexOf(id) !== -1;
+      var max = lv >= 4;
+      var cost = max ? 0 : f.cost;
+      var can = !hurt2 && !max && cost <= g.xp;
+      if (hurt2) cls += ' hurt';
+      else if (!max && !can) cls += ' dim';
+      if (g.reserve === id && !g.deadReserve) extra += '<span class="hflag top">예비</span>';
+      var costTxt;
+      if (hurt2) costTxt = '하락 — 불가';
+      else if (max) costTxt = '최대 Lv';
+      else if (can) costTxt = '★' + cost + ' → L' + (lv + 1) + ' 업';
+      else costTxt = '★' + cost + ' 부족';
+      inner = '<div class="hrow1"><span class="lvbadge">L' + lv + '</span><span>' + EL_ICON[elc] + '</span></div>' +
+        '<div class="hname">' + cd.ko + '</div>' +
+        '<div class="hline">' + typeIcon(f.basic[0]) + ' ' + f.basic[1] + ' → ' + EL_ICON[f.enh[2]] + typeIcon(f.enh[0]) + ' ' + f.enh[1] + '</div>' +
+        '<div class="hcost' + (can ? '' : ' no') + '">' + costTxt + '</div>';
+      if (!can && !hurt2) { /* disabled */ }
+    } else {
+      inner = '<div class="hrow1"><span class="lvbadge">L' + lv + '</span><span>' + EL_ICON[elc] + '</span></div><div class="hname">' + cd.ko + '</div>';
+    }
+    return '<button class="' + cls + '" data-act="' + act + '" data-id="' + id + '">' + inner + extra + '</button>';
+  }
+
+  /* ============================================================
+     모달
+     ============================================================ */
+  function renderModal() {
+    var root = el('modal-root');
+    if (!ui.modal) { root.className = 'hidden'; root.innerHTML = ''; return; }
+    var m = ui.modal; var html = '';
+    if (m.type === 'detail') html = modalDetail(m.id);
+    else if (m.type === 'rules') html = modalRules();
+    else if (m.type === 'menu') html = modalMenu();
+    else if (m.type === 'log') html = modalLog();
+    else if (m.type === 'element') html = modalElementPick();
+    else if (m.type === 'end') html = modalEnd();
+    else if (m.type === 'training') html = modalTraining();
+    else if (m.type === 'announce') html = modalAnnounce(m);
+    else if (m.type === 'confirmNew') html = modalConfirmNew();
+    root.className = '';
+    root.id = 'modal-root';
+    root.innerHTML = '<div class="modal-card">' + html + '</div>';
+  }
+
+  function modalCloseBtn() { return '<button class="m-close" data-act="modal-close" aria-label="닫기">✕</button>'; }
+  function modalHead(title, noClose) { return '<div class="m-head"><h2>' + title + '</h2>' + (noClose ? '' : modalCloseBtn()) + '</div>'; }
+
+  function modalDetail(id) {
+    var cd = C.cardDef(id); var lv = g ? g.levels[id] : 2; var f = C.face(g, id) || cd.lv['2'];
+    var curEl = g ? (C.background(g, id) || cd.el) : cd.el;
+    var html = modalHead('카드 상세');
+    html += '<div class="cd-top"><div><div class="cd-name">' + cd.ko + '</div><div class="cd-en">' + esc(cd.name) + '</div>' +
+      '<div style="margin-top:4px"><span class="echip el-' + curEl + '">' + EL_ICON[curEl] + ' 카드 원소: ' + EL_NAME[curEl] + '</span>' + (g && g.fuse && g.fuse.top === id ? ' <span class="echip el-' + g.fuse.element + '">융합 → ' + EL_NAME[g.fuse.element] + '</span>' : '') + '</div></div>' +
+      '<div class="cd-lv"><b>L' + lv + '</b><span>레벨 / 4</span></div></div>';
+    html += '<div class="orient">' + [1, 2, 3, 4].map(function (n) { return '<div class="' + (n === lv ? 'on' : '') + '">L' + n + '</div>'; }).join('') + '</div>';
+    html += '<div class="cd-grid">' +
+      '<div class="cd-cell"><span>기본 행동</span><b>' + typeIcon(f.basic[0]) + ' ' + typeKo(f.basic[0]) + ' ' + f.basic[1] + '</b></div>' +
+      '<div class="cd-cell"><span>강화 행동 (' + EL_ICON[f.enh[2]] + ' ' + EL_NAME[f.enh[2]] + ')</span><b>' + typeIcon(f.enh[0]) + ' ' + typeKo(f.enh[0]) + ' ' + f.enh[1] + '</b></div>' +
+      '<div class="cd-cell"><span>선제권 (원소 역할)</span><b>⏩ ' + f.init + '</b></div>' +
+      '<div class="cd-cell"><span>증폭 (Boost)</span><b>★ +' + f.boost + '</b></div>' +
+      '<div class="cd-cell"><span>방어력 (Armor)</span><b>🛡 ' + f.armor + (f.armorEl ? ' ' + EL_ICON[f.armorEl] + ' ' + EL_NAME[f.armorEl] + ' (같은 원소 피해에 2배)' : ' 무속성 (2배 없음)') + '</b></div>' +
+      '<div class="cd-cell"><span>업그레이드 비용 (→ L' + (lv < 4 ? (lv + 1) : 4) + ')</span><b>' + (lv >= 4 ? '최대 레벨' : '★ ' + f.cost) + '</b></div>' +
+      '<div class="cd-cell wide"><span>키 카드일 때 (이 카드가 덱 맨 위)</span><b>조우: ' + (f.enc === 'enemy' ? '적' : '여정') + ' ' + f.encN + ' · 역경: ' + (f.hard === 'none' ? '없음' : C.HARDSHIP_KO[f.hard]) + '</b></div>' +
+      '</div>';
+    html += '<div class="cd-note">카드 원소 = 원소 역할에 놓았을 때의 원소·선제권. 강화 행동은 <b>원소 카드의 원소</b>가 이 카드의 강화 원소(' + EL_ICON[f.enh[2]] + ' ' + EL_NAME[f.enh[2]] + ')와 같을 때만 발동합니다.</div>';
+    html += '<table class="ladder"><thead><tr><th>레벨</th><th>기본</th><th>강화</th><th>선제</th><th>증폭</th><th>방어</th><th>비용</th><th>조우</th></tr></thead><tbody>';
+    [1, 2, 3, 4].forEach(function (n) {
+      var L = cd.lv[String(n)];
+      html += '<tr class="' + (n === lv ? 'cur' : '') + '"><td>L' + n + '</td><td>' + typeIcon(L.basic[0]) + L.basic[1] + '</td><td>' + EL_ICON[L.enh[2]] + typeIcon(L.enh[0]) + L.enh[1] + '</td><td>' + L.init + '</td><td>+' + L.boost + '</td><td>' + L.armor + (L.armorEl ? EL_ICON[L.armorEl] : '') + '</td><td>' + (n === 4 ? '—' : L.cost) + '</td><td>' + (L.enc === 'enemy' ? '적' : '여정') + L.encN + (L.hard !== 'none' ? ' ' + C.HARDSHIP_KO[L.hard] : '') + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    html += '<button class="btn m-btn" data-act="modal-close">닫기</button>';
+    return html;
+  }
+
+  function modalMenu() {
+    var html = modalHead('메뉴');
+    html += '<div class="setrow"><span>지역</span><b>' + (g.region <= 4 ? REGION_INFO[g.region].name + ' ' + g.region + '/4' : DRAGON_INFO[g.dragon].ko + ' ' + DRAGON_INFO[g.dragon].name + ' 최종 결전') + '</b></div>';
+    html += '<div class="setrow"><span>난이도</span><b>' + C.DIFFICULTY[g.difficulty].ko + '</b></div>';
+    html += '<div class="setrow"><span>변형</span><b>' + ((g.cavalier ? '카발리에 ' : '') + (g.glass ? '유리대포' : '') || '없음') + '</b></div>';
+    html += '<button class="btn m-btn" data-act="modal-close">계속하기</button>';
+    html += '<button class="btn m-btn" data-act="undo"' + (undoStack.length ? '' : ' disabled') + '>↶ 실행 취소' + (undoStack.length ? ' (' + undoStack.length + ')' : '') + '</button>';
+    html += '<button class="btn m-btn" data-act="menu-log">📜 기록 보기 (' + (g.log ? g.log.length : 0) + ')</button>';
+    html += '<button class="btn m-btn" data-act="menu-rules">📖 규칙 보기</button>';
+    html += '<button class="btn m-btn" data-act="menu-title">🏠 타이틀로 (자동 저장됨)</button>';
+    html += '<button class="btn m-btn danger" data-act="menu-new">✦ 새 모험 시작</button>';
+    return html;
+  }
+
+  function modalLog() {
+    var html = modalHead('모험 기록');
+    var list = (g.log || []);
+    if (!list.length) html += '<p class="m-note">아직 기록이 없습니다.</p>';
+    else {
+      html += '<div>' + list.map(function (l) {
+        return '<div class="logitem"><span class="logt">턴 ' + l.turn + ' · ' + esc(l.title) + '</span><span class="logx">' + esc(l.text) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    html += '<button class="btn m-btn" data-act="menu-return">← 메뉴로</button>';
+    return html;
+  }
+
+  function modalElementPick() {
+    var html = modalHead('⚗ 융합 — 새 원소 선택');
+    var topN = C.cardDef(ui.fuse.top).ko, botN = C.cardDef(ui.fuse.bottom).ko;
+    html += '<p class="m-sub"><b>' + topN + '</b>(윗카드) + <b>' + botN + '</b>(아래)를 융합합니다. 윗카드의 수치는 그대로이고, <b>카드 원소</b>만 원하는 원소로 바꿉니다. 정리 단계에서 두 장 모두 버려집니다.</p>';
+    html += '<div class="diff-list">' + C.ELEMENTS.map(function (e) {
+      return '<button class="diff-opt" data-act="fuse-el" data-el="' + e + '" style="border-color:var(--' + e + ')"><b style="color:var(--' + e + ')">' + EL_ICON[e] + ' ' + EL_NAME[e] + '</b><span>새 카드 원소</span></button>';
+    }).join('') + '</div>';
+    html += '<button class="btn m-btn ghost" data-act="mode-cancel">융합 취소</button>';
+    return html;
+  }
+
+  function modalConfirmNew() {
+    var html = modalHead('새 모험 시작');
+    html += '<p class="m-sub">진행 중인 모험이 있다면 저장 내용이 새 모험으로 덮어써집니다. 계속할까요?</p>';
+    html += '<div class="m-row"><button class="btn ghost" data-act="modal-close">취소</button><button class="btn primary" data-act="confirm-new-yes">새 모험 시작</button></div>';
+    return html;
+  }
+
+  function modalTraining() {
+    var t = g.training; var d = C.DIFFICULTY[g.difficulty];
+    var word = t.dir > 0 ? '레벨 3으로 올리기' : '레벨 1로 낮추기';
+    var html = modalHead('난이도 보정 — ' + d.ko, true);
+    html += '<p class="m-sub">' + d.desc + '. 아래 중 <b>' + t.remaining + '장</b>을 눌러 <b>' + word + '</b> 하세요. (레벨 2로 시작하는 일반 카드는 그대로)</p>';
+    html += '<div class="train-grid">';
+    t.candidates.forEach(function (id) {
+      var cd = C.cardDef(id); var f = cd.lv['2']; var taken = g.levels[id] !== 2;
+      var cls = 'hcard el-' + cd.el + (taken ? ' dim' : '');
+      html += '<button class="' + cls + '" data-act="train-pick" data-id="' + id + '"' + (taken ? ' disabled' : '') + '>' +
+        '<div class="hrow1"><span class="lvbadge">L' + (taken ? g.levels[id] : 2) + '</span><span>' + EL_ICON[cd.el] + '</span></div>' +
+        '<div class="hname">' + cd.ko + '</div>' +
+        '<div class="hline">' + typeIcon(f.basic[0]) + ' ' + f.basic[1] + ' → ' + EL_ICON[f.enh[2]] + typeIcon(f.enh[0]) + ' ' + f.enh[1] + '</div>' +
+        '<div class="hstats"><span>★' + f.boost + '</span><span>⏩' + f.init + '</span><span>🛡' + f.armor + (f.armorEl ? EL_ICON[f.armorEl] : '') + '</span></div>' +
+        (taken ? '<span class="hflag">선택됨</span>' : '') +
+      '</button>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function modalAnnounce(m) {
+    var html = '';
+    if (m.kind === 'region') {
+      var ri = REGION_INFO[m.id];
+      html += '<div class="m-art" style="background-image:url(\'' + ri.art + '\')"></div>';
+      html += '<p class="m-title-big">' + ri.icon + ' 지역 ' + m.id + ' — ' + ri.name + '</p>';
+      html += '<p class="m-sub">' + esc(ri.en) + ' · ' + ri.lore + '</p>';
+    } else if (m.kind === 'dragon') {
+      var di = DRAGON_INFO[m.id]; var dr = C.DRAGONS[m.id];
+      html += '<div class="m-art" style="background-image:url(\'' + di.art + '\')"></div>';
+      html += '<p class="m-title-big">최종 결전 — ' + di.ko + ' ' + di.name + '</p>';
+      html += '<p class="m-sub">' + esc(di.en) + ' · 네 지역을 모두 지났습니다. 먼저 <b>최종 여정</b>(7장으로 세트 2개)으로 이동 ' + dr.mp.map(function (t) { return t[0]; }).join('/') + ' 목표를 돌파하고, 남은 카드로 <b>최종 적</b>과 싸웁니다.</p>';
+    } else if (m.kind === 'dragonEnemy') {
+      var di2 = DRAGON_INFO[m.id]; var dr2 = C.DRAGONS[m.id];
+      html += '<div class="m-art" style="background-image:url(\'' + di2.art + '\')"></div>';
+      html += '<p class="m-title-big">최종 적 — ' + di2.ko + ' ' + di2.name + '</p>';
+      html += '<p class="m-sub">남은 카드 <b>' + g.hand.length + '장</b>으로 세트 2개를 짜서 공격! HP 등급은 ' + dr2.hp.map(function (t) { return t[0]; }).join('/') + ', 선제권 ' + dr2.init + ', 방어 ' + armorText(dr2.armor) + '. 총 피해를 모두 흡수하면 승리입니다.</p>';
+    }
+    html += '<button class="btn primary m-btn" data-act="modal-close">계속 ▶</button>';
+    return html;
+  }
+
+  function modalEnd() {
+    var r = g.result || { won: false, score: 0, reason: '' };
+    var di = DRAGON_INFO[g.dragon];
+    var html = '';
+    if (r.won) {
+      html += '<div class="m-big">🏆</div>';
+      html += '<p class="m-title-big" style="text-align:center">드래곤 격파!</p>';
+      html += '<p class="m-sub" style="text-align:center">' + di.ko + ' ' + di.name + '의 마지막 공격을 버텨냈습니다.</p>';
+      html += '<div class="m-score">최종 점수 ' + r.score + '</div>';
+      html += '<p class="m-note" style="text-align:center">남은 모든 마법사 카드의 최종 레벨 합계 = 최종 점수.<br>난이도: ' + C.DIFFICULTY[g.difficulty].ko + ' · 지역 4 + 최종 결전 · 턴 ' + r.turn + '</p>';
+    } else {
+      html += '<div class="m-big">💀</div>';
+      html += '<p class="m-title-big" style="text-align:center">패배</p>';
+      html += '<p class="m-sub" style="text-align:center">' + esc(r.reason || '') + '</p>';
+      html += '<div class="m-score">최종 점수 0</div>';
+      html += '<p class="m-note" style="text-align:center">' + di.ko + ' ' + di.name + '에게 당했습니다. 패배 시 점수는 0점입니다.<br>난이도: ' + C.DIFFICULTY[g.difficulty].ko + ' · 턴 ' + r.turn + '</p>';
+    }
+    html += '<div class="m-row"><button class="btn ghost" data-act="end-title">타이틀</button><button class="btn primary" data-act="end-new">새 모험</button></div>';
+    return html;
+  }
+
+  function modalRules() {
+    return modalHead('규칙') +
+      '<div class="rules">' +
+      '<div class="guide"><b>초보자 10초 가이드</b><br>① 손패 4장 중 3장을 <b>주문·원소·증폭</b> 역할에 놓고 [결전 실행] — 남는 1장은 예비 카드. ② 원소 카드의 원소가 주문 카드의 <b>강화 원소</b>와 같으면 강화 행동 발동! ③ 적은 공격으로, 여정은 이동으로 목표치(HP/MP)를 넘기면 XP를 얻습니다. ④ 피해를 받으면 손패 카드를 눌러 레벨을 낮춰(다운그레이드) 방어력으로 흡수합니다(같은 원소 방어는 2배). ⑤ XP로 카드를 레벨업한 뒤, 예비 1장만 남기고 4장이 되게 새로 뽑습니다. 덱을 다 쓰면 다음 지역!</div>' +
+      '<h3>목표와 승패</h3>' +
+      '<p>네 지역(비취 산맥 → 살아있는 늪 → 불타는 분지 → 가트의 숲)을 지나 <b>최종 여정</b>을 통과하고 <b>최종 적(드래곤)</b>의 공격을 버티면 승리. 최종 여정 최저 목표 미달, 또는 드래곤에게 쓰러지면 패배(점수 0).</p>' +
+      '<h3>세팅</h3><p>마법사 카드 16장 모두 레벨 2로 시작(난이도에 따라 뽑은 카드를 레벨 3/1로 보정). 드래곤 카드를 고르고, 덱 맨 위 카드(키 카드)가 이번 조우를 정합니다.</p>' +
+      '<h3>조우 5단계</h3>' +
+      '<h4>1. 도전 (Challenge)</h4><p>키 카드의 조우 아이콘·번호로 이번 적/여정을 확인하고, 키 카드의 <b>역경</b>이 있으면 적용합니다. <b>우회(Divert)</b>: 키 카드와 손패 1장을 버리고 다음 키 카드로 — 조우당 최대 2회, 손패는 충원하지 않습니다(남은 카드로 역할을 채워야 함).</p>' +
+      '<h4>2. 행동 (Action)</h4><ul>' +
+      '<li><b>주문(Spell)</b>: 행동 결정 — 적에겐 공격, 여정에겐 이동. 맞지 않는 행동(적에게 이동·여정에 공격)은 값 1로 가능. ⚔👣 카드는 둘 다 가능.</li>' +
+      '<li><b>원소(Element)</b>: 카드 배경 원소가 이번 조우의 원소, 카드의 선제권이 내 선제권이 됩니다.</li>' +
+      '<li><b>증폭(Boost)</b>: 카드의 증폭값을 이번 세트의 <b>공격/이동 또는 선제권</b>에 더합니다(여정은 이동에만).</li>' +
+      '<li><b>강화 행동</b>: 원소 카드의 원소 = 주문 카드의 강화 원소일 때만 기본 행동 대신 강화 행동을 씁니다.</li>' +
+      '<li>손패 3장 이상이면 세 역할 모두 배정, 2장이면 주문+한 역할(원소 또는 증폭)만. 남는 카드는 <b>예비(Reserve)</b>.</li>' +
+      '<li><b>여정 보너스</b>: 강화 이동의 원소가 여정 MP 원소와 같으면 예비 카드의 증폭값을 이동에 추가.</li>' +
+      '<li><b>융합(Fuse)</b>: 같은 원소 카드 2장을 겹쳐 윗카드의 카드 원소를 원하는 원소로 변경(조우당 1회 · 정리 때 둘 다 버림 · 피해/업그레이드는 각각).</li></ul>' +
+      '<h4>3. 벌점 (Penalty)</h4><ul>' +
+      '<li><b>적</b>: 선제권이 적보다 낮으면 선제 피해(적 공격값, 동점이면 내 승리). 공격이 HP 이상이면 완전 승리(XP만), HP/2(올림) 이상이면 부분 승리(XP + 전투 피해 = 적 공격값), 그 미만은 실패(전투 피해만, XP 없음). 적 방어력은 <b>같은 원소의 강화 공격</b>에만 차감(중립 공격 무시).</li>' +
+      '<li><b>여정</b>: 이동이 MP 이상 완전 승리(XP), MP/2(올림) 이상 부분 승리(XP + 시간 손실), 미만 실패(시간 손실만). <b>시간 손실</b> = 덱 위에서 그만큼 카드를 버림(모자라면 부족분만큼 피해).</li>' +
+      '<li><b>피해 흡수</b>: 손패 카드를 레벨 1 내려 그 방어력만큼 흡수(카드마다 이번 피해에서 1회). 적 공격 원소와 방어 원소가 같으면 방어가 2배. 레벨 1 카드는 트래시(게임에서 제거). 다 못 흡수하면 <b>전투 불능</b> — 남은 손패 전부 레벨 하락·버림 + 덱 4장 버림.</li></ul>' +
+      '<h4>4. 업그레이드 (Upgrade)</h4><p>얻은 XP로 손패 카드를 레벨업(카드의 업그레이드 비용만큼 소모, 여러 번 가능). <b>이번 조우에 하락한 카드</b>는 불가. 남은 XP는 이월되지 않습니다.</p>' +
+      '<h4>5. 정리 (Cleanup)</h4><p>행동 세트(+)·융합 카드 버리고 예비 카드 1장 유지 → 손패가 4장이 되게 드로우. 덱에 5장 미만(손패 4 + 키 카드 1)이면 지역 종료 → 남은 카드 재섞기·새 4장 → 다음 지역. 지역 4를 마치면 최종 결전.</p>' +
+      '<h3>역경 · 위험 · 적 능력</h3><ul>' +
+      '<li><span class="rtag">야간 이동</span> 증폭값 − 원소 카드 선제권 (최소 0)</li>' +
+      '<li><span class="rtag">폭풍</span> 시간 손실을 받으면 같은 양의 피해</li>' +
+      '<li><span class="rtag">위험 지대</span> 선제 피해·전투 피해를 받을 때마다 시간 손실 1</li>' +
+      '<li><span class="rtag">매복</span> 선제 피해 2배</li>' +
+      '<li><span class="rtag">험준</span> 목표 MP + 예비 카드 증폭값</li>' +
+      '<li><span class="rtag">험악</span> 완전 승리 실패 시 시간 손실 후 피해 1</li>' +
+      '<li><span class="rtag">원거리</span> 선제권을 이겨도 선제 피해 — 이번 조우 예비 카드를 버리면 무시</li>' +
+      '<li><span class="rtag">둔중</span> 공격 대신 이동으로 피해</li>' +
+      '<li><span class="rtag">독</span> 피해를 받을 때마다(선제·전투 각 1) 다음 손패에 피해 1 — 다음 조우가 없으면 현재 손패</li>' +
+      '<li><span class="rtag">동결</span> 선제 피해를 받으면 정리 때 예비 카드 폐기</li></ul>' +
+      '<h3>최종 결전</h3>' +
+      '<h4>최종 여정</h4><p>손패 7장으로 세트 2개(6장 배정 + 예비 1장). 총 이동을 드래곤의 MP 3등급과 비교 — 최저 등급 미달은 즉시 패배, 통과하면 등급별 <b>시간 손실</b>만큼 덱에서 버리고, 남은 덱 전부를 손패로 가져갑니다. 강화 이동 원소가 여정 원소와 같으면 예비 증폭을 1회만 추가. <b>재정비(Regroup)</b>: 게임당 1회 — 카드 1장을 버리고 남은 6장을 덱 뒤로 → 7장 다시 뽑기.</p>' +
+      '<h4>최종 적</h4><p>남은 카드 전부로 세트 2개(5장이면 한 세트는 원소 또는 증폭 없이). 두 세트 공격 합계에서 방어 적용(같은 원소 강화 공격마다 1회씩) → HP 3등급. 최저 등급 미달 즉시 패배. 두 세트 선제권 합계가 드래곤 선제권 미만이면 <b>초기 피해</b> 추가. 등급별 전투 피해 + 초기 피해(있다면)를 손패 전체로 흡수하면 승리!</p>' +
+      '<h3>점수 · 난이도 · 변형</h3>' +
+      '<p><b>점수</b>: 승리 시 모든 마법사 카드의 최종 레벨 합계(트래시 제외). 패배 시 0점.</p>' +
+      '<p><b>난이도</b>: 캐주얼(5장 중 4장 L3) / 쉬움(2장 L3) / 보통 / 어려움(2장 L1) / 불가능(5장 L1) / 도전 금지(7장 L1).</p>' +
+      '<p><b>변형</b>: 카발리에 — 융합 금지 / 유리 대포 — 같은 원소 방어가 2배 대신 +1.</p>' +
+      '<h3>아이콘</h3><p>⚔ 공격 · 👣 이동 · ⚔👣 공격/이동 · ★ 증폭 · ⏩ 선제권 · 🛡 방어력 · 🔥 불 · 💧 물 · ⚡ 번개 · 🌑 그림자 · ⛨ 무속성</p>' +
+      '<p class="m-note">원작 Dragons of Etchinstone — Design: Joe Klipfel · 비공식 팬 구현. 카드 수치는 인쇄 카드 통계 정리 자료를 사용했습니다.</p>' +
+      '</div>' +
+      '<button class="btn primary m-btn" data-act="modal-close">닫기</button>';
+  }
+
+  /* ============================================================
+     이벤트
+     ============================================================ */
+  function onHandTap(id) {
+    if (!g) return;
+    if (g.phase === 'damage') {
+      if (g.hurt.indexOf(id) !== -1) { toast('이번 피해에서는 이미 한 번 하락한 카드입니다'); return; }
+      act(function () { return C.soak(g, id); }, { vibrate: 14 });
+      return;
+    }
+    if (g.phase === 'upgrade') {
+      var hurt = g.hurt.indexOf(id) !== -1;
+      if (hurt) { toast('이번 조우에 하락한 카드는 업그레이드할 수 없습니다'); return; }
+      if (g.levels[id] >= 4) { toast('이미 최대 레벨입니다'); return; }
+      var cost = C.face(g, id).cost;
+      if (cost > g.xp) { toast('XP가 부족합니다 (필요 ★' + cost + ')'); return; }
+      act(function () { return C.upgradeCard(g, id); }, { vibrate: 8 });
+      return;
+    }
+    if (g.phase !== 'play') return;
+    if (ui.mode === 'divert') {
+      ui.mode = null;
+      act(function () { return C.divert(g, id); }, { vibrate: 10 });
+      return;
+    }
+    if (ui.mode === 'regroup') {
+      ui.mode = null;
+      act(function () { return C.regroup(g, id); }, { vibrate: 10 });
+      return;
+    }
+    if (ui.mode === 'fuse') {
+      onFusePick(id);
+      return;
+    }
+    if (g.fuse && g.fuse.bottom === id) {
+      toast('융합 아래 카드는 잠시 사라진 상태 — [융합 해제]를 먼저 누르세요');
+      return;
+    }
+    ui.sel = (ui.sel === id) ? null : id;
+    buzz(6);
+    renderAll();
+  }
+
+  function onFusePick(id) {
+    if (!ui.fuse) ui.fuse = { top: null, bottom: null };
+    if (g.fuse && g.fuse.bottom === id) { toast('융합 아래 카드는 고를 수 없습니다'); return; }
+    if (ui.fuse.top == null) {
+      ui.fuse.top = id; renderAll(); return;
+    }
+    if (ui.fuse.top === id) { ui.fuse.top = null; ui.fuse.bottom = null; renderAll(); return; }
+    if (C.cardDef(id).el !== C.cardDef(ui.fuse.top).el) {
+      toast('같은 원소 카드끼리만 융합할 수 있습니다'); return;
+    }
+    ui.fuse.bottom = id;
+    ui.modal = { type: 'element' };
+    renderAll();
+  }
+
+  function onRoleBtn(slot) {
+    if (ui.sel == null) return;
+    var id = ui.sel;
+    ui.sel = null;
+    act(function () { return C.assignRole(g, slot, id); }, { vibrate: 8 });
+  }
+
+  function onSlotTap(slot) {
+    if (!g || g.phase !== 'play') return;
+    if (ui.sel != null) {
+      var id = ui.sel; ui.sel = null;
+      act(function () { return C.assignRole(g, slot, id); }, { vibrate: 8 });
+    } else if (g.roles[slot] != null) {
+      act(function () { return C.unassignRole(g, slot); }, { vibrate: 6 });
+    }
+  }
+
+  function doUndo() {
+    if (!undoStack.length) { toast('되돌릴 동작이 없습니다'); return; }
+    g = JSON.parse(undoStack.pop());
+    ui.sel = null; ui.mode = null; ui.fuse = null;
+    if (ui.modal && (ui.modal.type === 'end' || ui.modal.type === 'announce' || ui.modal.type === 'element')) ui.modal = null;
+    persist();
+    buzz(8);
+    renderAll();
+    toast('되돌렸습니다');
+  }
+
+  function closeModal() {
+    if (!ui.modal) return;
+    if (ui.modal.type === 'end' || ui.modal.type === 'training') return;
+    if (ui.modal.type === 'element') { ui.modal = null; ui.mode = null; ui.fuse = null; renderAll(); return; }
+    ui.modal = null;
+    renderModal();
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'modal-root') { closeModal(); return; }
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-act');
+    switch (a) {
+      case 'title-new': ui.screen = 'setup'; ui.setup = { dragon: 'red', diff: 'normal', cavalier: false, glass: false }; renderAll(); break;
+      case 'title-continue':
+        g = loadSave(); undoStack = loadUndo();
+        if (g) { ui.screen = 'game'; ui.sel = null; ui.mode = null; ui.fuse = null; ui.modal = null; renderAll(); }
+        break;
+      case 'title-rules': case 'rules-open': case 'menu-rules': ui.modal = { type: 'rules' }; renderModal(); break;
+      case 'setup-back': ui.screen = 'title'; renderAll(); break;
+      case 'setup-dragon': ui.setup.dragon = t.getAttribute('data-id'); renderAll(); break;
+      case 'setup-diff': ui.setup.diff = t.getAttribute('data-id'); renderAll(); break;
+      case 'setup-toggle':
+        var k = t.getAttribute('data-k'); ui.setup[k] = !ui.setup[k]; renderAll(); break;
+      case 'setup-start':
+        var sv = loadSave();
+        if (sv && sv.phase !== 'end') { ui.modal = { type: 'confirmNew' }; renderModal(); }
+        else startNewGame();
+        break;
+      case 'confirm-new-yes': startNewGame(); break;
+      case 'modal-close': closeModal(); break;
+      case 'menu-open': ui.modal = { type: 'menu' }; renderModal(); break;
+      case 'menu-log': ui.modal = { type: 'log' }; renderModal(); break;
+      case 'menu-return': ui.modal = { type: 'menu' }; renderModal(); break;
+      case 'menu-title': ui.modal = null; ui.screen = 'title'; renderAll(); break;
+      case 'menu-new': ui.modal = { type: 'confirmNew' }; renderModal(); break;
+      case 'card-detail': ui.modal = { type: 'detail', id: Number(t.getAttribute('data-id')) }; renderModal(); break;
+      case 'select-clear': ui.sel = null; renderAll(); break;
+      case 'hand-tap': onHandTap(Number(t.getAttribute('data-id'))); break;
+      case 'slot-tap': onSlotTap(Number(t.getAttribute('data-slot'))); break;
+      case 'role-btn': onRoleBtn(Number(t.getAttribute('data-slot'))); break;
+      case 'boost-target':
+        var si = Number(t.getAttribute('data-si')), bt = t.getAttribute('data-t');
+        if (g && g.boostTarget[si] !== bt) act(function () { return C.setBoostTarget(g, si, bt); }, { vibrate: 6 });
+        break;
+      case 'evade-toggle': act(function () { return C.setEvade(g, !g.evade); }, { vibrate: 6 }); break;
+      case 'fuse-start':
+        if (C.canFuse(g)) { ui.mode = 'fuse'; ui.fuse = { top: null, bottom: null }; ui.sel = null; renderAll(); }
+        break;
+      case 'fuse-clear':
+        ui.mode = null; ui.fuse = null; ui.sel = null;
+        act(function () { return C.clearFuse(g); });
+        break;
+      case 'fuse-el':
+        (function () {
+          var elName = t.getAttribute('data-el');
+          var top = ui.fuse && ui.fuse.top, bot = ui.fuse && ui.fuse.bottom;
+          if (top == null || bot == null) return;
+          ui.mode = null; ui.fuse = null; ui.modal = null; ui.sel = null;
+          act(function () { return C.fuseCards(g, top, bot, elName); }, { vibrate: 10 });
+        })();
+        break;
+      case 'divert-start':
+        if (g && g.phase === 'play' && g.region < 5 && g.diverts < 2) { ui.mode = 'divert'; ui.sel = null; renderAll(); }
+        break;
+      case 'regroup-start':
+        if (g && g.phase === 'play' && g.region === 5 && g.stage === 'approach' && !g.regrouped) { ui.mode = 'regroup'; ui.sel = null; renderAll(); }
+        break;
+      case 'mode-cancel': ui.mode = null; ui.fuse = null; if (ui.modal && ui.modal.type === 'element') ui.modal = null; renderAll(); break;
+      case 'resolve':
+        if (!C.ready(g)) break;
+        ui.sel = null; ui.mode = null; ui.fuse = null;
+        act(function () { var r = C.resolve(g); return r ? true : false; }, { vibrate: 18 });
+        break;
+      case 'clear-roles': act(function () { return C.clearRoles(g); }, { vibrate: 6 }); break;
+      case 'finish-upgrade': act(function () { return C.cleanup(g); }, { vibrate: 10 }); break;
+      case 'train-pick': act(function () { return C.train(g, Number(t.getAttribute('data-id'))); }, { vibrate: 8 }); break;
+      case 'undo': doUndo(); break;
+      case 'end-new': ui.modal = null; ui.screen = 'setup'; ui.setup = { dragon: (g && g.dragon) || 'red', diff: 'normal', cavalier: false, glass: false }; renderAll(); break;
+      case 'end-title': ui.modal = null; ui.screen = 'title'; renderAll(); break;
+    }
+  });
+
+  /* 키보드(데스크톱 테스트 편의): U = 되돌리기, Esc = 모달 닫기 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+    if ((e.key === 'u' || e.key === 'U') && e.ctrlKey) { e.preventDefault(); doUndo(); }
+  });
+
+  /* ---------- 시작 ---------- */
+  function boot() {
+    ui.screen = 'title';
+    renderAll();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* 테스트/디버그용 노출 */
+  window.__doe = {
+    core: C,
+    get state() { return g; },
+    setState: function (s) { g = s; },
+    get ui() { return ui; },
+    renderAll: renderAll,
+    startNewGame: startNewGame,
+    openGame: function () { g = loadSave(); undoStack = loadUndo(); ui.screen = 'game'; ui.modal = null; renderAll(); },
+    persist: persist
+  };
+})();
+
+</script>
+</body>
+</html>

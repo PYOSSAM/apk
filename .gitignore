@@ -4,6 +4,9 @@ build/
 apps/*/build/
 apps/*/app/build/
 apps/*/.gradle/
+dragons-of-etchinstone/.gradle/
+dragons-of-etchinstone/build/
+dragons-of-etchinstone/app/build/
 local.properties
 *.iml
 .idea/
