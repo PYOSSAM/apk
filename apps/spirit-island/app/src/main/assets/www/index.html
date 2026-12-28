@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B2530">
+<meta name="mobile-web-app-capable" content="yes">
+<title>정령섬</title>
+<style>
+:root{
+  --bg:#0B2530; --panel:#173A42; --panel2:#123139; --wood:#3A2A1E; --parch:#EFE3C2; --ink:#2A2118;
+  --text:#F4ECD8; --muted:#C7D3C8; --gold:#FFD166; --ok:#8FD14F; --warn:#FFB35C; --danger:#FF7B72;
+  --line:rgba(244,236,216,.16); --line2:rgba(244,236,216,.28);
+  --lightning:#F2C14E; --river:#4FD1C5; --earth:#8BC34A; --shadows:#C77DFF;
+  --jungle:#7FB069; --mountain:#C9B8A3; --wetland:#5EC8C0; --sand:#E0B36A;
+  --fear:#C77DFF; --blight:#D9A05B; --dahan:#E8C87A;
+  --e-sun:#F6D365; --e-moon:#B8C6E8; --e-fire:#FF8A5C; --e-air:#C9D6DF; --e-water:#5CB8E6; --e-earth:#C49A6C; --e-plant:#8FD14F; --e-animal:#E6A87C;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#0B2530}
+html{background:#0B2530;color-scheme:dark}
+body{font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;color:var(--text);font-size:13px;line-height:1.35;overflow:hidden;
+  background:linear-gradient(160deg,#0B2530 0%,#0F2F3A 55%,#0B2530 100%);}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0}
+button:disabled{cursor:not-allowed;opacity:.45}
+h1,h2,h3,h4{margin:0;font-weight:700}
+ul{margin:0;padding-left:16px}
+.hidden{display:none !important}
+.serif{font-family:'Hahmlet','나눔명조',serif}
+.titlefont{font-family:'Jua','Pretendard',sans-serif}
+
+/* ---------- app shell ---------- */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- title ---------- */
+#screen-title{overflow:auto;align-items:center;justify-content:center;padding:18px;gap:14px}
+.title-hero{position:relative;width:min(980px,96%);max-height:62vh;aspect-ratio:1400/600;border-radius:18px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.title-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.title-hero .fallback{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1F5A63,#0B2530 70%)}
+.title-hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,37,48,.15) 0%,rgba(11,37,48,.55) 55%,rgba(11,37,48,.92) 100%)}
+.title-hero .hero-text{position:absolute;left:0;right:0;bottom:0;padding:18px 26px 16px;text-align:left}
+.title-hero h1{font-family:'Jua','Pretendard',sans-serif;font-size:clamp(34px,5.2vw,60px);letter-spacing:2px;color:#FFF3D0;text-shadow:0 3px 14px rgba(0,0,0,.6);line-height:1.05}
+.title-hero .sub{margin-top:4px;font-size:clamp(12px,1.5vw,16px);color:#E6DDBF;letter-spacing:.5px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.title-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line2);background:rgba(23,58,66,.92);color:var(--text);font-weight:700;font-size:14px;transition:transform .08s ease,background .15s ease,border-color .15s ease}
+.btn:hover{background:#1D4A54;border-color:var(--gold)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#F2C14E,#D99A2B);color:#2A2118;border-color:#FFE49A}
+.btn.primary:hover{background:linear-gradient(180deg,#FFD470,#E3A63A)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:34px;padding:6px 11px;font-size:12px;border-radius:9px}
+.btn.danger{border-color:#FF7B72;color:#FFD5D1}
+.btn.ok{border-color:var(--ok);color:#DFF5CC}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.title-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:11px;color:var(--muted)}
+.title-foot span{padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(23,58,66,.55)}
+.title-rules{width:min(980px,96%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tip-card{background:rgba(23,58,66,.72);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tip-card h3{font-size:13px;color:var(--gold);margin-bottom:5px}
+.tip-card ol{margin:0;padding-left:18px;font-size:12px;color:var(--text)}
+.tip-card li{margin:2px 0}
+
+/* ---------- setup ---------- */
+#screen-setup{overflow:auto;padding:10px 14px 14px;gap:8px}
+.setup-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.setup-head h2{font-family:'Jua','Pretendard',sans-serif;font-size:22px;color:#FFF3D0}
+.setup-head .hint{font-size:12px;color:var(--muted)}
+.spirit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;min-height:0}
+.spick{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:rgba(23,58,66,.85);text-align:left;min-height:0;transition:border-color .12s,transform .08s}
+.spick:hover{border-color:var(--line2)}
+.spick.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.35),0 10px 30px rgba(0,0,0,.4)}
+.spick .pic{position:relative;width:100%;aspect-ratio:576/420;max-height:34vh;background:#0E2A33;overflow:hidden;flex:none}
+.spick .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.spick .pic .fallback{position:absolute;inset:0;background:linear-gradient(160deg,#1F4E58,#0B2530)}
+.spick .pic .grad{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(11,37,48,.92))}
+.spick .pic .badge{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(11,37,48,.82);border:1px solid var(--line2)}
+.spick .pic .order{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--gold);color:#2A2118}
+.spick .body{padding:9px 11px 11px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden}
+.spick .nm{font-family:'Jua','Pretendard',sans-serif;font-size:17px;line-height:1.15}
+.spick .en{font-size:10.5px;color:var(--muted)}
+.spick .sp{font-size:11.5px;color:var(--text)}
+.spick .st{font-size:11px;color:var(--muted)}
+.setup-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- game header ---------- */
+#hdr{flex:none;height:42px;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(180deg,#3A2A1E,#2B1F16);border-bottom:1px solid var(--line2)}
+#hdr .logo{font-family:'Jua','Pretendard',sans-serif;font-size:19px;color:#FFE7A8;letter-spacing:1px;white-space:nowrap}
+#hdr .turn{font-size:12px;color:var(--muted);white-space:nowrap}
+#phasebar{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden}
+.ph{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;background:rgba(11,37,48,.35)}
+.ph.cur{color:#2A2118;background:var(--gold);border-color:#FFE49A;font-weight:800}
+.ph.done{color:#9FC7A0;border-color:rgba(143,209,79,.4)}
+.ph .sep{opacity:.5}
+#hdr .hr{display:flex;gap:5px;margin-left:auto}
+
+/* ---------- 3-column table ---------- */
+#table{flex:1;min-height:0;display:grid;grid-template-columns:23% minmax(0,1fr) 28%;gap:8px;padding:8px;overflow:hidden}
+.col{min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:rgba(244,236,216,.3) transparent}
+.col::-webkit-scrollbar{width:6px}
+.col::-webkit-scrollbar-thumb{background:rgba(244,236,216,.25);border-radius:3px}
+.card{background:rgba(23,58,66,.86);border:1px solid var(--line);border-radius:11px;padding:8px 9px;min-width:0}
+.card.wood{background:linear-gradient(180deg,rgba(58,42,30,.92),rgba(43,31,22,.92));border-color:rgba(255,209,102,.25)}
+.card h3{font-size:12px;letter-spacing:.3px;color:var(--gold);margin-bottom:5px;display:flex;align-items:center;gap:5px;justify-content:space-between}
+.card h3 .r{font-weight:400;color:var(--muted);font-size:10.5px}
+.nowdo{font-size:13px;font-weight:700;color:#FFF3D0}
+.nowdo .sub{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:3px}
+.hintline{font-size:11px;color:var(--muted)}
+
+/* left column bits */
+.invrow{display:flex;gap:5px}
+.invslot{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:5px 5px 4px;background:rgba(11,37,48,.42)}
+.invslot .lb{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.invslot .tlist{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;min-height:22px}
+.tchip{display:inline-flex;align-items:center;gap:2px;padding:2px 5px;border-radius:6px;font-size:10.5px;font-weight:700;color:#1F2A1E;line-height:1.15}
+.tchip.jungle{background:var(--jungle)}
+.tchip.mountain{background:var(--mountain)}
+.tchip.wetland{background:var(--wetland)}
+.tchip.sand{background:var(--sand)}
+.tchip.none{background:rgba(244,236,216,.12);color:var(--muted);font-weight:400}
+.trackrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lvl{flex:1;min-width:0;text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 2px;font-size:11px;color:var(--muted);background:rgba(11,37,48,.35)}
+.lvl.cur{background:rgba(199,125,255,.22);border-color:var(--fear);color:#F0D9FF;font-weight:800}
+.lvl small{display:block;font-size:9.5px;font-weight:400;line-height:1.15;margin-top:2px;color:var(--muted)}
+.lvl.cur small{color:#EAD4FF}
+.fearline{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11px}
+.pipbar{display:flex;gap:2px;flex:1;min-width:0}
+.pip{flex:1;height:8px;border-radius:3px;background:rgba(244,236,216,.14);border:1px solid rgba(244,236,216,.1)}
+.pip.on{background:var(--fear);border-color:#E7C6FF}
+.blightbar{display:flex;gap:2px;flex-wrap:nowrap;margin-top:3px}
+.bl{flex:1;height:8px;border-radius:3px;background:rgba(244,236,216,.12);border:1px solid rgba(244,236,216,.1)}
+.bl.on{background:var(--blight);border-color:#F3C895}
+.blcard{margin-top:5px;padding:5px 7px;border-radius:8px;border:1px dashed rgba(217,160,91,.6);font-size:10.5px;color:#F2D9BC;background:rgba(58,42,30,.55)}
+.blcard b{color:#FFD9A3}
+.invsum{display:flex;gap:5px}
+.invtype{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:4px 3px;background:rgba(11,37,48,.42);font-size:10.5px;color:var(--muted)}
+.invtype b{font-size:15px;color:#FFF3D0;line-height:1.1}
+.ithumb{width:100%;aspect-ratio:576/420;max-height:46px;border-radius:6px;overflow:hidden;position:relative;background:#0E2A33}
+.ithumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ithumb .fallback{position:absolute;inset:0;background:linear-gradient(160deg,#1F4E58,#0B2530)}
+.sumin{display:flex;flex-direction:column;gap:4px}
+.spmin{display:flex;align-items:center;gap:5px;font-size:11px;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.4) inset}
+.spmin .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spmin .v{color:var(--muted);white-space:nowrap}
+.elrow{display:flex;flex-wrap:wrap;gap:2px}
+.el{display:inline-flex;align-items:center;gap:1px;font-size:10px;font-weight:700;padding:1px 4px;border-radius:5px;border:1px solid var(--line);color:var(--text);background:rgba(11,37,48,.4);white-space:nowrap}
+.el i{font-style:normal;font-size:9.5px}
+.el.zero{opacity:.35}
+.el.met{background:rgba(143,209,79,.22);border-color:var(--ok);color:#E6F8D3}
+
+/* center board */
+.center{overflow:hidden}
+.boardwrap{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:#0B2530}
+.boardwrap .boardbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;display:block}
+.boardwrap .bgrad{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(11,37,48,.15),rgba(11,37,48,.62) 80%)}
+#islesvg{position:relative;display:block;width:100%;height:100%}
+.land-poly{stroke:rgba(11,37,48,.9);stroke-width:4;cursor:pointer;transition:filter .12s}
+.land-poly:hover{filter:brightness(1.12)}
+.land-poly.sel{stroke:var(--gold);stroke-width:6}
+.land-poly.valid{stroke:#FFF3D0;stroke-width:6;stroke-dasharray:10 6;animation:pulse 1.1s infinite}
+.land-poly.ravage{stroke:#FF7B72;stroke-width:7}
+.land-poly.build{stroke:#FFB35C;stroke-width:5;stroke-dasharray:14 8}
+.land-poly.explore{stroke:#4FD1C5;stroke-width:4;stroke-dasharray:4 8}
+@keyframes pulse{0%{opacity:1}50%{opacity:.55}100%{opacity:1}}
+.ld{font-size:19px;font-weight:800;fill:#10222A;paint-order:stroke;stroke:rgba(255,255,255,.55);stroke-width:3px;pointer-events:none}
+.ld2{font-size:13px;font-weight:700;fill:#1B343B;pointer-events:none}
+.chiprect{pointer-events:none}
+.chiptxt{font-size:13.5px;font-weight:800;pointer-events:none}
+.prect{pointer-events:none}
+.ptxt{font-size:12.5px;font-weight:800;fill:#10222A;pointer-events:none}
+.starc{font-size:13px;fill:#FFE49A;pointer-events:none}
+.landinfo{margin-top:6px;flex:none;background:rgba(23,58,66,.9);border:1px solid var(--line);border-radius:11px;padding:7px 9px;font-size:11.5px}
+.landinfo .t{font-weight:800;color:#FFF3D0;font-size:12.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.landinfo .g{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}
+.landinfo .it{display:inline-flex;gap:4px;align-items:center}
+.banner{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:94%;padding:6px 12px;border-radius:999px;background:rgba(11,37,48,.92);border:1px solid var(--gold);color:#FFF3D0;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;display:flex;gap:8px;align-items:center}
+.banner .skip{min-height:30px;padding:3px 9px;font-size:11px;border-radius:8px;border:1px solid var(--line2);background:rgba(23,58,66,.9);color:var(--text)}
+
+/* right column */
+.spitabs{display:flex;gap:4px;flex-wrap:wrap}
+.spitab{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:9px;border:1px solid var(--line);background:rgba(11,37,48,.4);font-size:11.5px;font-weight:700}
+.spitab.cur{border-color:var(--gold);background:rgba(255,209,102,.16)}
+.statline{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;margin-bottom:4px}
+.stat{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:7px;background:rgba(11,37,48,.45);border:1px solid var(--line);white-space:nowrap}
+.stat b{color:#FFF3D0}
+.gbtn{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-top:5px;background:rgba(11,37,48,.45);min-height:44px}
+.gbtn:hover{border-color:var(--gold);background:rgba(255,209,102,.08)}
+.gbtn .gn{font-size:11.5px;font-weight:800;color:#FFE7A8}
+.gbtn .gd{font-size:11px;color:var(--text);margin-top:1px}
+.gbtn.dis{opacity:.45}
+.hand{display:flex;flex-direction:column;gap:5px}
+.pcard{position:relative;border-radius:10px;background:linear-gradient(180deg,#F3E9CC,#E9DCB8);color:var(--ink);border:1px solid #B9A77C;padding:6px 8px 6px 8px;text-align:left;min-height:44px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pcard .top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pcard .cost{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;border-radius:50%;background:#2A2118;color:#FFE7A8;font-weight:800;font-size:12px;flex:none}
+.pcard .pn{font-weight:800;font-size:12.5px;line-height:1.15;flex:1;min-width:0}
+.pcard .spd{font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.pcard .spd.fast{background:#1E6F7A;color:#E9FBFF}
+.pcard .spd.slow{background:#6B4A1E;color:#FFE9C2}
+.pcard .meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px;font-size:10.5px;color:#4A3B28}
+.pcard .rg{font-weight:700;color:#3A2C1C;padding:1px 5px;border-radius:5px;background:rgba(42,33,24,.12)}
+.pcard .etxt{margin-top:3px;font-size:11px;line-height:1.3;color:#2A2118}
+.pcard .en{font-size:9.5px;color:#6A5A42}
+.pcard.played{outline:3px solid #1E6F7A;outline-offset:-1px;background:linear-gradient(180deg,#FFF6D8,#F0E3BB)}
+.pcard.played.slowplayed{outline-color:#A5742A}
+.pcard .tagline{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.ptag{font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;background:#2A2118;color:#FFE7A8}
+.ptag.conv{background:#1E6F7A;color:#E9FBFF}
+.ptag.res{background:#3F6B2B;color:#E6F8D3}
+.pcard .toggle{position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:#1E6F7A;color:#E9FBFF}
+.pcard .toggle.on{background:#FFD166;color:#2A2118}
+.innate{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:rgba(11,37,48,.45)}
+.innate .ih{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.innate .iname{font-weight:800;font-size:12px;color:#FFE7A8;flex:1;min-width:0}
+.thr{display:flex;align-items:center;gap:5px;font-size:11px;padding:3px 0;border-top:1px dashed var(--line);margin-top:3px}
+.thr.met{color:#DFF5CC}
+.thr.met .mark{color:var(--ok);font-weight:800}
+.thr .need{display:flex;flex-wrap:wrap;gap:2px;flex:none}
+.thr .fx{flex:1;min-width:0}
+.thr .mk{flex:none;width:14px;font-weight:800}
+.powlist{display:flex;flex-direction:column;gap:5px}
+.powrow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:5px 7px;background:rgba(11,37,48,.45)}
+.powrow .pt{flex:1;min-width:0;font-size:11.5px}
+.powrow .pt b{color:#FFE7A8}
+.powrow .pt span{display:block;color:var(--muted);font-size:10.5px}
+.pickrow{display:flex;flex-wrap:wrap;gap:5px}
+.pickrow .btn{min-height:38px}
+.pendbox{border:1px solid var(--gold);border-radius:9px;padding:6px 8px;background:rgba(255,209,102,.1);font-size:11.5px;margin-top:5px}
+.bignext{width:100%;min-height:46px;font-size:14px;margin-top:6px}
+.done{color:var(--ok);font-weight:700;font-size:11.5px}
+
+/* log bar */
+#logbar{flex:none;height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;border-top:1px solid var(--line);background:rgba(11,37,48,.85);font-size:11px;color:var(--muted);overflow:hidden}
+#logbar .lt{color:var(--gold);font-weight:800;white-space:nowrap}
+#logbar .lmsg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#logbar button{flex:none}
+
+/* modal */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,18,24,.72)}
+#modal.open{display:flex}
+.modalbox{width:min(980px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1B4550,#123139);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.modalbox h2{font-family:'Jua','Pretendard',sans-serif;color:#FFE7A8;font-size:22px;margin-bottom:6px}
+.modalbox .close{float:right}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rules-grid ol{padding-left:18px}
+.rules-grid li{margin:3px 0}
+.draft-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.draftcard{display:flex;flex-direction:column;gap:4px;border-radius:12px;padding:9px;background:linear-gradient(180deg,#F3E9CC,#E3D4AC);color:var(--ink);border:2px solid #B9A77C;text-align:left;min-height:150px}
+.draftcard:hover{border-color:var(--gold);transform:translateY(-2px)}
+.draftcard .cost{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:#2A2118;color:#FFE7A8;font-weight:800}
+.draftcard .pn{font-weight:800;font-size:13px}
+.bannerimg{width:100%;height:86px;object-fit:cover;border-radius:10px;border:1px solid var(--line2);display:block;margin-bottom:8px;background:#0E2A33}
+.draft-wrap{display:flex;flex-direction:column;gap:6px}
+.draft-wrap .dl{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px}
+.endbox{text-align:center;padding:8px 4px}
+.endbox h2{font-size:30px}
+.endbox .reason{color:var(--muted);margin-top:6px;font-size:13px}
+
+/* ---------- 1024x768 ---------- */
+@media (max-width:1150px){
+  #table{grid-template-columns:25% minmax(0,1fr) 30%;gap:6px;padding:6px}
+  body{font-size:12px}
+  .pcard .etxt{font-size:10.5px}
+}
+/* ---------- compact landscape (844x390 etc.) ---------- */
+@media (max-height:480px) and (orientation:landscape){
+  body{font-size:10.5px;line-height:1.25}
+  #hdr{height:30px;padding:0 6px;gap:5px}
+  #hdr .logo{font-size:14px}
+  #hdr .turn{font-size:10px}
+  .ph{padding:2px 5px;font-size:9.5px}
+  .btn{min-height:30px;padding:4px 8px;font-size:11px;border-radius:8px}
+  .btn.small{min-height:26px;padding:3px 6px;font-size:10px}
+  #table{grid-template-columns:24% minmax(0,1fr) 33%;gap:4px;padding:4px}
+  .col{gap:4px}
+  .card{padding:4px 5px;border-radius:8px}
+  .card h3{font-size:10px;margin-bottom:3px}
+  .pcard{padding:4px 5px;min-height:34px;border-radius:8px}
+  .pcard .pn{font-size:10.5px}
+  .pcard .cost{min-width:18px;height:18px;font-size:10px}
+  .pcard .etxt{font-size:9.5px;line-height:1.22}
+  .pcard .en,.pcard .meta{font-size:9px}
+  .gbtn{padding:4px 5px;min-height:34px;margin-top:3px}
+  .gbtn .gn{font-size:10px}
+  .gbtn .gd{font-size:9.5px}
+  .landinfo{padding:4px 6px;font-size:10px;margin-top:3px}
+  .landinfo .t{font-size:11px}
+  .thr{font-size:9.5px;padding:1px 0}
+  .ld{font-size:22px}
+  .ld2{font-size:14px}
+  .chiptxt{font-size:15px}
+  .ptxt{font-size:14px}
+  #logbar{height:22px;font-size:9.5px;padding:0 6px}
+  .banner{top:4px;padding:3px 8px;font-size:10.5px}
+  .invslot{padding:3px}
+  .tchip{font-size:9px;padding:1px 3px}
+  .invtype b{font-size:12px}
+  .ithumb{max-height:30px}
+  .hide-sm{display:none !important}
+  .modalbox{padding:8px 10px}
+  .draftcard{min-height:100px;padding:5px;font-size:10px}
+  .bannerimg{height:44px}
+}
+/* ---------- portrait / phone ---------- */
+@media (max-width:760px){
+  html,body{height:auto;overflow-y:auto;overflow-x:hidden}
+  #app{height:auto;min-height:100vh}
+  body{font-size:12.5px}
+  #hdr{position:sticky;top:0;z-index:20;height:auto;min-height:40px;flex-wrap:wrap;padding:4px 6px}
+  #phasebar{order:3;flex-basis:100%;overflow-x:auto}
+  #table{display:flex;flex-direction:column;overflow:visible;padding:6px;gap:6px}
+  .col{overflow:visible;height:auto}
+  .center{order:1}
+  .col.right{order:2}
+  .col.left{order:3}
+  .boardwrap{height:auto;aspect-ratio:1000/620;flex:none}
+  #logbar{position:sticky;bottom:0;height:auto;min-height:26px;padding:3px 8px}
+  .spirit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spick .pic{max-height:none;aspect-ratio:576/420}
+  .title-rules{grid-template-columns:1fr}
+  .rules-grid{grid-template-columns:1fr}
+  .draft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .title-hero{aspect-ratio:4/3}
+}
+</style>
+<style id="apk-portrait">
+/* ============================================================
+   APK 세로(portrait) 최적화 — 정령섬
+   · 641px 이상(태블릿·노트북 가로)에서는 이 블록의 규칙이 꺼져 기존 3단 레이아웃 그대로
+   · 게임 화면: 상단 헤더 + [🗺️ 지도 | 🃏 행동·권능 | 📊 상태] 하단 탭 + 최신 기록 줄
+   ============================================================ */
+.ptab{display:none}
+.ptab-extra{display:none}
+.ptab-tip{font-size:12.5px;color:var(--muted);line-height:1.5;padding:2px 4px 0}
+@media (max-width:640px){
+  html,body{height:100%;overflow:hidden}
+  #app{height:100vh;height:100dvh;min-height:0}
+  .screen{min-height:0}
+  body{font-size:13px;line-height:1.4}
+
+  /* ---------- 타이틀 ---------- */
+  #screen-title{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);gap:10px}
+  .title-hero{width:100%;aspect-ratio:5/4;max-height:none;border-radius:16px}
+  .title-hero .hero-text{padding:14px 16px 12px}
+  .title-hero h1{font-size:34px;letter-spacing:1px}
+  .title-hero .sub{font-size:12.5px;line-height:1.45}
+  .title-actions{gap:8px;width:100%}
+  .title-actions .btn{flex:1 1 auto;min-height:48px;font-size:14.5px;padding:10px 14px}
+  .title-rules{width:100%;grid-template-columns:1fr;gap:8px}
+  .tip-card{padding:10px 12px}
+  .tip-card h3{font-size:14px}
+  .tip-card ol{font-size:12.5px;line-height:1.55}
+  .title-foot{font-size:11px;gap:5px}
+  .title-foot span{padding:3px 8px}
+
+  /* ---------- 정령 선택 ---------- */
+  #screen-setup{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 12px);gap:8px}
+  .setup-head h2{font-size:20px}
+  .setup-head .hint{font-size:12.5px}
+  .setup-head .btn{min-height:40px}
+  .spirit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}
+  .spick .pic{max-height:none;aspect-ratio:576/420}
+  .spick .nm{font-size:15px}
+  .spick .en{font-size:10.5px}
+  .spick .sp{font-size:12px}
+  .spick .st{font-size:11.5px;line-height:1.45}
+  .spick .body{padding:8px 9px 10px}
+  .setup-foot{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(11,37,48,0) 0%,#0B2530 34%);padding:10px 0 4px;gap:8px}
+  .setup-foot .hint{font-size:12.5px}
+  .setup-foot .btn{min-height:50px;font-size:15px;flex:1 1 auto}
+
+  /* ---------- 게임 헤더 ---------- */
+  #hdr{position:static;height:auto;min-height:0;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 6px) 8px 4px;gap:4px 6px;z-index:1}
+  #hdr .logo{font-size:17px}
+  #hdr .turn{font-size:12px}
+  #hdr .hr{margin-left:auto;gap:4px}
+  #hdr .hr .btn{min-height:38px;font-size:12.5px;padding:4px 10px}
+  #phasebar{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:1px;scrollbar-width:none}
+  #phasebar::-webkit-scrollbar{display:none}
+  .ph{font-size:12px;padding:3px 8px}
+  .ph .sep{display:none}
+
+  /* ---------- 탭 영역 ---------- */
+  #table{flex:1;min-height:0;display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 8px 14px}
+  .col{display:none;overflow:visible;height:auto;gap:8px}
+  .col.center{overflow:visible}
+  #screen-game[data-ptab="map"] #colCenter{display:flex;flex-direction:column}
+  #screen-game[data-ptab="map"] #ptab-extra{display:block}
+  #screen-game[data-ptab="act"] #colRight{display:flex;flex-direction:column}
+  #screen-game[data-ptab="info"] #colLeft{display:flex;flex-direction:column}
+  #screen-game[data-ptab="info"] #colLeft > .card:first-child{display:none}
+
+  /* 지도 탭 */
+  .boardwrap{flex:none;height:min(42vh,340px);border-radius:12px}
+  .landinfo{margin-top:0;font-size:13px;padding:9px 10px}
+  .landinfo .t{font-size:14px}
+  .landinfo .g{gap:5px 12px;margin-top:5px}
+  .banner{top:6px;font-size:13px;padding:7px 12px;white-space:normal;word-break:keep-all;line-height:1.3;border-radius:14px;max-width:94%}
+  .banner .skip{min-height:36px;font-size:12px;flex:none}
+  .ptab-extra .card{margin:0}
+
+  /* 행동·권능 탭 / 상태 탭 공통 카드 */
+  .card{padding:9px 10px;border-radius:12px}
+  .card h3{font-size:13.5px;margin-bottom:6px}
+  .card h3 .r{font-size:11.5px}
+  .nowdo{font-size:14px}
+  .nowdo .sub{font-size:12.5px;margin-top:4px}
+  .hintline{font-size:12px;line-height:1.45}
+  .spitab{min-height:44px;font-size:12.5px;padding:6px 10px}
+  .statline{font-size:12.5px;gap:5px}
+  .stat{padding:3px 7px}
+  .gbtn{min-height:54px;padding:8px 10px;margin-top:6px}
+  .gbtn .gn{font-size:13px}
+  .gbtn .gd{font-size:12px}
+  .pcard{padding:8px 10px}
+  .pcard .pn{font-size:13.5px}
+  .pcard .cost{min-width:24px;height:24px;font-size:13px}
+  .pcard .spd{font-size:11px}
+  .pcard .meta{font-size:11.5px}
+  .pcard .etxt{font-size:12.5px;line-height:1.4}
+  .pcard .en{font-size:10.5px}
+  .pcard .toggle{font-size:11px;padding:3px 8px}
+  .innate{padding:8px 10px}
+  .innate .iname{font-size:13px}
+  .thr{font-size:12.5px;padding:4px 0}
+  .el{font-size:11.5px;padding:2px 5px}
+  .el i{font-size:11px}
+  .ptag{font-size:11px}
+  .powrow{padding:6px 8px}
+  .powrow .pt{font-size:12.5px}
+  .powrow .pt span{font-size:11.5px}
+  .powrow .btn{min-height:40px;font-size:12.5px;padding:4px 10px}
+  .pendbox{font-size:12.5px;padding:7px 9px}
+  .pickrow .btn{min-height:42px}
+  .bignext{min-height:52px;font-size:15px}
+  .btn{min-height:44px}
+  .btn.small{min-height:40px;font-size:12.5px;padding:6px 10px}
+  .done{font-size:12.5px}
+  .blcard{font-size:11.5px}
+  /* 상태 탭 */
+  .invslot .lb{font-size:11px}
+  .tchip{font-size:11.5px;padding:2px 6px}
+  .invtype{font-size:11.5px}
+  .invtype b{font-size:17px}
+  .lvl{font-size:12px}
+  .lvl small{font-size:10.5px}
+  .fearline{font-size:12px}
+  .spmin{font-size:12.5px}
+
+  /* ---------- 하단 기록 줄 + 탭 ---------- */
+  #logbar{position:static;flex:none;height:auto;min-height:36px;padding:4px 10px;font-size:12px;gap:8px;z-index:1}
+  #logbar .btn.small{min-height:36px;font-size:12px;padding:3px 10px}
+  .ptab{display:flex;flex:none;background:#07171D;border-top:1px solid var(--line2);padding:5px 6px calc(env(safe-area-inset-bottom) + 5px);gap:6px;z-index:30}
+  .ptab button{flex:1;min-height:52px;border-radius:12px;border:1px solid transparent;background:transparent;color:#9FB6B8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;font-size:12px;padding:3px 2px;line-height:1.15}
+  .ptab button .pi{font-size:19px;line-height:1}
+  .ptab button.on{background:linear-gradient(180deg,#FFD470,#E3A63A);color:#2A2118;border-color:#FFE49A}
+  #toastbox{bottom:calc(env(safe-area-inset-bottom) + 96px);font-size:12.5px;padding:8px 14px}
+
+  /* 모달 */
+  .modalbox{width:100%;padding:12px 14px;max-height:88dvh}
+  .modalbox h2{font-size:20px}
+  .draft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rules-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="screen" id="screen-title">
+  <div class="title-hero">
+    <div class="fallback"></div>
+    <img src="assets/hero_banner.jpg" alt="정령섬" onerror="imgFail(this)" data-fb="정령섬">
+    <div class="veil"></div>
+    <div class="hero-text">
+      <h1>정령섬</h1>
+      <div class="sub">SPIRIT ISLAND · 본판 4대 정령 · 1~4인 협력 보드게임</div>
+    </div>
+  </div>
+  <div class="title-actions" id="titleActions"></div>
+  <div class="title-rules">
+    <div class="tip-card"><h3>초보자 핵심 룰 10문장</h3><ol id="rule10"></ol></div>
+    <div class="tip-card"><h3>한 턴의 흐름</h3>
+      <ol>
+        <li><b>정령 단계</b> — 성장 1개 선택 → 에너지 획득 → 권능 카드 선택·비용 지불</li>
+        <li><b>빠른 권능 단계</b> — 빠른 권능 카드와 빠른 타고난 능력 발동</li>
+        <li><b>침략자 단계</b> — 오염된 섬 → 공포 카드 → 습격(황폐) → 건설 → 탐험 → 카드 이동</li>
+        <li><b>느린 권능 단계</b> — 느린 권능 카드와 느린 타고난 능력 발동</li>
+        <li><b>정리</b> — 원소·방어 초기화, 사용 카드 버림 → 다음 턴</li>
+      </ol>
+    </div>
+  </div>
+  <div class="title-foot"><span>ChatGPT · 규칙 체크리스트</span><span>Gemini Plus · 초보자 룰·안내</span><span>메타 뮤즈 · 팔레트·3단 레이아웃</span><span>Claude · 1회 확인 후 불참</span></div>
+</div>
+
+<div class="screen hidden" id="screen-setup">
+  <div class="setup-head">
+    <div>
+      <h2>정령 선택</h2>
+      <div class="hint">1명(솔로)부터 4명까지 — 운용할 정령을 고르세요. 같은 정령은 한 번만 고를 수 있습니다.</div>
+    </div>
+    <button class="btn small ghost" data-a="toTitle">← 타이틀</button>
+  </div>
+  <div class="spirit-grid" id="spiritGrid"></div>
+  <div class="setup-foot">
+    <div class="hint" id="setupHint">선택 0 / 4</div>
+    <button class="btn primary" id="startBtn" data-a="startGame">이 정령들로 게임 시작 →</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-game" data-ptab="map">
+  <header id="hdr">
+    <div class="logo">🏝 정령섬</div>
+    <div class="turn" id="turnChip">1턴</div>
+    <div id="phasebar"></div>
+    <div class="hr">
+      <button class="btn small" data-a="rules">규칙</button>
+      <button class="btn small" data-a="restart">새 게임</button>
+    </div>
+  </header>
+  <main id="table">
+    <section class="col left" id="colLeft"></section>
+    <section class="col center" id="colCenter"></section>
+    <section class="col right" id="colRight"></section>
+    <!-- 세로 화면 전용: 지도 탭 아래 ‘지금 할 일’ 카드 -->
+    <section id="ptab-extra" class="ptab-extra"></section>
+  </main>
+  <footer id="logbar"><span class="lt">기록</span><span class="lmsg" id="logmsg"></span><button class="btn small ghost" data-a="openLog">전체</button></footer>
+  <!-- 세로 화면 전용: 하단 탭 -->
+  <nav id="ptab" class="ptab" aria-label="화면 전환">
+    <button type="button" data-a="ptab" data-ptab="map" class="on"><span class="pi">🗺️</span><span class="pl">지도</span></button>
+    <button type="button" data-a="ptab" data-ptab="act"><span class="pi">🃏</span><span class="pl">행동·권능</span></button>
+    <button type="button" data-a="ptab" data-ptab="info"><span class="pi">📊</span><span class="pl">상태</span></button>
+  </nav>
+</div>
+
+<div id="toastbox" style="position:fixed;left:50%;bottom:46px;transform:translateX(-50%);background:rgba(11,37,48,.96);border:1px solid var(--gold);color:#FFF3D0;padding:7px 14px;border-radius:999px;font-size:12px;z-index:60;display:none;max-width:92vw"></div>
+<div id="modal"></div>
+</div><!-- /#app -->
+<script>
+'use strict';
+/* =====================================================================
+   정령섬 (Spirit Island) — 본판 4대 정령 웹 게임
+   1단계 협업: ChatGPT(규칙 체크리스트) · Gemini Plus(초보자 룰·안내) ·
+              메타 뮤즈(팔레트·3단 레이아웃) — Claude는 1회 확인 후 불참
+   ===================================================================== */
+const SAVE_KEY = 'si_classic_save_v1';
+const ELEMS = {
+  sun:{ko:'태양', g:'태', c:'#F6D365'}, moon:{ko:'달', g:'달', c:'#B8C6E8'},
+  fire:{ko:'불', g:'불', c:'#FF8A5C'}, air:{ko:'바람', g:'바', c:'#C9D6DF'},
+  water:{ko:'물', g:'물', c:'#5CB8E6'}, earth:{ko:'대지', g:'대', c:'#C49A6C'},
+  plant:{ko:'식물', g:'식', c:'#8FD14F'}, animal:{ko:'동물', g:'동', c:'#E6A87C'}
+};
+const ELEM_KEYS = ['sun','moon','fire','air','water','earth','plant','animal'];
+const TERR = {
+  jungle:{ko:'정글', color:'#7FB069'}, mountain:{ko:'산지', color:'#C9B8A3'},
+  wetland:{ko:'습지', color:'#5EC8C0'}, sand:{ko:'모래', color:'#E0B36A'}
+};
+const TERR_KEYS = ['jungle','mountain','wetland','sand'];
+
+/* 8지역 섬 보드(A형) — 해안 1~3, 내륙 4~8 / 정글2 산지2 습지2 모래2 */
+const LANDS = [
+  {id:1, terrain:'jungle', coastal:true, adj:[2,4,5], pts:'20,120 200,70 330,120 330,250 240,330 60,320 20,230', c:[175,215], lp:[172,178], pp:[292,152]},
+  {id:2, terrain:'wetland', coastal:true, adj:[1,3,5,6], pts:'330,120 500,40 680,60 720,160 620,240 330,250', c:[515,150], lp:[512,112], pp:[676,105]},
+  {id:3, terrain:'sand', coastal:true, adj:[2,6,7], pts:'680,60 860,90 980,200 950,330 800,340 620,240 720,160', c:[820,205], lp:[822,166], pp:[928,182]},
+  {id:4, terrain:'mountain', coastal:false, adj:[1,5,8], pts:'60,320 240,330 330,250 330,380 360,470 320,575 140,560 20,410', c:[185,430], lp:[185,392], pp:[92,368]},
+  {id:5, terrain:'jungle', coastal:false, adj:[1,2,4,6,8], pts:'330,250 620,240 590,370 500,470 360,470 330,380', c:[460,360], lp:[458,314], pp:[566,300]},
+  {id:6, terrain:'wetland', coastal:false, adj:[2,3,5,7,8], pts:'620,240 800,340 820,460 690,530 500,470 590,370', c:[670,400], lp:[664,342], pp:[778,388]},
+  {id:7, terrain:'sand', coastal:false, adj:[3,6,8], pts:'800,340 950,330 975,470 880,585 700,598 690,530 820,460', c:[855,470], lp:[858,420], pp:[920,405]},
+  {id:8, terrain:'mountain', coastal:false, adj:[4,5,6,7], pts:'360,470 500,470 690,530 700,598 500,612 320,575', c:[510,540], lp:[508,512], pp:[628,546]}
+];
+const LAND_BY_ID = {}; LANDS.forEach(l=>LAND_BY_ID[l.id]=l);
+
+/* ---------- 4대 저난도 정령 (ChatGPT 체크리스트) ---------- */
+const SPIRITS = {
+  lightning:{
+    id:'lightning', name:'신속한 번개 타격', en:"Lightning's Swift Strike", color:'#F2C14E', img:'assets/spirit_lightning.jpg',
+    role:'속공 딜러 — 느린 권능을 빠르게 당겨 씀', diff:'저난도',
+    startPresence:{7:2},
+    trackEnergy:[1,1,2,2,3,4,4,5], trackCards:[2,3,4,5,6],
+    growth:[
+      {n:'성장 1 · 회수·카드·에너지', d:'사용한 권능 카드 모두 회수 + 권능 카드 1장 획득 + 에너지 1', ops:[{t:'reclaim'},{t:'gainCard'},{t:'energy',n:1}]},
+      {n:'성장 2 · 현현 2개', d:'기존 현현에서 거리 2 이내에 현현 1개 + 거리 0(현현 있는 지역)에 현현 1개', ops:[{t:'presence',range:2},{t:'presence',range:0}]},
+      {n:'성장 3 · 현현+에너지', d:'거리 1에 현현 1개 + 에너지 3', ops:[{t:'presence',range:1},{t:'energy',n:3}]}
+    ],
+    special:'번개의 신속함 — 공기 원소 1개마다 느린 권능 카드 1장을 빠른 권능처럼 사용할 수 있습니다(사용 중 카드의 ⚡ 버튼으로 전환).',
+    innate:{
+      name:'천둥의 파괴', en:'Thundering Destruction', speed:'slow', rtype:'sacred', rn:1,
+      thr:[
+        {need:{fire:3,air:2}, t:'마을 1개 파괴'},
+        {need:{fire:4,air:3}, t:'대신 도시 1개 파괴 가능'},
+        {need:{fire:5,air:4,water:1}, t:'추가로 마을 또는 도시 1개 파괴'},
+        {need:{fire:5,air:5,water:2}, t:'추가로 마을 또는 도시 1개 파괴'}
+      ]
+    }
+  },
+  river:{
+    id:'river', name:'햇빛 속으로 굽이치는 강', en:'River Surges in Sunlight', color:'#4FD1C5', img:'assets/spirit_river.jpg',
+    role:'지원·이동 제어 — 습지 거점, 침략자와 원주민을 밀어냄', diff:'저난도',
+    startPresence:{6:1},
+    trackEnergy:[1,2,2,3,4,4,5], trackCards:[1,2,2,3,4,5],
+    growth:[
+      {n:'성장 1 · 회수·카드·에너지', d:'사용한 권능 카드 모두 회수 + 권능 카드 1장 획득 + 에너지 1', ops:[{t:'reclaim'},{t:'gainCard'},{t:'energy',n:1}]},
+      {n:'성장 2 · 현현 2개', d:'거리 1에 현현 1개 + 거리 1에 현현 1개', ops:[{t:'presence',range:1},{t:'presence',range:1}]},
+      {n:'성장 3 · 카드+현현', d:'권능 카드 1장 획득 + 거리 2에 현현 1개', ops:[{t:'gainCard'},{t:'presence',range:2}]}
+    ],
+    special:'강의 영역 — 습지에 있는 자신의 현현은 성지로 간주합니다.',
+    innate:{
+      name:'대규모 범람', en:'Massive Flooding', speed:'slow', rtype:'sacred', rn:1,
+      thr:[
+        {need:{sun:1,water:2}, t:'탐험가 또는 마을 1개 밀기'},
+        {need:{sun:2,water:3}, t:'대신 침략자에게 피해 2, 탐험가·마을 최대 3개 밀기'},
+        {need:{sun:3,water:4,earth:1}, t:'대신 모든 침략자에게 각각 피해 2'}
+      ]
+    }
+  },
+  earth:{
+    id:'earth', name:'대지의 활기찬 힘', en:'Vital Strength of the Earth', color:'#8BC34A', img:'assets/spirit_earth.jpg',
+    role:'방어 — 성지가 있는 땅을 단단하게 지킴', diff:'저난도',
+    startPresence:{8:2, 5:1},
+    trackEnergy:[2,3,4,6,7,8], trackCards:[1,1,2,2,3,4],
+    growth:[
+      {n:'성장 1 · 회수+현현', d:'사용한 권능 카드 모두 회수 + 거리 2에 현현 1개', ops:[{t:'reclaim'},{t:'presence',range:2}]},
+      {n:'성장 2 · 카드+현현', d:'권능 카드 1장 획득 + 거리 0에 현현 1개', ops:[{t:'gainCard'},{t:'presence',range:0}]},
+      {n:'성장 3 · 현현+에너지', d:'거리 1에 현현 1개 + 에너지 2', ops:[{t:'presence',range:1},{t:'energy',n:2}]}
+    ],
+    special:'대지의 생명력 — 자신의 성지가 있는 모든 지역은 방어 3을 얻습니다.',
+    innate:{
+      name:'힘의 선물', en:'Gift of Strength', speed:'fast', rtype:'spirit', rn:0,
+      thr:[
+        {need:{sun:1,earth:2,plant:2}, t:'대상 정령이 이번 차례 비용 1 이하 권능 카드 1장 반복 사용'},
+        {need:{sun:2,earth:3,plant:2}, t:'반복 가능 비용 3 이하'},
+        {need:{sun:2,earth:4,plant:3}, t:'반복 가능 비용 6 이하'}
+      ]
+    }
+  },
+  shadows:{
+    id:'shadows', name:'불꽃처럼 깜박이는 그림자', en:'Shadows Flicker Like Flame', color:'#C77DFF', img:'assets/spirit_shadows.jpg',
+    role:'공포·변칙 — 먼 곳까지 손이 닿음', diff:'저난도',
+    startPresence:{1:1, 5:2},
+    trackEnergy:[0,1,3,4,5,6], trackCards:[1,2,3,3,4,5],
+    growth:[
+      {n:'성장 1 · 회수+카드', d:'사용한 권능 카드 모두 회수 + 권능 카드 1장 획득', ops:[{t:'reclaim'},{t:'gainCard'}]},
+      {n:'성장 2 · 카드+현현', d:'권능 카드 1장 획득 + 거리 1에 현현 1개', ops:[{t:'gainCard'},{t:'presence',range:1}]},
+      {n:'성장 3 · 현현+에너지 3', d:'거리 3에 현현 1개 + 에너지 3', ops:[{t:'presence',range:3},{t:'energy',n:3}]}
+    ],
+    special:'다한의 그림자 — 권능 사용 시 에너지 1을 추가로 지불하면, 다한이 있는 지역을 사거리와 관계없이 대상으로 지정할 수 있습니다.',
+    innate:{
+      name:'어둠이 방심한 자를 삼키다', en:'Darkness Swallows the Unwary', speed:'fast', rtype:'sacred', rn:1,
+      thr:[
+        {need:{moon:2,fire:1}, t:'탐험가 1개 모으기'},
+        {need:{moon:3,fire:2}, t:'탐험가 최대 2개 파괴, 파괴한 탐험가마다 공포 1'},
+        {need:{moon:4,fire:3,air:2}, t:'피해 3, 이 피해로 파괴한 침략자마다 공포 1'}
+      ]
+    }
+  }
+};
+const SPIRIT_IDS = ['lightning','river','earth','shadows'];
+
+/* ---------- 권능 카드 (고유 16 + 하급 12 + 상급 8) ---------- */
+function C(id, o){ return Object.assign({id:id, els:[], speed:'slow', range:{t:'presence', n:1}, tgt:'land', ops:[]}, o); }
+const CARDS = {};
+const CARD_LIST = [
+  /* --- 신속한 번개 타격 고유 4 --- */
+  C('L1',{spirit:'lightning', name:'번개의 선구자', en:'Harbingers of the Lightning', cost:0, els:['fire','air'], speed:'slow', range:{t:'presence',n:1},
+    txt:'다한 최대 2개를 밀어냅니다. 마을이나 도시가 있는 지역으로 다한을 밀었다면 공포 1을 얻습니다.', ops:[{o:'pushDahan', n:2, fearInv:true}]}),
+  C('L2',{spirit:'lightning', name:'번개의 축복', en:"Lightning's Boon", cost:1, els:['fire','air'], speed:'fast', range:{t:'none',n:0}, tgt:'spirit',
+    txt:'대상 정령은 이번 차례에 느린 권능 최대 2개를 빠른 권능처럼 사용할 수 있습니다.', ops:[{o:'lightningBoon'}]}),
+  C('L3',{spirit:'lightning', name:'정착지 파괴', en:'Shatter Homesteads', cost:2, els:['fire','air'], speed:'slow', range:{t:'sacred',n:2},
+    txt:'공포 1을 얻고, 마을 1개를 파괴합니다.', ops:[{o:'fear', n:1},{o:'destroy', kind:'town', n:1}]}),
+  C('L4',{spirit:'lightning', name:'맹렬한 폭풍', en:'Raging Storm', cost:3, els:['fire','air','water'], speed:'slow', range:{t:'presence',n:1},
+    txt:'대상 지역의 모든 침략자에게 피해 1씩 줍니다.', ops:[{o:'damageEach', n:1}]}),
+  /* --- 햇빛 속으로 굽이치는 강 고유 4 --- */
+  C('R1',{spirit:'river', name:'활력의 축복', en:'Boon of Vigor', cost:0, els:['sun','water','plant'], speed:'fast', range:{t:'none',n:0}, tgt:'spirit',
+    txt:'자신을 대상으로 하면 에너지 1을 얻습니다. 다른 정령이면 그 정령이 이번 차례 사용한 권능 카드 수만큼 에너지를 얻습니다.', ops:[{o:'boonVigor'}]}),
+  C('R2',{spirit:'river', name:'강의 선물', en:"River's Bounty", cost:0, els:['sun','water','animal'], speed:'slow', range:{t:'presence',n:0},
+    txt:'다한 최대 2개를 모읍니다. 다한이 2개 이상이 되면 다한 1개를 추가하고 에너지 1을 얻습니다.', ops:[{o:'gatherDahan', n:2},{o:'riverBounty'}]}),
+  C('R3',{spirit:'river', name:'물로 쓸어내기', en:'Wash Away', cost:1, els:['water','earth'], speed:'slow', range:{t:'presence',n:1},
+    txt:'탐험가와 마을 최대 3개를 인접 지역으로 밀어냅니다.', ops:[{o:'pushInvaders', n:3, kinds:['explorer','town']}]}),
+  C('R4',{spirit:'river', name:'돌발 홍수', en:'Flash Floods', cost:2, els:['sun','water'], speed:'fast', range:{t:'presence',n:1},
+    txt:'피해 1을 줍니다. 해안 지역이면 추가로 피해 1을 줍니다.', ops:[{o:'damage', n:1},{o:'ifCoastalDamage', n:1}]}),
+  /* --- 대지의 활기찬 힘 고유 4 --- */
+  C('E1',{spirit:'earth', name:'풍요로운 대지의 부름', en:'Draw of the Fruitful Earth', cost:1, els:['earth','plant','animal'], speed:'slow', range:{t:'presence',n:1},
+    txt:'탐험가 최대 2개를 모으고, 다한 최대 2개를 모읍니다.', ops:[{o:'gatherInvaders', n:2, kinds:['explorer']},{o:'gatherDahan', n:2}]}),
+  C('E2',{spirit:'earth', name:'치유의 땅을 수호하다', en:'Guard the Healing Land', cost:3, els:['water','earth','plant'], speed:'fast', range:{t:'sacred',n:1},
+    txt:'황폐 1개를 제거하고 방어 4를 얻습니다.', ops:[{o:'removeBlight', n:1},{o:'defend', n:4}]}),
+  C('E3',{spirit:'earth', name:'완벽한 정적의 한 해', en:'A Year of Perfect Stillness', cost:3, els:['sun','earth'], speed:'fast', range:{t:'presence',n:1},
+    txt:'대상 지역의 침략자는 이번 차례에 모든 행동을 건너뜁니다.', ops:[{o:'skipLand'}]}),
+  C('E4',{spirit:'earth', name:'파괴의 의식', en:'Rituals of Destruction', cost:3, els:['sun','moon','fire','earth','plant'], speed:'slow', range:{t:'sacred',n:1}, req:'dahan',
+    txt:'피해 2를 줍니다. 대상 지역에 다한이 3개 이상이면 추가 피해 3과 공포 2를 얻습니다.', ops:[{o:'damage', n:2},{o:'ritualBonus'}]}),
+  /* --- 불꽃처럼 깜박이는 그림자 고유 4 --- */
+  C('S1',{spirit:'shadows', name:'그림자 속에 숨기', en:'Concealing Shadows', cost:0, els:['moon','air'], speed:'fast', range:{t:'presence',n:0},
+    txt:'공포 1을 얻습니다. 이번 차례에 대상 지역의 다한은 침략자의 습격으로 피해를 받지 않습니다.', ops:[{o:'fear', n:1},{o:'dahanShield'}]}),
+  C('S2',{spirit:'shadows', name:'빚을 갚으러 온 자들', en:'Favors Called Due', cost:1, els:['moon','air','animal'], speed:'slow', range:{t:'presence',n:1},
+    txt:'다한 최대 4개를 모읍니다. 침략자가 있고 다한 수가 침략자 수보다 많으면 공포 3을 얻습니다.', ops:[{o:'gatherDahan', n:4},{o:'fearIfDahanMore', n:3}]}),
+  C('S3',{spirit:'shadows', name:'공포의 망토', en:'Mantle of Dread', cost:1, els:['moon','fire','air'], speed:'slow', range:{t:'none',n:0}, tgt:'spirit',
+    txt:'공포 2를 얻습니다. 대상 정령은 자신의 현현이 있는 지역에서 탐험가 1개와 마을 1개를 밀 수 있습니다.', ops:[{o:'fear', n:2},{o:'mantlePush'}]}),
+  C('S4',{spirit:'shadows', name:'농작물이 시들고 사라지다', en:'Crops Wither and Fade', cost:1, els:['moon','fire','plant'], speed:'slow', range:{t:'presence',n:0},
+    txt:'공포 2를 얻습니다. 마을 1개를 탐험가 1개로 바꾸거나, 도시 1개를 마을 1개로 바꿉니다.', ops:[{o:'fear', n:2},{o:'replaceInvader'}]}),
+  /* --- 하급 권능 12 --- */
+  C('m1',{spirit:'minor', name:'날렵한 바람', en:'Nimble Wind', cost:0, els:['air'], speed:'fast', range:{t:'presence',n:1},
+    txt:'탐험가 1개를 인접 지역으로 밀어냅니다.', ops:[{o:'pushInvaders', n:1, kinds:['explorer']}]}),
+  C('m2',{spirit:'minor', name:'가시덤불의 벽', en:'Thorned Barricade', cost:1, els:['plant','earth'], speed:'fast', range:{t:'presence',n:1},
+    txt:'방어 2를 얻습니다.', ops:[{o:'defend', n:2}]}),
+  C('m3',{spirit:'minor', name:'작은 불씨', en:'Little Ember', cost:1, els:['fire'], speed:'fast', range:{t:'presence',n:1},
+    txt:'피해 1을 줍니다.', ops:[{o:'damage', n:1}]}),
+  C('m4',{spirit:'minor', name:'달빛 속삭임', en:'Moonlit Whisper', cost:0, els:['moon'], speed:'slow', range:{t:'presence',n:1},
+    txt:'공포 1을 얻습니다.', ops:[{o:'fear', n:1}]}),
+  C('m5',{spirit:'minor', name:'이끼의 키스', en:'Kiss of Moss', cost:1, els:['plant','water'], speed:'slow', range:{t:'presence',n:1},
+    txt:'황폐 1개를 제거합니다.', ops:[{o:'removeBlight', n:1}]}),
+  C('m6',{spirit:'minor', name:'강물의 속삭임', en:'Whisper of the Stream', cost:1, els:['water'], speed:'slow', range:{t:'presence',n:1},
+    txt:'인접 지역에서 다한 1개를 모읍니다.', ops:[{o:'gatherDahan', n:1}]}),
+  C('m7',{spirit:'minor', name:'돌의 수호', en:'Stone Ward', cost:2, els:['earth'], speed:'fast', range:{t:'sacred',n:1},
+    txt:'방어 5를 얻습니다.', ops:[{o:'defend', n:5}]}),
+  C('m8',{spirit:'minor', name:'불길한 전조', en:'Ominous Omen', cost:1, els:['moon','fire'], speed:'fast', range:{t:'presence',n:1},
+    txt:'공포 1을 얻고, 탐험가 1개를 파괴합니다.', ops:[{o:'fear', n:1},{o:'destroyExplorers', n:1}]}),
+  C('m9',{spirit:'minor', name:'짐승의 발자국', en:'Beast Tracks', cost:1, els:['animal'], speed:'slow', range:{t:'presence',n:1},
+    txt:'대상 지역에 다한 1개를 추가합니다.', ops:[{o:'addDahan', n:1}]}),
+  C('m10',{spirit:'minor', name:'햇빛의 창', en:'Spear of Sunlight', cost:1, els:['sun'], speed:'fast', range:{t:'presence',n:1},
+    txt:'피해 1을 줍니다. 해안 지역이면 추가로 피해 1을 줍니다.', ops:[{o:'damage', n:1},{o:'ifCoastalDamage', n:1}]}),
+  C('m11',{spirit:'minor', name:'바람의 길', en:'Path of Wind', cost:0, els:['air','water'], speed:'fast', range:{t:'presence',n:0},
+    txt:'마을 1개를 인접 지역으로 밀어냅니다.', ops:[{o:'pushInvaders', n:1, kinds:['town']}]}),
+  C('m12',{spirit:'minor', name:'은은한 치유', en:'Gentle Mending', cost:2, els:['water','earth'], speed:'slow', range:{t:'presence',n:1},
+    txt:'방어 3을 얻고, 부상한 다한을 모두 회복합니다.', ops:[{o:'defend', n:3},{o:'healDahan'}]}),
+  /* --- 상급 권능 8 --- */
+  C('g1',{spirit:'major', name:'폭풍의 눈', en:'Eye of the Storm', cost:4, els:['air','water','fire'], speed:'fast', range:{t:'presence',n:1},
+    txt:'피해 3을 주고, 탐험가 1개를 인접 지역으로 밀어냅니다.', ops:[{o:'damage', n:3},{o:'pushInvaders', n:1, kinds:['explorer']}]}),
+  C('g2',{spirit:'major', name:'대지의 분노', en:'Wrath of the Earth', cost:5, els:['earth','fire','plant'], speed:'slow', range:{t:'presence',n:1},
+    txt:'피해 5를 주고, 공포 2를 얻습니다.', ops:[{o:'damage', n:5},{o:'fear', n:2}]}),
+  C('g3',{spirit:'major', name:'태양의 심판', en:'Judgment of the Sun', cost:4, els:['sun','fire'], speed:'slow', range:{t:'presence',n:1},
+    txt:'도시 1개를 파괴하고 공포 2를 얻습니다.', ops:[{o:'destroy', kind:'city', n:1},{o:'fear', n:2}]}),
+  C('g4',{spirit:'major', name:'달의 망령', en:'Wraith of the Moon', cost:4, els:['moon','air'], speed:'slow', range:{t:'presence',n:1},
+    txt:'공포 4를 얻고, 인접 지역에서 탐험가 1개를 모읍니다.', ops:[{o:'fear', n:4},{o:'gatherInvaders', n:1, kinds:['explorer']}]}),
+  C('g5',{spirit:'major', name:'생명의 합창', en:'Chorus of Life', cost:3, els:['plant','water','animal'], speed:'fast', range:{t:'presence',n:1},
+    txt:'방어 6을 얻고, 황폐 1개를 제거하며, 부상한 다한을 모두 회복합니다.', ops:[{o:'defend', n:6},{o:'removeBlight', n:1},{o:'healDahan'}]}),
+  C('g6',{spirit:'major', name:'파도의 심장', en:'Heart of the Wave', cost:3, els:['water','sun'], speed:'slow', range:{t:'presence',n:1},
+    txt:'피해 3을 주고, 탐험가 최대 2개를 인접 지역으로 밀어냅니다.', ops:[{o:'damage', n:3},{o:'pushInvaders', n:2, kinds:['explorer']}]}),
+  C('g7',{spirit:'major', name:'불꽃의 장막', en:'Curtain of Flame', cost:2, els:['fire','air'], speed:'fast', range:{t:'presence',n:1},
+    txt:'방어 3을 얻고, 피해 1을 줍니다.', ops:[{o:'defend', n:3},{o:'damage', n:1}]}),
+  C('g8',{spirit:'major', name:'별의 속삭임', en:'Whisper of Stars', cost:3, els:['moon','sun','animal'], speed:'slow', range:{t:'presence',n:1},
+    txt:'공포 3을 얻고, 대상 지역에 다한 1개를 추가합니다.', ops:[{o:'fear', n:3},{o:'addDahan', n:1}]})
+];
+CARD_LIST.forEach(c=>CARDS[c.id]=c);
+const UNIQUE_BY_SPIRIT = {};
+SPIRIT_IDS.forEach(sid=>{ UNIQUE_BY_SPIRIT[sid] = CARD_LIST.filter(c=>c.spirit===sid).map(c=>c.id); });
+const DRAFT_POOL = CARD_LIST.filter(c=>c.spirit==='minor'||c.spirit==='major').map(c=>c.id);
+
+/* ---------- 침략자 덱 12장 (I 3 / II 4 / III 5) ---------- */
+const INVADER_DECK = [
+  {id:'I1', stage:1, ravage:['jungle'], build:['jungle'], explore:['jungle']},
+  {id:'I2', stage:1, ravage:['wetland'], build:['wetland'], explore:['wetland']},
+  {id:'I3', stage:1, ravage:['sand'], build:['sand'], explore:['sand']},
+  {id:'II1', stage:2, ravage:['mountain'], build:['mountain','wetland'], explore:['mountain','wetland']},
+  {id:'II2', stage:2, ravage:['sand'], build:['sand','jungle'], explore:['sand','jungle']},
+  {id:'II3', stage:2, ravage:['wetland'], build:['wetland','mountain'], explore:['wetland','mountain']},
+  {id:'II4', stage:2, ravage:['jungle'], build:['jungle','sand'], explore:['jungle','sand']},
+  {id:'III1', stage:3, ravage:['jungle','wetland'], build:['jungle','wetland'], explore:['jungle','wetland','mountain']},
+  {id:'III2', stage:3, ravage:['sand','mountain'], build:['sand','mountain'], explore:['sand','mountain','wetland']},
+  {id:'III3', stage:3, ravage:['wetland','sand'], build:['wetland','sand'], explore:['wetland','sand','jungle']},
+  {id:'III4', stage:3, ravage:['mountain','jungle'], build:['mountain','jungle'], explore:['mountain','jungle','sand']},
+  {id:'III5', stage:3, ravage:['jungle','mountain','wetland','sand'], build:['wetland','sand'], explore:['jungle','mountain','wetland','sand']}
+];
+
+/* ---------- 공포 카드 9장 (레벨별 3장) ---------- */
+const FEAR_CARDS = [
+  {id:'F1', lv:1, name:'흔들리는 사기', txt:'이번 턴 모든 지역의 방어 +1.', fx:'defendAll', n:1},
+  {id:'F2', lv:1, name:'탐험대의 동요', txt:'이번 턴 탐험을 건너뜁니다.', fx:'skipExplore'},
+  {id:'F3', lv:1, name:'수비대의 균열', txt:'침략자가 가장 많은 지역에서 탐험가 1개를 제거합니다.', fx:'killExplorer'},
+  {id:'F4', lv:2, name:'항구의 봉쇄', txt:'이번 턴 탐험을 건너뜁니다.', fx:'skipExplore'},
+  {id:'F5', lv:2, name:'성벽의 동요', txt:'이번 턴 건설을 건너뜁니다.', fx:'skipBuild'},
+  {id:'F6', lv:2, name:'공포의 물결', txt:'마을이 가장 많은 지역에서 마을 1개를 파괴합니다.', fx:'killTown'},
+  {id:'F7', lv:3, name:'침략자의 퇴각', txt:'도시가 가장 많은 지역에서 도시 1개를 파괴합니다.', fx:'killCity'},
+  {id:'F8', lv:3, name:'백기', txt:'이번 턴 모든 지역의 방어 +3.', fx:'defendAll', n:3},
+  {id:'F9', lv:3, name:'완전한 공포', txt:'마을 1개를 파괴하고 공포 2를 얻습니다.', fx:'killTownFear', n:2}
+];
+
+/* ---------- 오염된 섬(황폐 카드) 2종 ---------- */
+const BLIGHT_CARDS = [
+  {id:'B1', name:'하강하는 소용돌이', en:'Downward Spiral', per:5,
+   txt:'매 침략자 단계 시작 시 각 정령은 자신의 현현 1개를 파괴합니다.'},
+  {id:'B2', name:'기억이 먼지로 사라지다', en:'Memory Fades to Dust', per:4,
+   txt:'매 침략자 단계 시작 시 각 정령은 권능 카드 1장을 망각하거나 자신의 현현 1개를 파괴합니다.'}
+];
+
+/* ---------- Gemini Plus: 초보자 룰 요약 10문장 · 단계 안내 ---------- */
+const RULE10 = [
+  '침략자를 몰아내 공포를 쌓아 승리합니다.',
+  '정령 단계에서 성장으로 현현과 카드를 늘립니다.',
+  '권능 카드를 내고 에너지를 지불해 준비합니다.',
+  '원소를 모으면 고유 권능이 활성화됩니다.',
+  '빠른 권능은 침략자 단계 전에 즉시 발동합니다.',
+  '침략자 단계는 황폐, 건설, 탐험 순으로 진행합니다.',
+  '땅이 황폐해지면 현현 하나를 즉시 제거합니다.',
+  '다한은 침략자의 공격을 견디고 반격합니다.',
+  '느린 권능은 침략자 단계 뒤에 발동합니다.',
+  '같은 땅에 현현 둘이 모이면 성지가 됩니다.'
+];
+const PHASE_GUIDE = {
+  spirit:['정령 단계','영력을 모아 행동을 준비하세요.'],
+  fast:['빠른 권능 단계','지금 즉시 전황을 뒤집을 차례입니다.'],
+  invader:['침략자 단계','침략자들이 섬을 파헤치고 퍼집니다.'],
+  slow:['느린 권능 단계','건설과 탐험이 끝난 뒤 반격하세요.'],
+  cleanup:['정리 단계','피해를 회복하고 다음 라운드를 준비합니다.']
+};
+const PHASE_ORDER = ['spirit','fast','invader','slow'];
+const PHASE_KO = {spirit:'정령', fast:'빠른 권능', invader:'침략자', slow:'느린 권능'};
+const BEGINNER_MISTAKES = [
+  '침략자 단계 순서는 탐험-건설-황폐가 아니라 습격(황폐)-건설-탐험 순입니다.',
+  '다한은 침략자에게 피해를 입은 뒤 살아남은 수만큼만 반격합니다.',
+  '권능 카드는 사용할 때가 아니라 낼 때 에너지를 미리 지불합니다.',
+  '성지는 현현이 2개 이상 있는 지역이며, 성지 조건 권능에 주의합니다.',
+  '황폐는 침략자 피해가 2 이상일 때만 생기며, 이미 황폐한 지역은 연쇄 확산됩니다.'
+];
+const UNIT_ATK = {explorer:1, town:2, city:3};
+const UNIT_HP  = {explorer:1, town:2, city:3};
+const UNIT_KO  = {explorer:'탐험가', town:'마을', city:'도시'};
+const UNIT_FEAR = {explorer:0, town:1, city:2};
+const UNIT_COLOR = {explorer:'#F0E6D2', town:'#F2B880', city:'#E38B7B'};
+const UNIT_FEAR_TXT = {explorer:'탐', town:'마', city:'도'};
+const IMG_FALLBACK = {
+  'assets/hero_banner.jpg':'hero', 'assets/island_bg.jpg':'island',
+  'assets/spirit_lightning.jpg':'lightning', 'assets/spirit_river.jpg':'river',
+  'assets/spirit_earth.jpg':'earth', 'assets/spirit_shadows.jpg':'shadows',
+  'assets/invader_explorer.jpg':'explorer', 'assets/invader_town.jpg':'town',
+  'assets/invader_city.jpg':'city', 'assets/card_power.jpg':'card'
+};
+function imgTag(src, cls, alt){
+  return '<img class="'+(cls||'')+'" src="'+src+'" alt="'+(alt||'')+'" onerror="imgFail(this)">';
+}
+function imgFail(el){
+  el.onerror = null;
+  el.style.display = 'none';
+  var p = el.parentNode;
+  if(p && !p.querySelector('.fallback')){
+    var f = document.createElement('div');
+    f.className = 'fallback';
+    f.textContent = el.getAttribute('data-fb') || '';
+    p.insertBefore(f, p.firstChild);
+  }
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   ENGINE — 상태 · 규칙 · 효과
+   ===================================================================== */
+let S = null;
+const UI = { screen:'title', selLand:null, modal:null, setupSel:[], toast:'', rulesOpen:false, ptab:'map', ptabAuto:false };
+
+/* ---------- helpers ---------- */
+function $(sel){ return document.querySelector(sel); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function L(lid){ return S.lands[lid-1]; }
+function sp(i){ return S.spirits[i]; }
+function sdef(i){ return SPIRITS[S.spirits[i].id]; }
+function landName(lid){ const l = LAND_BY_ID[lid]; return '['+lid+'번 '+TERR[l.terrain].ko+(l.coastal?'·해안':'')+']'; }
+function spiritName(i){ return sdef(i).name; }
+function gLog(msg){ S.log.push(msg); if(S.log.length>250) S.log.shift(); }
+
+function distMap(fromIds){
+  const d = {}; const q = [];
+  fromIds.forEach(function(id){ d[id] = 0; q.push(id); });
+  while(q.length){
+    const a = q.shift();
+    (LAND_BY_ID[a].adj || []).forEach(function(b){
+      if(d[b] === undefined){ d[b] = d[a] + 1; q.push(b); }
+    });
+  }
+  return d;
+}
+function presenceLands(i){ const out = []; S.lands.forEach(function(l){ if((l.presence[i]||0) > 0) out.push(l.id); }); return out; }
+function isSacred(i, lid){
+  const l = L(lid); const p = l.presence[i] || 0;
+  if(p <= 0) return false;
+  if(p >= 2) return true;
+  return S.spirits[i].id === 'river' && LAND_BY_ID[lid].terrain === 'wetland';
+}
+function sacredLands(i){ const out = []; S.lands.forEach(function(l){ if(isSacred(i, l.id)) out.push(l.id); }); return out; }
+function uc(land, t){ let n = 0; for(let k=0;k<land.units.length;k++) if(land.units[k].t === t) n++; return n; }
+function invTotal(){ let n = 0; S.lands.forEach(function(l){ n += l.units.length; }); return n; }
+function unitCountAll(t){ let n = 0; S.lands.forEach(function(l){ n += uc(l, t); }); return n; }
+
+function recalcEls(i){
+  const s = S.spirits[i]; const els = {};
+  s.played.forEach(function(e){
+    if(e.mode !== 'normal') return;
+    const c = CARDS[e.cid];
+    c.els.forEach(function(el){ els[el] = (els[el]||0) + 1; });
+  });
+  s.els = els;
+}
+function cardLimit(i){ return sdef(i).trackCards[S.spirits[i].cardIdx]; }
+function energyTrackVal(i){ return sdef(i).trackEnergy[S.spirits[i].energyIdx]; }
+function presenceLeftOnTracks(i){
+  const d = sdef(i); const s = S.spirits[i];
+  return (d.trackEnergy.length - 1 - s.energyIdx) + (d.trackCards.length - 1 - s.cardIdx);
+}
+function effectiveDefend(lid){
+  const l = L(lid); let v = l.defend;
+  S.spirits.forEach(function(s, i){
+    if(s.id === 'earth' && isSacred(i, lid)) v += 3;
+  });
+  return v;
+}
+
+/* ---------- new game ---------- */
+function makeInvaderDeck(){
+  const g1 = shuffle(INVADER_DECK.filter(function(c){ return c.stage===1; }).slice());
+  const g2 = shuffle(INVADER_DECK.filter(function(c){ return c.stage===2; }).slice());
+  const g3 = shuffle(INVADER_DECK.filter(function(c){ return c.stage===3; }).slice());
+  return g1.concat(g2, g3).map(function(c){ return c.id; });
+}
+function invCardById(id){ return INVADER_DECK.find(function(c){ return c.id === id; }); }
+
+function createGame(spiritIds){
+  const n = spiritIds.length;
+  const st = {
+    v:1, spiritIds: spiritIds.slice(), players: n,
+    spirits: [], lands: [], turn: 1, phase: 'spirit', invStep: 0, invCtx: null,
+    invDeck: makeInvaderDeck(), invSlots: { ravage: null, build: null }, invDiscard: [],
+    fearLevel: 1, fearTokens: 0, fearEarned: 0, fearPending: [], fearIdx: 0,
+    blightCard: BLIGHT_CARDS[rnd(BLIGHT_CARDS.length)].id, blighted: false, blightPool: 2*n + 1,
+    draftPool: shuffle(DRAFT_POOL.slice()),
+    log: [], result: null, pending: null, queue: [], selLand: null
+  };
+  LANDS.forEach(function(def){
+    st.lands.push({ id: def.id, units: [], dahan: 0, dahanHurt: 0, blight: 0, defend: 0, presence: {}, skip: false, dahanShield: false });
+  });
+  spiritIds.forEach(function(sid, idx){
+    const def = SPIRITS[sid];
+    for(const k in def.startPresence){
+      st.lands[Number(k)-1].presence[idx] = def.startPresence[k];
+    }
+  });
+  // setup explorers: reveal top card, add 1 explorer to each land of its explore terrain; return to top
+  const top = invCardById(st.invDeck[0]);
+  LANDS.forEach(function(def){
+    if(top.explore.indexOf(def.terrain) >= 0){
+      st.lands[def.id-1].units.push({ t:'explorer', hp: UNIT_HP.explorer });
+    }
+  });
+  st.spirits = spiritIds.map(function(sid){
+    return { id: sid, energy: 0, energyIdx: 0, cardIdx: 0, hand: UNIQUE_BY_SPIRIT[sid].slice(), discard: [], played: [],
+             growthDone: false, innateUsed: false, fastBoost: 0, fastBoostUsed: 0, repeatLimit: 0, els: {} };
+  });
+  S = st;
+  gLog('섬에 ' + n + '개의 정령이 깃들었습니다. 탐험가들은 ' + top.explore.map(function(t){ return TERR[t].ko; }).join('·') + ' 지역에 상륙했습니다.');
+  gLog('1턴 · 정령 단계 — 각 정령은 성장을 선택하세요.');
+  save();
+  return S;
+}
+
+/* ---------- persistence ---------- */
+function save(){
+  try{ if(S) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if(!o || !o.spirits || !o.lands) return null;
+    return o;
+  }catch(e){ return null; }
+}
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+/* ---------- fear / blight / end ---------- */
+function addFear(n){
+  if(n <= 0 || S.result) return;
+  S.fearTokens += n;
+  const need = 4 * S.players;
+  let gained = 0;
+  while(S.fearTokens >= need && S.result === null){
+    S.fearTokens -= need;
+    S.fearEarned++;
+    gained++;
+    if(S.fearIdx < FEAR_CARDS.length){ S.fearPending.push(FEAR_CARDS[S.fearIdx].id); S.fearIdx++; }
+    if(S.fearEarned >= FEAR_CARDS.length){
+      win('공포 덱이 모두 소진되어 침략자들이 공포에 굴복했습니다.');
+      return;
+    }
+    if(S.fearEarned % 3 === 0 && S.fearLevel < 3){
+      S.fearLevel++;
+      gLog('공포 레벨 ' + S.fearLevel + '로 상승!');
+    }
+  }
+  if(gained > 0) gLog('공포 +' + n + ' → 공포 카드 ' + gained + '장 획득');
+  checkEnd();
+}
+
+function win(reason){ if(S.result) return; S.result = { win:true, reason:reason }; gLog('승리 — ' + reason); }
+function lose(reason){ if(S.result) return; S.result = { win:false, reason:reason }; gLog('패배 — ' + reason); }
+
+function checkEnd(){
+  if(!S || S.result) return;
+  const all = invTotal();
+  const towns = unitCountAll('town'), cities = unitCountAll('city');
+  if(S.fearEarned >= FEAR_CARDS.length){ win('공포 덱이 모두 소진되어 침략자들이 공포에 굴복했습니다.'); return; }
+  if(S.fearLevel === 1 && all === 0){ win('공포 레벨 1 — 섬에 침략자가 하나도 남지 않았습니다.'); return; }
+  if(S.fearLevel === 2 && towns === 0 && cities === 0){ win('공포 레벨 2 — 마을과 도시가 모두 사라졌습니다.'); return; }
+  if(S.fearLevel === 3 && cities === 0){ win('공포 레벨 3 — 도시가 모두 무너졌습니다.'); return; }
+  const alive = S.spirits.some(function(s, i){ return presenceLands(i).length > 0; });
+  if(!alive){ lose('모든 정령의 현현이 사라졌습니다.'); return; }
+}
+
+function destroyPresence(i, lid, why){
+  const l = L(lid);
+  if((l.presence[i]||0) <= 0) return false;
+  l.presence[i]--;
+  if(l.presence[i] <= 0) delete l.presence[i];
+  gLog('현현 파괴 — ' + spiritName(i) + ' @ ' + landName(lid) + (why ? ' (' + why + ')' : ''));
+  return true;
+}
+function destroyAnyPresence(i, why){
+  const lands = presenceLands(i);
+  if(!lands.length) return false;
+  // 가장 현현이 적은(희생이 가벼운) 지역에서 파괴
+  lands.sort(function(a, b){ return (L(a).presence[i]||0) - (L(b).presence[i]||0); });
+  return destroyPresence(i, lands[0], why);
+}
+
+function flipBlightCard(){
+  S.blighted = true;
+  const bc = BLIGHT_CARDS.find(function(c){ return c.id === S.blightCard; });
+  S.blightPool = bc.per * S.players;
+  gLog('🟠 오염된 섬! 「' + bc.name + '」 — 황폐 ' + S.blightPool + '개. ' + bc.txt);
+}
+
+function addBlight(lid, n, depth){
+  depth = depth || 0;
+  if(S.result) return;
+  const land = L(lid);
+  for(let k=0;k<n;k++){
+    if(S.blightPool <= 0){ lose('황폐가 모두 소진되었습니다 — 섬이 침략자에게 무너졌습니다.'); return; }
+    const hadBlight = land.blight > 0;
+    S.blightPool--; land.blight++;
+    gLog('황폐 → ' + landName(lid) + ' (남은 황폐 ' + S.blightPool + ')');
+    for(let i=0;i<S.spirits.length;i++){
+      if((land.presence[i]||0) > 0) destroyPresence(i, lid, '황폐');
+    }
+    if(S.blightPool === 0 && !S.blighted && depth < 20) flipBlightCard();
+    if(hadBlight && depth < 8){
+      // 연쇄 확산: 인접 지역 하나에 황폐 1 (가장 황폐가 적은 인접 지역 우선)
+      const nb = LAND_BY_ID[lid].adj.slice().sort(function(a,b){ return L(a).blight - L(b).blight; });
+      if(nb.length){ addBlight(nb[0], 1, depth + 1); }
+    }
+    if(S.result) return;
+  }
+}
+function removeBlight(lid, n){
+  const land = L(lid);
+  const r = Math.min(land.blight, n);
+  land.blight -= r; S.blightPool += r;
+  return r;
+}
+
+/* ---------- units / damage ---------- */
+function unitAdd(lid, t){ L(lid).units.push({ t:t, hp: UNIT_HP[t] }); }
+function destroyUnitObj(land, unit){
+  const k = land.units.indexOf(unit);
+  if(k < 0) return;
+  land.units.splice(k, 1);
+  const f = UNIT_FEAR[unit.t];
+  if(f) addFear(f);
+}
+function dealDamage(lid, amount){
+  const land = L(lid); let left = amount, destroyed = 0;
+  const pri = ['city','town','explorer'];
+  while(left > 0){
+    let target = null;
+    for(let p=0;p<pri.length;p++){
+      for(let k=0;k<land.units.length;k++){ if(land.units[k].t === pri[p]){ target = land.units[k]; break; } }
+      if(target) break;
+    }
+    if(!target) break;
+    const d = Math.min(left, target.hp);
+    target.hp -= d; left -= d;
+    if(target.hp <= 0){ destroyUnitObj(land, target); destroyed++; }
+  }
+  return destroyed;
+}
+function dealDamageEach(lid, n){
+  const land = L(lid); let destroyed = 0;
+  land.units.slice().forEach(function(u){
+    u.hp -= n;
+    if(u.hp <= 0){ destroyUnitObj(land, u); destroyed++; }
+  });
+  return destroyed;
+}
+function destroyOfKind(lid, kind, n){
+  const land = L(lid); let c = 0;
+  for(let k=land.units.length-1; k>=0 && c<n; k--){
+    if(land.units[k].t === kind){ destroyUnitObj(land, land.units[k]); c++; }
+  }
+  return c;
+}
+function damageDahan(lid, amount){
+  const land = L(lid); let dmg = amount, dead = 0;
+  while(dmg > 0 && land.dahan > 0){
+    const healthy = land.dahan - land.dahanHurt;
+    if(dmg >= 2){
+      if(healthy > 0){ land.dahan--; dmg -= 2; }
+      else { land.dahan--; land.dahanHurt--; dmg -= 2; }
+      dead++;
+    } else { // 1 damage
+      if(land.dahanHurt > 0){ land.dahan--; land.dahanHurt--; dead++; }
+      else if(healthy > 0){ land.dahanHurt++; }
+      dmg = 0;
+    }
+  }
+  if(dead > 0) gLog('다한 ' + dead + '개가 쓰러졌습니다 @ ' + landName(lid));
+  return dead;
+}
+
+/* ---------- growth ---------- */
+function validPresenceLands(i, range){
+  const pl = presenceLands(i);
+  if(!pl.length) return [];
+  const dm = distMap(pl);
+  const out = [];
+  LANDS.forEach(function(def){ if(dm[def.id] !== undefined && dm[def.id] <= range) out.push(def.id); });
+  return out;
+}
+function applyGrowth(i, optIdx){
+  const s = sp(i); const def = sdef(i);
+  if(S.phase !== 'spirit' || s.growthDone || S.pending || S.queue.length) return;
+  const opt = def.growth[optIdx];
+  if(!opt) return;
+  S.queue = [];
+  opt.ops.forEach(function(op){
+    if(op.t === 'reclaim'){
+      if(s.discard.length){ s.hand = s.hand.concat(s.discard); s.discard = []; gLog(spiritName(i) + ' — 사용한 권능 카드 회수'); }
+    } else if(op.t === 'energy'){
+      s.energy += op.n; gLog(spiritName(i) + ' — 에너지 +' + op.n);
+    } else if(op.t === 'gainCard'){
+      S.queue.push({ t:'draft', i:i });
+    } else if(op.t === 'presence'){
+      S.queue.push({ t:'growthPresence', i:i, range: op.range });
+    }
+  });
+  gLog(spiritName(i) + ' — 성장: ' + opt.n);
+  S.growthOwner = i;
+  S.queue.forEach(function(q){ q.owner = i; });
+  if(S.queue.length){ processQueue(); }
+  else finishGrowth(i);
+}
+function finishGrowth(i){
+  const s = sp(i);
+  if(s.growthDone) return;
+  s.growthDone = true;
+  s.energy += energyTrackVal(i);
+  gLog(spiritName(i) + ' — 현현 트랙 에너지 +' + energyTrackVal(i) + ' (보유 ' + s.energy + ')');
+  save(); render();
+}
+function processQueue(){
+  if(!S.queue.length){ if(S.pending) return; var ow = (S.growthOwner !== undefined) ? S.growthOwner : 0; finishGrowth(ow); return; }
+  const q = S.queue[0];
+  if(q.t === 'draft'){
+    const cards = [];
+    while(cards.length < 4 && S.draftPool.length){ cards.push(S.draftPool.shift()); }
+    if(!cards.length){ S.queue.shift(); return processQueue(); }
+    UI.modal = { type:'draft', cards: cards, i: q.i };
+  } else if(q.t === 'growthPresence'){
+    const s = sp(q.i);
+    if(presenceLeftOnTracks(q.i) <= 0){ gLog(spiritName(q.i) + ' — 현현 트랙에 남은 현현이 없어 배치를 건너뜁니다.'); S.queue.shift(); return processQueue(); }
+    const vl = validPresenceLands(q.i, q.range);
+    if(!vl.length){ S.queue.shift(); return processQueue(); }
+    S.pending = { type:'presenceTrack', i:q.i, range:q.range };
+  }
+  render();
+}
+function choosePresenceTrack(which){
+  const p = S.pending;
+  if(!p || p.type !== 'presenceTrack') return;
+  const s = sp(p.i); const d = sdef(p.i);
+  if(which === 'energy'){ if(s.energyIdx < d.trackEnergy.length - 1) s.energyIdx++; else which = 'cards'; }
+  else { if(s.cardIdx < d.trackCards.length - 1) s.cardIdx++; else which = 'energy'; }
+  S.pending = { type:'presenceLand', i:p.i, range:p.range, which:which };
+  render();
+}
+function cancelPresenceTrack(){
+  if(!S.pending || S.pending.type !== 'presenceTrack') return;
+  S.pending = null; S.queue.shift(); processQueue();
+}
+function placePresence(lid){
+  const p = S.pending;
+  if(!p || p.type !== 'presenceLand') return;
+  const land = L(lid);
+  const i = p.i;
+  if(!land.presence[i]) land.presence[i] = 0;
+  land.presence[i]++;
+  gLog(spiritName(i) + ' — 현현 배치 ' + landName(lid) + ' (' + (p.which === 'energy' ? '에너지' : '카드 사용') + ' 트랙 공개: ' +
+    (p.which === 'energy' ? energyTrackVal(i) + 'E' : cardLimit(i) + '장') + ')');
+  S.pending = null; S.queue.shift();
+  processQueue();
+}
+function pickDraft(cid){
+  if(!UI.modal || UI.modal.type !== 'draft') return;
+  const i = UI.modal.i;
+  sp(i).hand.push(cid);
+  gLog(spiritName(i) + ' — 권능 카드 획득: 「' + CARDS[cid].name + '」');
+  UI.modal = null;
+  S.queue.shift();
+  processQueue();
+}
+
+/* ---------- card selection (spirit phase) ---------- */
+function toggleCard(i, cid){
+  if(S.phase !== 'spirit' || S.pending || S.queue.length) return;
+  const s = sp(i); const card = CARDS[cid];
+  const idx = s.played.findIndex(function(e){ return e.cid === cid && e.mode === 'normal'; });
+  if(idx >= 0){
+    s.played.splice(idx, 1); s.energy += card.cost; recalcEls(i);
+    s.hand.push(cid);
+    gLog(spiritName(i) + ' — 「' + card.name + '」 사용 취소 (+' + card.cost + 'E)');
+  } else {
+    if(!s.growthDone){ gLog('먼저 성장을 선택하세요.'); return; }
+    if(s.played.filter(function(e){ return e.mode==='normal'; }).length >= cardLimit(i)){ gLog('카드 사용 한도(' + cardLimit(i) + '장)를 넘을 수 없습니다.'); return; }
+    if(s.energy < card.cost){ gLog('에너지가 부족합니다 (' + s.energy + '/' + card.cost + ').'); return; }
+    s.energy -= card.cost;
+    const hi = s.hand.indexOf(cid); if(hi >= 0) s.hand.splice(hi, 1);
+    s.played.push({ cid:cid, mode:'normal', converted:false, spd: card.speed, resolved:false, repeatDone:false });
+    recalcEls(i);
+    gLog(spiritName(i) + ' — 「' + card.name + '」 준비 (-' + card.cost + 'E, ' + (card.speed==='fast'?'빠름':'느림') + ')');
+  }
+  save(); render();
+}
+function toggleConvert(i, cid){
+  if(S.phase !== 'spirit' || S.pending || S.queue.length) return;
+  const s = sp(i);
+  if(s.id !== 'lightning') return;
+  const e = s.played.find(function(x){ return x.cid === cid && x.mode === 'normal'; });
+  if(!e || CARDS[cid].speed !== 'slow') return;
+  if(e.converted){ e.converted = false; e.spd = 'slow'; }
+  else {
+    const air = s.els.air || 0;
+    const used = s.played.filter(function(x){ return x.converted; }).length;
+    if(used >= air){ gLog('번개의 신속함 — 공기 원소가 부족합니다 (' + used + '/' + air + ').'); return; }
+    e.converted = true; e.spd = 'fast';
+    gLog('⚡ 번개의 신속함 — 「' + CARDS[cid].name + '」을 빠른 권능으로 전환');
+  }
+  save(); render();
+}
+
+/* ---------- targeting ---------- */
+function validLandsFor(i, card){
+  const s = sp(i); const out = []; const seen = {};
+  const r = card.range || { t:'presence', n:1 };
+  let base = [];
+  if(r.t === 'any'){ LANDS.forEach(function(d){ base.push(d.id); }); }
+  else if(r.t === 'presence'){ const pl = presenceLands(i); const dm = distMap(pl); LANDS.forEach(function(d){ if(dm[d.id] !== undefined && dm[d.id] <= r.n) base.push(d.id); }); }
+  else if(r.t === 'sacred'){ const sl = sacredLands(i); const dm = distMap(sl); LANDS.forEach(function(d){ if(dm[d.id] !== undefined && dm[d.id] <= r.n) base.push(d.id); }); }
+  base.forEach(function(lid){
+    if(card.req === 'dahan' && L(lid).dahan < 1) return;
+    if(!seen[lid]){ seen[lid] = 1; out.push({ id: lid, surcharge: 0 }); }
+  });
+  if(s.id === 'shadows' && r.t !== 'none' && r.t !== 'any'){
+    LANDS.forEach(function(d){
+      if(seen[d.id]) return;
+      if(L(d.id).dahan >= 1 && (card.req !== 'dahan' || L(d.id).dahan >= 1)){ seen[d.id] = 1; out.push({ id: d.id, surcharge: 1 }); }
+    });
+  }
+  return out;
+}
+
+function innateTier(i){
+  const s = sp(i);
+  const inna = sdef(i).innate;
+  let tier = 0;
+  inna.thr.forEach(function(t, k){
+    let ok = true;
+    for(const el in t.need){ if((s.els[el]||0) < t.need[el]) ok = false; }
+    if(ok) tier = k + 1;
+  });
+  return tier;
+}
+
+function powerDesc(src){
+  if(src.kind === 'innate'){
+    const d = sdef(src.i); const inna = d.innate;
+    return { kind:'innate', i: src.i, name: inna.name, speed: inna.speed, range:{ t: inna.rtype === 'spirit' ? 'none' : inna.rtype, n: inna.rn }, tgt: inna.rtype === 'spirit' ? 'spirit' : 'land', els:[], cost:0 };
+  }
+  const e = sp(src.i).played[src.idx]; const c = CARDS[e.cid];
+  const rg = (c.range && c.range.t === 'none') ? { t:'none', n:0 } : c.range;
+  return { kind:'card', i: src.i, idx: src.idx, cid: e.cid, name: c.name, speed: e.spd, range: rg, tgt: c.tgt || 'land', els: c.els, cost: c.cost, req: c.req, viaBoost: !!src.viaBoost };
+}
+
+function listPowers(phase){
+  const out = [];
+  S.spirits.forEach(function(s, i){
+    s.played.forEach(function(e, idx){
+      if(e.resolved) return;
+      const c = CARDS[e.cid];
+      if(phase === 'fast'){
+        if(e.spd === 'fast') out.push({ kind:'card', i:i, idx:idx });
+        else if(e.mode !== 'repeat' && s.fastBoost > s.fastBoostUsed) out.push({ kind:'card', i:i, idx:idx, viaBoost:true });
+      } else if(phase === 'slow'){
+        if(e.spd === 'slow') out.push({ kind:'card', i:i, idx:idx });
+      }
+    });
+    const inna = sdef(i).innate;
+    if(!s.innateUsed && inna.speed === phase && innateTier(i) > 0) out.push({ kind:'innate', i:i });
+  });
+  return out;
+}
+
+function startPower(src){
+  if(S.pending || S.result) return;
+  const phase = S.phase;
+  if(phase !== 'fast' && phase !== 'slow') return;
+  const P = powerDesc(src);
+  if(P.kind === 'innate'){
+    const s = sp(P.i);
+    if(s.innateUsed) return;
+    P.tier = innateTier(P.i);
+    if(P.tier <= 0){ gLog('원소 임계값을 충족하지 못했습니다.'); return; }
+  }
+  P.viaBoost = !!src.viaBoost;
+  if(P.tgt === 'spirit'){
+    S.pending = { type:'spiritTarget', P: P };
+    render(); return;
+  }
+  const valid = validLandsFor(P.i, P);
+  if(!valid.length){ gLog('「' + P.name + '」 — 사거리 안에 유효한 대상 지역이 없습니다.'); return; }
+  S.pending = { type:'landTarget', P: P, valid: valid };
+  render();
+}
+
+function clickLandDuringPending(lid){
+  const p = S.pending;
+  if(!p) return false;
+  const spIdx = (p.P && p.P.i !== undefined) ? p.P.i : p.i;
+  if(p.type === 'presenceLand'){
+    const vl = validPresenceLands(p.i, p.range);
+    if(vl.indexOf(lid) < 0){ toast('현현을 놓을 수 없는 지역입니다.'); return true; }
+    placePresence(lid); return true;
+  }
+  if(p.type === 'landTarget'){
+    const v = p.valid.find(function(x){ return x.id === lid; });
+    if(!v){ toast('대상으로 지정할 수 없는 지역입니다.'); return true; }
+    if(v.surcharge){
+      const s = sp(p.P.i);
+      if(s.energy < 1){ toast('다한의 그림자 사용에 에너지 1이 필요합니다.'); return true; }
+      s.energy -= 1;
+      gLog('🌑 다한의 그림자 — 에너지 1 지불, ' + landName(lid) + ' 원거리 지정');
+    }
+    S.pending = null;
+    if(p.P.kind === 'innate') resolveInnateLand(p.P, lid);
+    else resolveCardLand(p.P, lid);
+    return true;
+  }
+  if(p.type === 'destPick'){
+    const fromLand = LAND_BY_ID[p.land];
+    if(fromLand.adj.indexOf(lid) < 0){ toast('인접 지역을 선택하세요.'); return true; }
+    if(p.dir === 'pushDahan'){
+      const land = L(p.land); const dest = L(lid);
+      const mv = Math.min(p.n, land.dahan);
+      if(mv <= 0){ toast('밀어낼 다한이 없습니다.'); return true; }
+      land.dahan -= mv; dest.dahan += mv;
+      gLog('다한 ' + mv + '개 밀기: ' + landName(p.land) + ' → ' + landName(lid));
+      if(p.fearInv && dest.units.length > 0){ addFear(1); }
+    } else if(p.dir === 'pushInvaders'){
+      const land = L(p.land); const dest = L(lid); let moved = 0;
+      moved = moveInvaders(land, dest, p.kinds, p.n, !!p.perKind);
+      if(moved) gLog('침략자 ' + moved + '개 밀기: ' + landName(p.land) + ' → ' + landName(lid));
+    } else if(p.dir === 'gatherDahan'){
+      const land = L(p.land); const src = L(lid);
+      if(src.dahan <= 0){ toast('인접 지역에 다한이 없습니다.'); return true; }
+      src.dahan--; if(src.dahanHurt > src.dahan) src.dahanHurt = src.dahan; land.dahan++;
+      gLog('다한 1개 모으기: ' + landName(lid) + ' → ' + landName(p.land));
+      p.n--; p.used = (p.used||0) + 1;
+      if(p.n <= 0 || !adjacentHas(p.land, function(l){ return l.dahan > 0; })){ S.pending = null; resumePendingEffect(p); return true; }
+      render(); return true;
+    } else if(p.dir === 'gatherInvaders'){
+      const land = L(p.land); const src = L(lid); let moved = 0;
+      for(let k=0;k<p.kinds.length && !moved;k++){
+        const u = src.units.find(function(x){ return x.t === p.kinds[k]; });
+        if(u){ const idx = src.units.indexOf(u); src.units.splice(idx,1); land.units.push(u); moved = 1; }
+      }
+      if(!moved){ toast('모을 수 있는 침략자가 없습니다.'); return true; }
+      gLog('침략자 모으기: ' + landName(lid) + ' → ' + landName(p.land));
+      p.n--; p.used = (p.used||0) + 1;
+      if(p.n <= 0 || !adjacentHas(p.land, hasGatherable)){ S.pending = null; resumePendingEffect(p); return true; }
+      render(); return true;
+    }
+    S.pending = null;
+    resumePendingEffect(p);
+    return true;
+  }
+  if(p.type === 'mantlePushLand'){
+    const l = L(lid);
+    if(!((l.presence[p.i]||0) > 0 && l.units.length > 0)){ toast('현현이 있고 침략자가 있는 지역을 선택하세요.'); return true; }
+    S.pending = { type:'destPick', dir:'pushInvaders', n:2, kinds:['explorer','town'], perKind:true, land: lid, after:{ kind:'plain' }, P:{ i:p.i } };
+    render(); return true;
+  }
+  return false;
+}
+function adjacentHas(lid, fn){
+  return LAND_BY_ID[lid].adj.some(function(a){ return fn(L(a)); });
+}
+function hasGatherable(l){ return l.units.length > 0; }
+function moveInvaders(land, dest, kinds, n, perKind){
+  let moved = 0;
+  if(perKind){
+    kinds.forEach(function(k){
+      const u = land.units.find(function(x){ return x.t === k; });
+      if(u && moved < n){ land.units.splice(land.units.indexOf(u), 1); dest.units.push(u); moved++; }
+    });
+    return moved;
+  }
+  for(let c=0; c<n; c++){
+    let picked = null;
+    for(let k=0;k<kinds.length && !picked;k++){
+      picked = land.units.find(function(x){ return x.t === kinds[k]; });
+    }
+    if(!picked) break;
+    land.units.splice(land.units.indexOf(picked), 1); dest.units.push(picked); moved++;
+  }
+  return moved;
+}
+
+/* ---------- pending effect continuation ---------- */
+function resumePendingEffect(p){
+  if(p.after){
+    if(p.after.kind === 'resume'){ continueOps(p.after.P, p.after.land, p.after.nextOp, {}); return; }
+    if(p.after.kind === 'plain'){ finishCard(p.P, p.land); return; }
+  }
+  finishPendingEffect();
+}
+function finishPendingEffect(){
+  S.pending = null;
+  checkEnd();
+  save(); render();
+}
+
+/* ---------- card effects ---------- */
+function resolveCardLand(P, lid){
+  const s = sp(P.i); const entry = s.played[P.idx]; const card = CARDS[entry.cid];
+  const ctx = { spIdx: P.i, P: P, land: lid };
+  gLog('⚔ ' + spiritName(P.i) + ' — 「' + card.name + '」 → ' + landName(lid));
+  runOps(card.ops, 0, ctx);
+}
+function continueOps(P, lid, k, ctx){
+  const entry = sp(P.i).played[P.idx];
+  const card = CARDS[entry.cid];
+  runOps(card.ops, k, { spIdx: P.i, P: P, land: lid });
+}
+function runOps(ops, k, ctx){
+  for(let i=k; i<ops.length; i++){
+    const r = runOp(ops[i], ctx, i);
+    if(r === 'pause') return;
+    if(S.result) break;
+  }
+  finishCard(ctx.P, ctx.land);
+}
+function runOp(op, ctx, opIdx){
+  const lid = ctx.land; const land = L(lid); const s = sp(ctx.spIdx); const P = ctx.P;
+  switch(op.o){
+    case 'fear': addFear(op.n); break;
+    case 'damage': { const d = dealDamage(lid, op.n); if(d) gLog('피해 ' + op.n + ' → 침략자 ' + d + '개 파괴'); break; }
+    case 'damageEach': { const d = dealDamageEach(lid, op.n); if(d) gLog('모든 침략자에게 피해 ' + op.n + ' → ' + d + '개 파괴'); break; }
+    case 'ifCoastalDamage': { if(LAND_BY_ID[lid].coastal){ const d = dealDamage(lid, op.n); if(d) gLog('해안 추가 피해 ' + op.n + ' → ' + d + '개 파괴'); } break; }
+    case 'destroy': { const d = destroyOfKind(lid, op.kind, op.n); gLog(UNIT_KO[op.kind] + ' ' + d + '개 파괴'); break; }
+    case 'destroyExplorers': { const d = destroyOfKind(lid, 'explorer', op.n); gLog('탐험가 ' + d + '개 파괴'); break; }
+    case 'defend': land.defend += op.n; gLog('방어 +' + op.n + ' @ ' + landName(lid)); break;
+    case 'removeBlight': { const r = removeBlight(lid, op.n); if(r) gLog('황폐 ' + r + '개 제거'); break; }
+    case 'addDahan': land.dahan += op.n; gLog('다한 +' + op.n + ' @ ' + landName(lid)); break;
+    case 'healDahan': land.dahanHurt = 0; break;
+    case 'skipLand': land.skip = true; gLog('✋ ' + landName(lid) + ' 침략자 행동 정지'); break;
+    case 'dahanShield': land.dahanShield = true; gLog('🛡 ' + landName(lid) + ' 다한 보호'); break;
+    case 'energy': s.energy += op.n; break;
+    case 'riverBounty': if(land.dahan >= 2){ land.dahan += 1; s.energy += 1; gLog('강의 선물 — 다한 +1, 에너지 +1 @ ' + landName(lid)); } break;
+    case 'ritualBonus': if(land.dahan >= 3){ const d = dealDamage(lid, 3); addFear(2); gLog('파괴의 의식 — 다한 3+ : 추가 피해 3, 공포 2'); } break;
+    case 'fearIfDahanMore': if(land.units.length > 0 && land.dahan > land.units.length){ addFear(op.n); gLog('다한이 침략자보다 많음 — 공포 +' + op.n); } break;
+    case 'replaceInvader': {
+      const town = land.units.find(function(u){ return u.t==='town'; });
+      if(town){ land.units.splice(land.units.indexOf(town),1); land.units.push({t:'explorer', hp:1}); gLog('마을 1개 → 탐험가 1개'); }
+      else { const city = land.units.find(function(u){ return u.t==='city'; });
+        if(city){ land.units.splice(land.units.indexOf(city),1); land.units.push({t:'town', hp:2}); gLog('도시 1개 → 마을 1개'); } }
+      break;
+    }
+    case 'boonVigor': {
+      const tIdx = (ctx.targetIdx !== undefined) ? ctx.targetIdx : ctx.spIdx;
+      if(tIdx === ctx.spIdx){ s.energy += 1; gLog('활력의 축복 — 에너지 +1'); }
+      else { const t = sp(tIdx); const n = t.played.filter(function(e){ return e.mode==='normal'; }).length; t.energy += n; gLog('활력의 축복 — ' + spiritName(tIdx) + ' 에너지 +' + n); }
+      break;
+    }
+    case 'lightningBoon': {
+      const tIdx = (ctx.targetIdx !== undefined) ? ctx.targetIdx : ctx.spIdx;
+      sp(tIdx).fastBoost += 2;
+      gLog('⚡ 번개의 축복 — ' + spiritName(tIdx) + '이(가) 이번 차례 느린 권능 2개를 빠르게 사용');
+      break;
+    }
+    case 'mantlePush': {
+      const tIdx = (ctx.targetIdx !== undefined) ? ctx.targetIdx : ctx.spIdx;
+      const lands = [];
+      S.lands.forEach(function(l){ if((l.presence[tIdx]||0) > 0 && l.units.length > 0) lands.push(l.id); });
+      if(!lands.length){ gLog('공포의 망토 — 밀어낼 대상 지역이 없습니다.'); break; }
+      S.pending = { type:'mantlePushLand', i: tIdx, P: P, nextOp: opIdx + 1, land: lid };
+      return 'pause';
+    }
+    case 'pushDahan': case 'gatherDahan': case 'pushInvaders': case 'gatherInvaders': {
+      const dir = op.o;
+      const adj = LAND_BY_ID[lid].adj;
+      let feasible = false;
+      if(dir === 'pushDahan' && land.dahan > 0 && adj.length) feasible = true;
+      if(dir === 'pushInvaders' && adj.length && land.units.some(function(u){ return op.kinds.indexOf(u.t) >= 0; })) feasible = true;
+      if(dir === 'gatherDahan' && adj.some(function(a){ return L(a).dahan > 0; })) feasible = true;
+      if(dir === 'gatherInvaders' && adj.some(function(a){ return L(a).units.some(function(u){ return op.kinds.indexOf(u.t) >= 0; }); })) feasible = true;
+      if(!feasible) break;
+      S.pending = { type:'destPick', dir: dir, n: op.n, kinds: op.kinds || null, fearInv: !!op.fearInv, land: lid,
+        after: { kind:'resume', P: P, land: lid, nextOp: opIdx + 1 }, P: P };
+      return 'pause';
+    }
+  }
+  return null;
+}
+
+function finishCard(P, lid){
+  if(P.kind === 'card'){
+    const s = sp(P.i); const e = s.played[P.idx];
+    if(e) e.resolved = true;
+    if(P.viaBoost) s.fastBoostUsed++;
+  } else {
+    sp(P.i).innateUsed = true;
+  }
+  S.pending = null;
+  checkEnd();
+  save(); render();
+}
+
+/* ---------- innate powers ---------- */
+function resolveInnateLand(P, lid){
+  const i = P.i; const tier = P.tier; const d = sdef(i);
+  gLog('✦ ' + spiritName(i) + ' — 타고난 능력 「' + d.innate.name + '」 (단계 ' + tier + ') → ' + landName(lid));
+  if(i === 'lightning' || S.spirits[i].id === 'lightning'){
+    const land = L(lid);
+    let picks = [];
+    if(tier >= 1) picks.push(1);
+    if(tier >= 3) picks.push(2);
+    if(tier >= 4) picks.push(3);
+    let done = 0;
+    picks.forEach(function(){
+      const city = land.units.find(function(u){ return u.t==='city'; });
+      const town = land.units.find(function(u){ return u.t==='town'; });
+      if(tier >= 2 && city){ destroyUnitObj(land, city); done++; }
+      else if(town){ destroyUnitObj(land, town); done++; }
+      else if(city){ destroyUnitObj(land, city); done++; }
+    });
+    gLog('천둥의 파괴 — 마을·도시 ' + done + '개 파괴');
+    finishCard(P, lid);
+  } else if(S.spirits[i].id === 'river'){
+    if(tier >= 3){
+      const dd = dealDamageEach(lid, 2); gLog('대규모 범람 — 모든 침략자에게 피해 2, ' + dd + '개 파괴');
+      finishCard(P, lid);
+    } else if(tier === 2){
+      const dd = dealDamage(lid, 2); gLog('대규모 범람 — 피해 2, ' + dd + '개 파괴');
+      // 밀기 최대 3 (탐험가/마을)
+      const land = L(lid);
+      const adj = LAND_BY_ID[lid].adj;
+      if(adj.length && land.units.some(function(u){ return u.t==='explorer'||u.t==='town'; })){
+        S.pending = { type:'destPick', dir:'pushInvaders', n:3, kinds:['explorer','town'], land: lid, after:{ kind:'plain' }, P: P };
+        return;
+      }
+      finishCard(P, lid);
+    } else {
+      const land = L(lid); const adj = LAND_BY_ID[lid].adj;
+      if(adj.length && land.units.some(function(u){ return u.t==='explorer'||u.t==='town'; })){
+        S.pending = { type:'destPick', dir:'pushInvaders', n:1, kinds:['explorer','town'], land: lid, after:{ kind:'plain' }, P: P };
+        return;
+      }
+      finishCard(P, lid);
+    }
+  } else if(S.spirits[i].id === 'shadows'){
+    if(tier >= 3){
+      const land = L(lid);
+      const before = land.units.length;
+      const dd = dealDamage(lid, 3);
+      if(dd) addFear(dd);
+      gLog('어둠이 방심한 자를 삼키다 — 피해 3, ' + dd + '개 파괴, 공포 +' + dd);
+      finishCard(P, lid);
+    } else if(tier === 2){
+      const land = L(lid); let c = 0;
+      for(let k=land.units.length-1; k>=0 && c<2; k--){
+        if(land.units[k].t==='explorer'){ destroyUnitObj(land, land.units[k]); c++; }
+      }
+      if(c) addFear(c);
+      gLog('어둠이 방심한 자를 삼키다 — 탐험가 ' + c + '개 파괴, 공포 +' + c);
+      finishCard(P, lid);
+    } else {
+      const land = L(lid); const adj = LAND_BY_ID[lid].adj;
+      if(adj.some(function(a){ return L(a).units.some(function(u){ return u.t==='explorer'; }); })){
+        S.pending = { type:'destPick', dir:'gatherInvaders', n:1, kinds:['explorer'], land: lid, after:{ kind:'plain' }, P: P };
+        return;
+      }
+      gLog('모을 탐험가가 인접 지역에 없습니다.');
+      finishCard(P, lid);
+    }
+  } else {
+    finishCard(P, lid);
+  }
+}
+
+function resolveInnateSpirit(P, tIdx){
+  const i = P.i;
+  if(S.spirits[i].id === 'earth'){
+    const limit = [1,3,6][Math.min(3, P.tier) - 1] || 1;
+    // 반복 가능한 카드 선택지
+    const opts = [];
+    sp(tIdx).played.forEach(function(e, idx){
+      if(e.mode === 'normal' && !e.repeatDone && CARDS[e.cid].cost <= limit) opts.push(idx);
+    });
+    if(!opts.length){
+      gLog('힘의 선물 — ' + spiritName(tIdx) + '이 반복할 수 있는 비용 ' + limit + ' 이하 권능 카드가 없습니다.');
+      finishCard(P, null);
+      return;
+    }
+    S.pending = { type:'repeatPick', P: P, tIdx: tIdx, limit: limit, opts: opts };
+    render();
+  } else {
+    finishCard(P, null);
+  }
+}
+function pickRepeat(idx){
+  const p = S.pending;
+  if(!p || p.type !== 'repeatPick') return;
+  if(p.opts.indexOf(idx) < 0) return;
+  const s = sp(p.tIdx); const e = s.played[idx];
+  e.repeatDone = true;
+  s.played.push({ cid: e.cid, mode:'repeat', converted:false, spd: CARDS[e.cid].speed, resolved:false, repeatDone:true });
+  gLog('✦ 힘의 선물 — ' + spiritName(p.tIdx) + ' 「' + CARDS[e.cid].name + '」 반복 사용 준비');
+  finishCard(p.P, null);
+}
+function cancelPending(){
+  const p = S.pending;
+  if(!p) return;
+  if(p.type === 'presenceTrack' || p.type === 'presenceLand') return; // growth must complete
+  if(p.type === 'landTarget' || p.type === 'spiritTarget'){
+    S.pending = null; render(); return;
+  }
+  if(p.type === 'destPick' || p.type === 'mantlePushLand'){
+    // 효과 중단 → 남은 효과 없이 카드 완료
+    const P = p.P || p.after.P;
+    if(p.type === 'destPick' && p.after && p.after.kind === 'resume') { continueOps(p.after.P, p.after.land, p.after.nextOp, {}); return; }
+    S.pending = null;
+    if(P && P.kind) finishCard(P, p.land || null); else { render(); }
+    return;
+  }
+  S.pending = null; render();
+}
+function skipGather(){ // 모으기 중 '완료'
+  const p = S.pending;
+  if(!p || p.type !== 'destPick' || (p.dir !== 'gatherDahan' && p.dir !== 'gatherInvaders')) return;
+  S.pending = null; resumePendingEffect(p);
+}
+
+/* ---------- spirit target ---------- */
+function pickSpiritTarget(tIdx){
+  const p = S.pending;
+  if(!p || p.type !== 'spiritTarget') return;
+  const P = p.P;
+  S.pending = null;
+  if(P.kind === 'innate'){
+    resolveInnateSpirit(P, tIdx);
+    return;
+  }
+  const entry = sp(P.i).played[P.idx]; const card = CARDS[entry.cid];
+  gLog('⚔ ' + spiritName(P.i) + ' — 「' + card.name + '」 → ' + spiritName(tIdx));
+  const ctx = { spIdx: P.i, P: P, land: null, targetIdx: tIdx };
+  runOps(card.ops, 0, ctx);
+}
+
+/* ---------- phase transitions ---------- */
+function allGrowthDone(){ return S.spirits.every(function(s){ return s.growthDone; }); }
+function toFastPhase(){
+  if(S.phase !== 'spirit') return;
+  if(S.queue.length || S.pending) return;
+  if(!allGrowthDone()){ gLog('모든 정령이 성장을 마쳐야 합니다.'); return; }
+  S.phase = 'fast';
+  gLog('▶ 빠른 권능 단계');
+  save(); render();
+}
+function toInvaderPhase(){
+  if(S.phase !== 'fast') return;
+  if(S.pending) return;
+  // 미발동 빠른 권능은 건너뜀
+  S.phase = 'invader'; S.invStep = 0;
+  S.invCtx = { skipExplore:false, skipBuild:false, exploreCard:null };
+  gLog('▶ 침략자 단계');
+  save(); render();
+}
+function invStepName(k){
+  return ['오염된 섬 확인','공포 카드 해결','습격(황폐)','건설','탐험','침략자 카드 이동'][k] || '';
+}
+function stepInvader(){
+  if(S.phase !== 'invader' || S.result) return;
+  const k = S.invStep;
+  if(k === 0){
+    if(S.blighted){
+      const bc = BLIGHT_CARDS.find(function(c){ return c.id === S.blightCard; });
+      gLog('오염된 섬 — 「' + bc.name + '」: ' + bc.txt);
+      S.spirits.forEach(function(sp0, i){
+        if(bc.id === 'B1'){ destroyAnyPresence(i, '하강하는 소용돌이'); }
+        else {
+          const s = sp(i);
+          if(s.discard.length){ const cid = s.discard.shift(); gLog('망각 — ' + spiritName(i) + ' 「' + CARDS[cid].name + '」 영구 제거'); }
+          else if(s.hand.length > 1){ const cid = s.hand.shift(); gLog('망각 — ' + spiritName(i) + ' 「' + CARDS[cid].name + '」 영구 제거'); }
+          else destroyAnyPresence(i, '기억이 먼지로 사라지다');
+        }
+      });
+    } else {
+      gLog('오염된 섬 확인 — 아직 건강한 섬입니다.');
+    }
+  } else if(k === 1){
+    if(S.fearPending.length){
+      const ids = S.fearPending.slice(); S.fearPending = [];
+      ids.forEach(function(fid){
+        const fc = FEAR_CARDS.find(function(c){ return c.id === fid; });
+        gLog('😱 공포 카드 — 「' + fc.name + '」: ' + fc.txt);
+        applyFearCard(fc);
+      });
+    } else {
+      gLog('공포 카드 해결 — 대기 중인 공포 카드 없음');
+    }
+  } else if(k === 2){
+    const c = S.invSlots.ravage;
+    if(!c){ gLog('습격 — 습격 카드 없음 (건너뜀)'); }
+    else {
+      S.lands.forEach(function(land){
+        if(c.ravage.indexOf(LAND_BY_ID[land.id].terrain) < 0) return;
+        if(land.skip){ gLog('습격 — ' + landName(land.id) + ' 침략자 행동 정지 (건너뜀)'); return; }
+        if(!land.units.length){ return; }
+        let total = 0; land.units.forEach(function(u){ total += UNIT_ATK[u.t]; });
+        const def = effectiveDefend(land.id);
+        const eff = Math.max(0, total - def);
+        gLog('🔥 습격 ' + landName(land.id) + ' — 침략자 피해 ' + total + ' − 방어 ' + def + ' = ' + eff);
+        if(eff >= 2){ addBlight(land.id, 1); if(S.result) return; }
+        if(land.dahan > 0){
+          if(land.dahanShield){ gLog('그림자 보호 — 다한 피해 무시'); }
+          else { damageDahan(land.id, eff); }
+        }
+        const surv = land.dahan;
+        if(surv > 0){
+          const counter = surv * 2;
+          const dd = dealDamage(land.id, counter);
+          gLog('↩ 다한 반격 — 다한 ' + surv + '개 × 2 = 피해 ' + counter + ', 침략자 ' + dd + '개 파괴');
+        }
+        if(S.result) return;
+      });
+    }
+  } else if(k === 3){
+    if(S.invCtx.skipBuild){ gLog('건설 — 공포 효과로 건너뜁니다.'); }
+    else {
+      const c = S.invSlots.build;
+      if(!c){ gLog('건설 — 건설 카드 없음 (건너뜀)'); }
+      else {
+        S.lands.forEach(function(land){
+          const terr = LAND_BY_ID[land.id].terrain;
+          if(c.build.indexOf(terr) < 0) return;
+          if(land.skip || !land.units.length) return;
+          const t = uc(land,'town'), ci = uc(land,'city');
+          if(t > ci){ land.units.push({t:'city', hp:3}); gLog('🏛 건설 — ' + landName(land.id) + '에 도시 1개'); }
+          else { land.units.push({t:'town', hp:2}); gLog('🏠 건설 — ' + landName(land.id) + '에 마을 1개'); }
+        });
+      }
+    }
+  } else if(k === 4){
+    if(S.invCtx.skipExplore){ gLog('탐험 — 공포 효과로 건너뜁니다.'); }
+    else if(!S.invDeck.length){ lose('침략자 덱이 소진되었습니다 — 탐험할 카드가 없습니다.'); }
+    else {
+      const c = invCardById(S.invDeck.shift());
+      S.invCtx.exploreCard = c;
+      S.lands.forEach(function(land){
+        const terr = LAND_BY_ID[land.id].terrain;
+        if(c.explore.indexOf(terr) < 0) return;
+        if(land.skip) return;
+        const hasT = uc(land,'town')>0 || uc(land,'city')>0;
+        const adjT = LAND_BY_ID[land.id].adj.some(function(a){ return uc(L(a),'town')>0 || uc(L(a),'city')>0; });
+        if(hasT || adjT || LAND_BY_ID[land.id].coastal){
+          land.units.push({t:'explorer', hp:1});
+          gLog('🧍 탐험 — ' + landName(land.id) + '에 탐험가 1개');
+        }
+      });
+      if(!S.lands.some(function(l){ return c.explore.indexOf(LAND_BY_ID[l.id].terrain) >= 0; })) gLog('탐험 — ' + c.explore.map(function(t){return TERR[t].ko;}).join('·') + ' 카드 공개');
+    }
+  } else if(k === 5){
+    const old = S.invSlots.ravage;
+    S.invSlots.ravage = S.invSlots.build;
+    S.invSlots.build = S.invCtx.exploreCard;
+    if(old) S.invDiscard.push(old.id);
+    gLog('🔀 침략자 카드 한 칸 이동' + (S.invSlots.ravage ? ' — 다음 턴 습격: ' + S.invSlots.ravage.ravage.map(function(t){return TERR[t].ko;}).join('·') : ''));
+    S.invStep = 6;
+    S.phase = 'slow';
+    gLog('▶ 느린 권능 단계');
+    checkEnd(); save(); render();
+    return;
+  }
+  S.invStep = k + 1;
+  checkEnd(); save(); render();
+}
+function applyFearCard(fc){
+  if(fc.fx === 'defendAll'){ S.lands.forEach(function(l){ l.defend += fc.n; }); gLog('모든 지역 방어 +' + fc.n); }
+  else if(fc.fx === 'skipExplore'){ S.invCtx.skipExplore = true; }
+  else if(fc.fx === 'skipBuild'){ S.invCtx.skipBuild = true; }
+  else if(fc.fx === 'killExplorer'){
+    let best = null;
+    S.lands.forEach(function(l){ if(uc(l,'explorer') > 0 && (!best || l.units.length > best.units.length)) best = l; });
+    if(best){ const u = best.units.find(function(x){ return x.t==='explorer'; }); destroyUnitObj(best, u); gLog('탐험가 1개 제거 @ ' + landName(best.id)); }
+  }
+  else if(fc.fx === 'killTown' || fc.fx === 'killTownFear'){
+    let best = null;
+    S.lands.forEach(function(l){ if(uc(l,'town') > 0 && (!best || uc(l,'town') > uc(best,'town'))) best = l; });
+    if(best){ const u = best.units.find(function(x){ return x.t==='town'; }); destroyUnitObj(best, u); gLog('마을 1개 파괴 @ ' + landName(best.id)); }
+    if(fc.fx === 'killTownFear') addFear(fc.n);
+  }
+  else if(fc.fx === 'killCity'){
+    let best = null;
+    S.lands.forEach(function(l){ if(uc(l,'city') > 0 && (!best || uc(l,'city') > uc(best,'city'))) best = l; });
+    if(best){ const u = best.units.find(function(x){ return x.t==='city'; }); destroyUnitObj(best, u); gLog('도시 1개 파괴 @ ' + landName(best.id)); }
+  }
+}
+function toSlowDone(){
+  if(S.phase !== 'slow') return;
+  if(S.pending) return;
+  // 정리 단계
+  S.spirits.forEach(function(s, i){
+    s.discard = s.discard.concat(s.played.map(function(e){ return e.cid; }));
+    s.played = []; s.els = {}; s.growthDone = false; s.innateUsed = false;
+    s.fastBoost = 0; s.fastBoostUsed = 0; s.repeatLimit = 0;
+  });
+  S.lands.forEach(function(l){ l.defend = 0; l.skip = false; l.dahanShield = false; });
+  S.turn++;
+  S.phase = 'spirit'; S.invStep = 0; S.invCtx = null;
+  gLog('─ ' + S.turn + '턴 시작 · 정령 단계 (정리: 원소·방어 초기화, 사용 카드 버림) ─');
+  save(); render();
+}
+
+/* ---------- toast ---------- */
+function toast(msg){ UI.toast = msg; renderToast(); clearTimeout(toast._t); toast._t = setTimeout(function(){ UI.toast=''; renderToast(); }, 2600); }
+function renderToast(){
+  const el = $('#toastbox');
+  if(!el) return;
+  el.textContent = UI.toast || '';
+  el.style.display = UI.toast ? 'block' : 'none';
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   UI — 화면 · 렌더 · 이벤트
+   ===================================================================== */
+const SCREENS = ['title','setup','game'];
+function showScreen(name){
+  UI.screen = name;
+  SCREENS.forEach(function(s){
+    const el = document.getElementById('screen-' + s);
+    if(el) el.classList.toggle('hidden', s !== name);
+  });
+}
+/* ---------- APK 세로 화면: 하단 탭(지도 · 행동·권능 · 상태) ---------- */
+function ptUI(){
+  try { return window.matchMedia('(max-width:640px)').matches; } catch(e){ return (window.innerWidth || 390) <= 640; }
+}
+function setPTab(t){
+  if(['map','act','info'].indexOf(t) < 0) t = 'map';
+  UI.ptab = t;
+  const g = document.getElementById('screen-game');
+  if(g) g.setAttribute('data-ptab', t);
+  const btns = document.querySelectorAll('#ptab button');
+  for(let i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-ptab') === t);
+  const tb = document.getElementById('table'); if(tb) tb.scrollTop = 0;
+}
+function pendingNeedsMap(p){
+  if(!p) return false;
+  return p.type === 'presenceLand' || p.type === 'landTarget' || p.type === 'destPick' || p.type === 'mantlePushLand';
+}
+function autoPTab(){
+  if(!UI.ptab) UI.ptab = 'map';
+  if(S && S.pending){
+    if(pendingNeedsMap(S.pending)){
+      // 지도에서 대상을 골라야 할 때: 지도 탭으로 자동 이동
+      if(UI.ptab !== 'map'){ setPTab('map'); UI.ptabAuto = true; }
+    } else if(UI.ptab === 'map' && UI.ptabAuto){
+      // 대상을 골라 끝났는데 또 다른 선택지(트랙 등)가 남았으면 행동 탭으로 돌아감
+      setPTab('act');
+    }
+  } else if(UI.ptabAuto){
+    UI.ptabAuto = false;
+    if(UI.ptab === 'map') setPTab('act');
+  }
+}
+function rangeTxt(c){
+  let t = '';
+  const r = c.range || { t:'presence', n:1 };
+  if(c.tgt === 'spirit' || r.t === 'none') t = '정령 대상';
+  else if(r.t === 'presence') t = (r.n === 0) ? '현현 있는 지역' : ('현현 거리 ' + r.n);
+  else if(r.t === 'sacred') t = '성지 거리 ' + r.n;
+  else if(r.t === 'any') t = '아무 지역';
+  if(c.req === 'dahan') t += ' · 다한 有';
+  return t;
+}
+function elChip(k, cur, need){
+  let cls = 'el';
+  if(need !== undefined){ if(cur >= need) cls += ' met'; else if(!cur) cls += ' zero'; }
+  else if(!cur) cls += ' zero';
+  const n = (need !== undefined) ? (cur + '/' + need) : cur;
+  return '<span class="' + cls + '" title="' + ELEMS[k].ko + '"><i style="color:' + ELEMS[k].c + '">' + ELEMS[k].g + '</i>' + n + '</span>';
+}
+function elIcon(k){
+  return '<span class="el" title="' + ELEMS[k].ko + '"><i style="color:' + ELEMS[k].c + '">' + ELEMS[k].g + '</i>' + ELEMS[k].ko + '</span>';
+}
+
+/* ---------- title ---------- */
+function renderTitle(){
+  const acts = $('#titleActions'); if(!acts) return;
+  const sv = loadSave();
+  let h = '<button class="btn primary" data-a="toSetup">새 게임 시작</button>';
+  if(sv) h += '<button class="btn" data-a="continueGame">이어하기 (' + (sv.turn||1) + '턴 · ' + (sv.spirits ? sv.spirits.length : 1) + '정령)</button>';
+  h += '<button class="btn ghost" data-a="rules">규칙 요약</button>';
+  acts.innerHTML = h;
+  const r10 = $('#rule10');
+  if(r10) r10.innerHTML = RULE10.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('');
+}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  const grid = $('#spiritGrid'); if(!grid) return;
+  let h = '';
+  SPIRIT_IDS.forEach(function(sid){
+    const d = SPIRITS[sid];
+    const idx = UI.setupSel.indexOf(sid);
+    const sel = idx >= 0;
+    const lands = Object.keys(d.startPresence).map(function(k){
+      const lid = Number(k);
+      return '[' + lid + '번 ' + TERR[LAND_BY_ID[lid].terrain].ko + '] ' + d.startPresence[k] + '개';
+    }).join(', ');
+    h += '<button class="spick' + (sel ? ' sel' : '') + '" data-a="pickSpirit" data-id="' + sid + '">';
+    h += '<div class="pic"><div class="fallback"></div>' + imgTag(d.img, '', d.name) + '<div class="grad"></div>';
+    h += '<span class="badge" style="color:' + d.color + '">' + d.diff + '</span>' + (sel ? '<span class="order">' + (idx + 1) + '</span>' : '') + '</div>';
+    h += '<div class="body">';
+    h += '<div class="nm" style="color:' + d.color + '">' + esc(d.name) + '</div>';
+    h += '<div class="en">' + esc(d.en) + '</div>';
+    h += '<div class="sp">' + esc(d.role) + '</div>';
+    h += '<div class="st"><b>특수 규칙</b> — ' + esc(d.special) + '</div>';
+    h += '<div class="st"><b>시작 현현</b> — ' + esc(lands) + ' · 에너지 트랙 ' + d.trackEnergy[0] + 'E · 카드 ' + d.trackCards[0] + '장</div>';
+    h += '</div></button>';
+  });
+  grid.innerHTML = h;
+  const hint = $('#setupHint'); if(hint) hint.textContent = '선택 ' + UI.setupSel.length + ' / 4';
+  const sb = $('#startBtn'); if(sb) sb.disabled = UI.setupSel.length === 0;
+}
+
+/* ---------- game : left ---------- */
+function phaseTodo(){
+  if(S.result) return '게임이 끝났습니다.';
+  if(S.pending) return pendingText();
+  if(S.queue && S.queue.length) return '성장 효과를 처리하는 중입니다.';
+  if(S.phase === 'spirit'){
+    const todo = S.spirits.filter(function(s){ return !s.growthDone; }).length;
+    return todo > 0 ? ('성장을 마쳐야 할 정령: ' + todo + '개 — ' + (ptUI() ? '아래 [행동·권능] 탭에서' : '오른쪽에서') + ' 성장 옵션을 고르세요.') : '모든 정령이 성장을 마쳤습니다. 카드를 고른 뒤 빠른 권능 단계로 넘어가세요.';
+  }
+  if(S.phase === 'fast') return '빠른 권능을 발동한 뒤 침략자 단계로 넘어가세요.';
+  if(S.phase === 'invader') return '다음 침략자 절차: ' + invStepName(S.invStep) + ' — ' + (ptUI() ? '아래 [행동·권능] 탭에서 버튼을 누르세요.' : '오른쪽 버튼을 누르세요.');
+  if(S.phase === 'slow') return '느린 권능을 발동한 뒤 턴을 마치세요.';
+  return '';
+}
+function pendingText(){
+  const p = S.pending; if(!p) return '';
+  if(p.type === 'presenceTrack') return spiritName(p.i) + ' — 현현을 가져올 트랙을 고르세요.';
+  if(p.type === 'presenceLand') return spiritName(p.i) + ' — 현현을 배치할 지역을 고르세요 (거리 ' + p.range + ' 이내).';
+  if(p.type === 'landTarget') return '「' + p.P.name + '」 — 대상 지역을 지도에서 고르세요.';
+  if(p.type === 'spiritTarget') return '「' + p.P.name + '」 — 대상 정령을 고르세요.';
+  if(p.type === 'destPick'){
+    if(p.dir === 'pushDahan' || p.dir === 'pushInvaders') return '「' + (p.P && p.P.name ? p.P.name : '효과') + '」 — 밀어낼 인접 지역을 고르세요.';
+    return '「' + (p.P && p.P.name ? p.P.name : '효과') + '」 — 모을 인접 지역을 고르세요 (남은 ' + p.n + ').';
+  }
+  if(p.type === 'mantlePushLand') return '공포의 망토 — 현현이 있고 침략자가 있는 지역을 고르세요.';
+  if(p.type === 'repeatPick') return '힘의 선물 — 반복 사용할 권능 카드를 고르세요 (비용 ' + p.limit + ' 이하).';
+  return '';
+}
+function terrChips(terrs){
+  if(!terrs || !terrs.length) return '<span class="tchip none">없음</span>';
+  return terrs.map(function(t){ return '<span class="tchip ' + t + '">' + TERR[t].ko + '</span>'; }).join('');
+}
+function renderLeft(){
+  const el = $('#colLeft'); if(!el) return;
+  const g = PHASE_GUIDE[S.phase] || PHASE_GUIDE.spirit;
+  let h = '';
+  const nowdoHtml = '<div class="card wood"><h3>지금 할 일</h3><div class="nowdo">' + g[0] + '<span class="sub">' + esc(g[1]) + '</span></div><div class="hintline" style="margin-top:4px">' + esc(phaseTodo()) + '</div></div>';
+  h += nowdoHtml;
+
+  // invaders
+  h += '<div class="card"><h3>침략자 카드 <span class="r">덱 ' + S.invDeck.length + '장 · 버림 ' + S.invDiscard.length + '</span></h3><div class="invrow">';
+  h += '<div class="invslot"><div class="lb">🔥 습격</div><div class="tlist">' + (S.invSlots.ravage ? S.invSlots.ravage.ravage.map(function(t){ return '<span class="tchip ' + t + '">' + TERR[t].ko + '</span>'; }).join('') : '<span class="tchip none">없음</span>') + '</div></div>';
+  h += '<div class="invslot"><div class="lb">🏠 건설</div><div class="tlist">' + (S.invSlots.build ? S.invSlots.build.build.map(function(t){ return '<span class="tchip ' + t + '">' + TERR[t].ko + '</span>'; }).join('') : '<span class="tchip none">없음</span>') + '</div></div>';
+  h += '<div class="invslot"><div class="lb">🧭 탐험</div><div class="tlist"><span class="tchip none">다음 카드</span></div></div>';
+  h += '</div></div>';
+
+  // invader summary with artwork
+  h += '<div class="card"><h3>침략자 <span class="r">총 ' + invTotal() + '개</span></h3><div class="invsum">';
+  [['explorer','탐험가'],['town','마을'],['city','도시']].forEach(function(pair){
+    h += '<div class="invtype"><div class="ithumb"><img src="assets/invader_' + pair[0] + '.jpg" alt="' + pair[1] + '" onerror="imgFail(this)" data-fb="' + pair[1] + '"></div><b>' + unitCountAll(pair[0]) + '</b><span>' + pair[1] + '</span></div>';
+  });
+  h += '</div></div>';
+
+  // fear
+  const need = 4 * S.players;
+  let pips = '';
+  for(let k=0;k<need;k++) pips += '<span class="pip' + (k < S.fearTokens ? ' on' : '') + '"></span>';
+  const lvDesc = ['침략자 전멸', '마을·도시 전멸', '도시 전멸'];
+  h += '<div class="card"><h3>공포 <span class="r">카드 ' + S.fearEarned + ' / ' + FEAR_CARDS.length + '</span></h3><div class="trackrow">';
+  [1,2,3].forEach(function(lv){
+    h += '<div class="lvl' + (S.fearLevel === lv ? ' cur' : '') + '">레벨 ' + lv + '<small>' + lvDesc[lv-1] + '</small></div>';
+  });
+  h += '</div><div class="fearline"><span>공포</span><span class="pipbar">' + pips + '</span><b>' + S.fearTokens + '/' + need + '</b></div>';
+  if(S.fearPending.length){
+    h += '<div class="hintline" style="margin-top:3px">대기 중 공포 카드: ' + S.fearPending.map(function(id){ const c = FEAR_CARDS.find(function(x){ return x.id === id; }); return '「' + c.name + '」'; }).join(' ') + '</div>';
+  }
+  h += '</div>';
+
+  // blight
+  const bc = BLIGHT_CARDS.find(function(c){ return c.id === S.blightCard; });
+  const maxPool = Math.max(S.blightPool, S.blighted ? bc.per * S.players : (2 * S.players + 1));
+  let bp = '';
+  for(let k=0;k<10;k++){
+    const on = S.blightPool > 0 && (k / 10) < (S.blightPool / Math.max(1, maxPool));
+    bp += '<span class="bl' + (on ? ' on' : '') + '"></span>';
+  }
+  h += '<div class="card"><h3>황폐 <span class="r">' + (S.blighted ? '오염된 섬' : '건강한 섬') + '</span></h3>';
+  h += '<div class="fearline"><span>남은 황폐</span><span class="blightbar" style="flex:1">' + bp + '</span><b>' + S.blightPool + '</b></div>';
+  if(S.blighted) h += '<div class="blcard"><b>「' + esc(bc.name) + '」</b> (' + esc(bc.en) + ')<br>' + esc(bc.txt) + '</div>';
+  else h += '<div class="hintline" style="margin-top:3px">황폐가 0이 되면 황폐 카드를 뒤집어 오염된 섬이 됩니다.</div>';
+  h += '</div>';
+
+  // spirits summary
+  h += '<div class="card"><h3>정령 현황</h3><div class="sumin">';
+  S.spirits.forEach(function(s, i){
+    const d = SPIRITS[s.id];
+    const pc = presenceLands(i).reduce(function(a, l){ return a + (L(l).presence[i] || 0); }, 0);
+    const sc = sacredLands(i).length;
+    h += '<div class="spmin"><span class="dot" style="background:' + d.color + '"></span><span class="nm" style="color:' + d.color + '">' + esc(d.name) + '</span><span class="v">⚡' + s.energy + ' · 현현 ' + pc + ' · 성지 ' + sc + '</span></div>';
+    h += '<div class="elrow" style="margin:0 0 3px 15px">' + ELEM_KEYS.map(function(k){ return elChip(k, s.els[k] || 0); }).join('') + '</div>';
+  });
+  h += '</div></div>';
+  el.innerHTML = h;
+  // 세로 화면 지도 탭에 같은 ‘지금 할 일’ 카드를 한 번 더 보여준다 (상태 탭에서는 첫 카드를 숨김)
+  const ptx = $('#ptab-extra');
+  if(ptx) ptx.innerHTML = nowdoHtml + '<div class="ptab-tip">💡 지역을 누르면 현황이 아래에 표시됩니다. 성장·권능 카드는 아래 [행동·권능] 탭에서 고르세요.</div>';
+}
+
+/* ---------- game : center board ---------- */
+function chipItems(lid){
+  const l = L(lid); const items = [];
+  const e = uc(l, 'explorer'), t = uc(l, 'town'), c = uc(l, 'city');
+  if(e) items.push({ txt:'탐험 ' + e, bg:'#F0E6D2', fg:'#1E2A20' });
+  if(t) items.push({ txt:'마을 ' + t, bg:'#F2B880', fg:'#2A2118' });
+  if(c) items.push({ txt:'도시 ' + c, bg:'#E38B7B', fg:'#2A1A18' });
+  if(l.dahan) items.push({ txt:'다한 ' + l.dahan, bg:'#E8C87A', fg:'#2A2118' });
+  if(l.blight) items.push({ txt:'황폐 ' + l.blight, bg:'#D9A05B', fg:'#2A2118' });
+  const df = effectiveDefend(lid); if(df) items.push({ txt:'방어 ' + df, bg:'#8FD14F', fg:'#1E2A20' });
+  if(l.skip) items.push({ txt:'정지', bg:'#C77DFF', fg:'#2A2118' });
+  if(l.dahanShield) items.push({ txt:'다한보호', bg:'#B8C6E8', fg:'#1E2A20' });
+  return items;
+}
+function chipsSvg(items, cx, y0, maxW){
+  const k = ptUI() ? 1.6 : 1;
+  const gap = 4 * k;
+  let out = ''; let line = []; let w = 0; let y = y0;
+  function widthOf(txt){
+    let ww = 10 * k;
+    for(let j=0;j<txt.length;j++){ ww += (txt.charCodeAt(j) > 255 ? 11.8 : 7.2) * k; }
+    return ww;
+  }
+  function flush(){
+    if(!line.length) return;
+    let total = 0; line.forEach(function(it){ total += it.w + gap; }); total -= gap;
+    let x = cx - total / 2;
+    line.forEach(function(it){
+      out += '<rect class="chiprect" x="' + x.toFixed(1) + '" y="' + (y - 13 * k) + '" width="' + it.w.toFixed(1) + '" height="' + (18 * k) + '" rx="' + (5 * k) + '" fill="' + it.bg + '" stroke="rgba(11,37,48,.6)" stroke-width="' + k + '"/>';
+      out += '<text class="chiptxt" x="' + (x + it.w / 2).toFixed(1) + '" y="' + (y + 0.5 * k) + '" text-anchor="middle" fill="' + it.fg + '" style="font-size:' + (12.5 * k) + 'px;font-weight:800">' + esc(it.txt) + '</text>';
+      x += it.w + gap;
+    });
+    y += 21 * k; line = []; w = 0;
+  }
+  items.forEach(function(it){
+    it.w = widthOf(it.txt);
+    if(w + it.w > maxW && line.length) flush();
+    line.push(it); w += it.w + gap;
+  });
+  flush();
+  return out;
+}
+function validSetNow(){
+  const vs = {};
+  if(!S.pending) return vs;
+  const p = S.pending;
+  if(p.type === 'presenceLand'){ validPresenceLands(p.i, p.range).forEach(function(id){ vs[id] = 1; }); }
+  else if(p.type === 'landTarget'){ p.valid.forEach(function(v){ vs[v.id] = 1; }); }
+  else if(p.type === 'destPick'){
+    LAND_BY_ID[p.land].adj.forEach(function(id){ vs[id] = 1; });
+    delete vs[p.land];
+  }
+  else if(p.type === 'mantlePushLand'){
+    S.lands.forEach(function(l){ if((l.presence[p.i] || 0) > 0 && l.units.length > 0) vs[l.id] = 1; });
+  }
+  return vs;
+}
+function boardSvg(){
+  const vs = validSetNow();
+  const ravT = S.invSlots.ravage ? S.invSlots.ravage.ravage : [];
+  const bldT = S.invSlots.build ? S.invSlots.build.build : [];
+  let out = '<svg id="islesvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="정령섬 8지역 지도">';
+  out += '<polygon points="0,0 1000,0 1000,620 0,620" fill="rgba(7,30,40,.18)"/>';
+  LANDS.forEach(function(def){
+    const ls = L(def.id);
+    const cls = ['land-poly'];
+    if(UI.selLand === def.id) cls.push('sel');
+    if(vs[def.id]) cls.push('valid');
+    if(ravT.indexOf(def.terrain) >= 0 && ls.units.length > 0 && !ls.skip) cls.push('ravage');
+    else if(bldT.indexOf(def.terrain) >= 0 && ls.units.length > 0 && !ls.skip) cls.push('build');
+    out += '<polygon class="' + cls.join(' ') + '" data-a="land" data-land="' + def.id + '" points="' + def.pts + '" fill="' + TERR[def.terrain].color + '" fill-opacity="0.86"/>';
+  });
+  LANDS.forEach(function(def){
+    const ls = L(def.id);
+    const PS = ptUI();
+    // label (세로 화면에서는 글자가 너무 작아지지 않게 크게)
+    const bx = def.lp[0] - (PS ? 56 : 42);
+    out += '<circle class="prect" cx="' + bx + '" cy="' + (def.lp[1] - (PS ? 4 : 5)) + '" r="' + (PS ? 20 : 13) + '" fill="rgba(11,37,48,.86)"/>';
+    out += '<text x="' + bx + '" y="' + (def.lp[1] + (PS ? 5 : 0)) + '" text-anchor="middle" fill="#FFE7A8" style="font-size:' + (PS ? 26 : 16) + 'px;font-weight:800;pointer-events:none">' + def.id + '</text>';
+    const isL7 = PS && def.id === 7;
+    const ndx = def.lp[0] + (isL7 ? 8 : (PS ? 18 : 12));
+    out += '<text class="ld2" x="' + ndx + '" y="' + (def.lp[1] + (PS ? 5 : 0)) + '" text-anchor="middle" style="font-size:' + (PS ? (isL7 ? 16.5 : 20) : 14) + 'px;font-weight:800;fill:#12272E">' + TERR[def.terrain].ko + (def.coastal ? '·해안' : '·내륙') + '</text>';
+    // presence
+    let px = def.pp[0], py = def.pp[1];
+    S.spirits.forEach(function(s, i){
+      const n = ls.presence[i] || 0; if(!n) return;
+      const col = SPIRITS[s.id].color;
+      out += '<circle class="prect" cx="' + px + '" cy="' + py + '" r="13" fill="' + col + '" stroke="#0B2530" stroke-width="2.5"/>';
+      out += '<text class="ptxt" x="' + px + '" y="' + (py + 4.5) + '" text-anchor="middle">' + n + '</text>';
+      if(isSacred(i, def.id)) out += '<text class="starc" x="' + (px + 10) + '" y="' + (py - 9) + '" text-anchor="middle">★</text>';
+      px -= 29;
+    });
+    // chips
+    out += chipsSvg(chipItems(def.id), def.c[0], def.lp[1] + (PS ? 46 : 26), PS ? 252 : 188);
+  });
+  out += '</svg>';
+  return out;
+}
+function bannerHtml(){
+  const p = S.pending;
+  if(p){
+    let btn = '';
+    if(p.type === 'landTarget' || p.type === 'spiritTarget' || p.type === 'mantlePushLand') btn = '<button class="skip" data-a="cancelPending">취소</button>';
+    if(p.type === 'destPick'){
+      if(p.dir === 'gatherDahan' || p.dir === 'gatherInvaders') btn += '<button class="skip" data-a="skipGather">완료</button>';
+      btn += '<button class="skip" data-a="cancelPending">중단</button>';
+    }
+    if(p.type === 'presenceTrack') btn = '';
+    return '<div class="banner">🎯 ' + esc(pendingText()) + btn + '</div>';
+  }
+  if(S.phase === 'invader'){
+    return '<div class="banner">⚔ 침략자 단계 ' + (S.invStep + 1) + '/6 — ' + invStepName(S.invStep) + '</div>';
+  }
+  if(UI.selLand && S.phase !== 'invader'){
+    const def = LAND_BY_ID[UI.selLand];
+    return '<div class="banner" style="border-color:var(--line2)">' + def.id + '번 ' + TERR[def.terrain].ko + (def.coastal ? '·해안' : '·내륙') + ' — 인접 ' + def.adj.map(function(a){ return a + '번'; }).join(' ') + '</div>';
+  }
+  return '';
+}
+function landInfoHtml(){
+  const lid = UI.selLand;
+  if(!lid){
+    return '<div class="landinfo"><div class="hintline">지역을 눌러 현황을 확인하세요. 붉은 테두리 = 이번 턴 습격 대상 · 주황 점선 = 건설 대상 · 흰 점선 = 선택 가능한 대상.</div>' +
+      '<div class="g"><span class="it"><span class="dot" style="background:var(--blight)"></span>황폐</span><span class="it"><span class="dot" style="background:var(--dahan)"></span>다한</span><span class="it"><span class="dot" style="background:var(--ok)"></span>방어</span></div></div>';
+  }
+  const def = LAND_BY_ID[lid]; const ls = L(lid);
+  let h = '<div class="landinfo"><div class="t">' + lid + '번 ' + TERR[def.terrain].ko + (def.coastal ? ' · 해안' : ' · 내륙') + ' <span class="hintline">인접: ' + def.adj.map(function(a){ return a + '번'; }).join(', ') + '</span></div><div class="g">';
+  const e = ls.units.filter(function(u){ return u.t === 'explorer'; });
+  const t = ls.units.filter(function(u){ return u.t === 'town'; });
+  const c = ls.units.filter(function(u){ return u.t === 'city'; });
+  if(e.length) h += '<span class="it">🧍 탐험가 ' + e.length + '</span>';
+  if(t.length) h += '<span class="it">🏠 마을 ' + t.length + ' (' + t.map(function(u){ return u.hp + '/2'; }).join(' ') + ')</span>';
+  if(c.length) h += '<span class="it">🏛 도시 ' + c.length + ' (' + c.map(function(u){ return u.hp + '/3'; }).join(' ') + ')</span>';
+  if(ls.dahan) h += '<span class="it">🛖 다한 ' + ls.dahan + (ls.dahanHurt ? ' (부상 ' + ls.dahanHurt + ')' : '') + '</span>';
+  if(ls.blight) h += '<span class="it">🟠 황폐 ' + ls.blight + '</span>';
+  const df = effectiveDefend(lid);
+  if(df) h += '<span class="it">🛡 방어 ' + df + '</span>';
+  if(ls.skip) h += '<span class="it">✋ 이번 턴 침략자 행동 정지</span>';
+  if(ls.dahanShield) h += '<span class="it">🌑 다한 피해 무효</span>';
+  S.spirits.forEach(function(s, i){
+    const n = ls.presence[i] || 0;
+    if(n) h += '<span class="it"><span class="dot" style="background:' + SPIRITS[s.id].color + '"></span>' + esc(SPIRITS[s.id].name) + ' 현현 ' + n + (isSacred(i, lid) ? ' ★성지' : '') + '</span>';
+  });
+  if(!ls.units.length && !ls.dahan && !ls.blight) h += '<span class="it">침략자·다한·황폐 없음</span>';
+  const ravT = S.invSlots.ravage ? S.invSlots.ravage.ravage : [];
+  const bldT = S.invSlots.build ? S.invSlots.build.build : [];
+  if(ravT.indexOf(def.terrain) >= 0) h += '<span class="it" style="color:#FFB3AD">이번 턴 습격 지형</span>';
+  if(bldT.indexOf(def.terrain) >= 0) h += '<span class="it" style="color:#FFD7A3">이번 턴 건설 지형</span>';
+  h += '</div></div>';
+  return h;
+}
+function renderCenter(){
+  const el = $('#colCenter'); if(!el) return;
+  let h = '<div class="boardwrap">';
+  h += '<img class="boardbg" src="assets/island_bg.jpg" alt="" onerror="imgFail(this)" data-fb="">';
+  h += '<div class="bgrad"></div>';
+  h += boardSvg();
+  h += bannerHtml();
+  h += '</div>';
+  h += landInfoHtml();
+  el.innerHTML = h;
+}
+
+/* ---------- game : right ---------- */
+function cardHtml(cid, entry, clickable, ai){
+  const c = CARDS[cid];
+  const isPlayed = !!entry;
+  let cls = 'pcard' + (isPlayed ? ' played' : '') + (isPlayed && c.speed === 'slow' ? ' slowplayed' : '');
+  let attrs = clickable ? ' data-a="card" data-cid="' + cid + '"' : '';
+  let out = '<div class="' + cls + '" role="button" tabindex="0"' + attrs + '>';
+  out += '<div class="top"><span class="cost">' + c.cost + '</span><span class="pn">' + esc(c.name) + '</span><span class="spd ' + c.speed + '">' + (c.speed === 'fast' ? '빠름' : '느림') + '</span></div>';
+  out += '<div class="meta"><span class="rg">' + esc(rangeTxt(c)) + '</span>' + c.els.map(elIcon).join('') + '</div>';
+  out += '<div class="etxt">' + esc(c.txt) + '</div>';
+  out += '<div class="en">' + esc(c.en) + '</div>';
+  let tags = '';
+  if(isPlayed){
+    tags += '<span class="ptag">사용 중</span>';
+    if(entry.resolved) tags += '<span class="ptag res">발동 완료</span>';
+    if(entry.converted) tags += '<span class="ptag conv">⚡ 빠른 전환</span>';
+  }
+  if(tags) out += '<div class="tagline">' + tags + '</div>';
+  const sp0 = S.spirits[ai];
+  if(clickable && isPlayed && c.speed === 'slow' && sp0 && sp0.id === 'lightning'){
+    out += '<span class="toggle' + (entry.converted ? ' on' : '') + '" role="button" data-a="convert" data-cid="' + cid + '">' + (entry.converted ? '⚡ 전환됨' : '⚡ 빠르게 전환') + '</span>';
+  }
+  out += '</div>';
+  return out;
+}
+function renderRight(){
+  const el = $('#colRight'); if(!el) return;
+  let ai = UI.activeSpirit || 0; if(ai >= S.spirits.length) ai = 0;
+  const s = S.spirits[ai]; const d = SPIRITS[s.id];
+  let h = '';
+  if(S.spirits.length > 1){
+    h += '<div class="card"><h3>정령 <span class="r">눌러서 전환</span></h3><div class="spitabs">';
+    S.spirits.forEach(function(sp0, i){
+      h += '<button class="spitab' + (i === ai ? ' cur' : '') + '" data-a="tabSpirit" data-i="' + i + '"><span class="dot" style="background:' + SPIRITS[sp0.id].color + '"></span>' + esc(SPIRITS[sp0.id].name) + (sp0.growthDone ? ' ✓' : '') + '</button>';
+    });
+    h += '</div></div>';
+  }
+  // status
+  const pc = presenceLands(ai).reduce(function(a, l){ return a + (L(l).presence[ai] || 0); }, 0);
+  h += '<div class="card"><h3><span style="color:' + d.color + '">' + esc(d.name) + '</span> <span class="r">' + esc(d.en) + '</span></h3>';
+  h += '<div class="statline"><span class="stat">⚡ <b>' + s.energy + '</b></span><span class="stat">권능 <b>' + s.played.filter(function(e){ return e.mode === 'normal'; }).length + '/' + cardLimit(ai) + '</b></span><span class="stat">현현 <b>' + pc + '</b></span><span class="stat">트랙 <b>' + energyTrackVal(ai) + 'E</b></span><span class="stat">성지 <b>' + sacredLands(ai).length + '</b></span></div>';
+  h += '<div class="elrow">' + ELEM_KEYS.map(function(k){ return elChip(k, s.els[k] || 0); }).join('') + '</div>';
+  h += '<div class="hintline" style="margin-top:4px">' + esc(d.special) + '</div></div>';
+
+  // pending pickers (spirit / repeat)
+  if(S.pending && S.pending.type === 'spiritTarget'){
+    const P = S.pending.P;
+    h += '<div class="card wood"><h3>대상 정령 선택</h3><div class="pendbox">「' + esc(P.name) + '」 — 대상을 고르세요.</div><div class="pickrow" style="margin-top:6px">';
+    S.spirits.forEach(function(sp0, i){
+      h += '<button class="btn small" data-a="pickSpiritT" data-t="' + i + '"><span class="dot" style="background:' + SPIRITS[sp0.id].color + ';display:inline-block;margin-right:4px"></span>' + esc(SPIRITS[sp0.id].name) + '</button>';
+    });
+    h += '</div><button class="btn small ghost" data-a="cancelPending" style="margin-top:5px">취소</button></div>';
+  }
+  if(S.pending && S.pending.type === 'repeatPick'){
+    const p = S.pending;
+    h += '<div class="card wood"><h3>힘의 선물 — 반복 카드 선택</h3><div class="pendbox">' + esc(spiritName(p.tIdx)) + '이(가) 반복 사용할 권능 (비용 ' + p.limit + ' 이하)</div><div class="powlist" style="margin-top:5px">';
+    p.opts.forEach(function(idx){
+      const e = sp(p.tIdx).played[idx]; const c = CARDS[e.cid];
+      h += '<div class="powrow"><div class="pt"><b>' + esc(c.name) + '</b><span>비용 ' + c.cost + ' · ' + (c.speed === 'fast' ? '빠름' : '느림') + '</span></div><button class="btn small primary" data-a="pickRepeat" data-idx="' + idx + '">반복</button></div>';
+    });
+    h += '</div></div>';
+  }
+
+  // spirit phase action / growth
+  if(S.phase === 'spirit'){
+    const done = S.spirits.filter(function(x){ return x.growthDone; }).length;
+    h += '<div class="card wood"><h3>정령 단계 진행 <span class="r">성장 ' + done + '/' + S.spirits.length + '</span></h3>';
+    h += '<div class="hintline">성장 → 에너지 획득 → 권능 카드 선택(손패를 눌러 사용/취소) 순서입니다.</div>';
+    h += '<button class="btn primary bignext" data-a="toFast"' + ((allGrowthDone() && !S.pending && !S.queue.length) ? '' : ' disabled') + '>빠른 권능 단계로 →</button></div>';
+
+    h += '<div class="card"><h3>성장 <span class="r">3택 1 · 턴당 1회</span></h3>';
+    if(!s.growthDone){
+      if(S.pending && S.pending.type === 'presenceTrack' && S.pending.i === ai){
+        const eAvail = s.energyIdx < d.trackEnergy.length - 1, cAvail = s.cardIdx < d.trackCards.length - 1;
+        h += '<div class="pendbox">현현을 가져올 트랙을 고르세요. (아래 트랙 중 하나를 공개)</div>';
+        h += '<button class="btn small" data-a="pickTrack" data-w="energy"' + (eAvail ? '' : ' disabled') + ' style="margin:5px 5px 0 0">에너지 트랙 → ' + d.trackEnergy[Math.min(s.energyIdx + 1, d.trackEnergy.length - 1)] + 'E</button>';
+        h += '<button class="btn small" data-a="pickTrack" data-w="cards"' + (cAvail ? '' : ' disabled') + ' style="margin:5px 5px 0 0">카드 사용 트랙 → ' + d.trackCards[Math.min(s.cardIdx + 1, d.trackCards.length - 1)] + '장</button>';
+        h += '<button class="btn small ghost" data-a="cancelTrack" style="margin-top:5px">건너뛰기</button>';
+      } else if(S.pending || S.queue.length || (S.pending && S.pending.i !== ai)){
+        h += '<div class="hintline">다른 정령 또는 카드 선택을 처리하는 중입니다…</div>';
+      } else {
+        d.growth.forEach(function(g, idx){
+          h += '<button class="gbtn" data-a="growth" data-opt="' + idx + '"><div class="gn">' + esc(g.n) + '</div><div class="gd">' + esc(g.d) + '</div></button>';
+        });
+      }
+    } else {
+      h += '<div class="done">✓ 성장 완료 — 에너지 +' + energyTrackVal(ai) + ' 수령 (' + d.trackEnergy[s.energyIdx] + 'E 트랙)</div>';
+    }
+    h += '</div>';
+  }
+
+  // powers in fast/slow phase
+  if(S.phase === 'fast' || S.phase === 'slow'){
+    const powers = listPowers(S.phase);
+    h += '<div class="card ' + (powers.length ? 'wood' : '') + '"><h3>' + (S.phase === 'fast' ? '빠른 권능' : '느린 권능') + ' — 발동할 권능 <span class="r">' + powers.length + '개</span></h3>';
+    if(!powers.length) h += '<div class="hintline">발동할 권능이 없습니다. 아래 버튼으로 단계를 넘어가세요.</div>';
+    else {
+      h += '<div class="powlist">';
+      powers.forEach(function(src){
+        const P = powerDesc(src);
+        let meta = spiritName(P.i) + ' · ' + rangeTxt(P);
+        if(P.kind === 'innate') meta += ' · ' + P.tier + '단계';
+        if(P.range && P.range.t === 'sacred' && P.kind === 'card') meta += '';
+        h += '<div class="powrow"><div class="pt"><b>' + esc(P.name) + '</b>' + (src.viaBoost ? ' <span class="ptag conv">빠르게</span>' : '') + (P.kind === 'innate' ? ' <span class="ptag res">타고난 능력</span>' : '') + '<span>' + esc(meta) + '</span></div>';
+        h += '<button class="btn small primary" data-a="startPow" data-kind="' + src.kind + '" data-i="' + src.i + '" data-idx="' + (src.idx !== undefined ? src.idx : '') + '" data-boost="' + (src.viaBoost ? 1 : 0) + '">발동</button></div>';
+      });
+      h += '</div>';
+    }
+    if(S.phase === 'fast'){
+      h += '<button class="btn primary bignext" data-a="toInvader"' + (S.pending ? ' disabled' : '') + '>침략자 단계로 →</button>';
+    } else {
+      h += '<button class="btn primary bignext" data-a="toSlowDone"' + (S.pending ? ' disabled' : '') + '>턴 종료 · 정리 →</button>';
+    }
+    h += '</div>';
+  }
+
+  // invader phase steps
+  if(S.phase === 'invader'){
+    h += '<div class="card wood"><h3>침략자 단계 <span class="r">' + (S.invStep + 1) + ' / 6</span></h3>';
+    for(let k=0;k<6;k++){
+      h += '<div class="thr' + (k < S.invStep ? ' met' : '') + '" style="border-top:' + (k ? '1px dashed var(--line)' : 'none') + '"><span class="mk">' + (k < S.invStep ? '✓' : (k === S.invStep ? '▶' : '·')) + '</span><span class="fx" style="' + (k === S.invStep ? 'font-weight:800;color:#FFF3D0' : 'opacity:.72') + '">' + invStepName(k) + '</span></div>';
+    }
+    h += '<button class="btn primary bignext" data-a="stepInv"' + (S.result ? ' disabled' : '') + '>다음: ' + invStepName(S.invStep) + ' →</button></div>';
+  }
+
+  // played cards this turn (spirit phase)
+  const clickable = (S.phase === 'spirit' && !S.pending && !S.queue.length);
+  if(S.phase === 'spirit' && s.played.length){
+    h += '<div class="card"><h3>이번 턴 사용 권능 <span class="r">' + s.played.filter(function(e){ return e.mode === 'normal'; }).length + '/' + cardLimit(ai) + '장 · 눌러서 취소</span></h3><div class="hand">';
+    s.played.forEach(function(e){
+      if(e.mode !== 'normal') return;
+      h += cardHtml(e.cid, e, clickable, ai);
+    });
+    h += '</div></div>';
+  }
+
+  // hand
+  h += '<div class="card"><h3>손패 권능 <span class="r">' + s.hand.length + '장 · 카드 덱 ' + S.draftPool.length + '</span></h3><div class="hand">';
+  s.hand.forEach(function(cid){
+    h += cardHtml(cid, null, clickable, ai);
+  });
+  if(!s.hand.length) h += '<div class="hintline">손패가 비었습니다 — 성장 1(회수)으로 되찾으세요.</div>';
+  h += '</div></div>';
+
+  // innate
+  const inna = d.innate;
+  const tier = innateTier(ai);
+  h += '<div class="card"><h3>타고난 능력 <span class="r">' + (inna.speed === 'fast' ? '빠름' : '느림') + ' · ' + (inna.rtype === 'spirit' ? '정령 대상' : '성지 거리 ' + inna.rn) + '</span></h3>';
+  h += '<div class="innate"><div class="ih"><span class="iname">' + esc(inna.name) + '</span>' + (tier > 0 ? '<span class="ptag res">' + tier + '단계 충족</span>' : '<span class="ptag">원소 부족</span>') + '</div>';
+  inna.thr.forEach(function(t, k){
+    const met = k < tier;
+    h += '<div class="thr' + (met ? ' met' : '') + '"><span class="mk">' + (met ? '✓' : '·') + '</span><span class="need">' + Object.keys(t.need).map(function(el){ return elChip(el, s.els[el] || 0, t.need[el]); }).join('') + '</span><span class="fx">' + esc(t.t) + '</span></div>';
+  });
+  h += '</div>';
+  if(S.phase === inna.speed && tier > 0 && !s.innateUsed && !S.pending){
+    h += '<button class="btn small ok" data-a="startPow" data-kind="innate" data-i="' + ai + '" style="margin-top:5px">✦ 타고난 능력 발동</button>';
+  } else if(s.innateUsed){
+    h += '<div class="done" style="margin-top:4px">✓ 이번 턴 발동 완료</div>';
+  }
+  h += '</div>';
+
+  // pending non-spirit cancel helper
+  if(S.pending && (S.pending.type === 'landTarget' || S.pending.type === 'destPick' || S.pending.type === 'mantlePushLand')){
+    h += '<div class="hintline" style="padding:0 4px">' + esc(pendingText()) + ' — 지도의 흰 점선 지역을 누르세요.</div>';
+  }
+  el.innerHTML = h;
+}
+
+/* ---------- game master ---------- */
+function renderGame(){
+  if(!S) return;
+  const tc = $('#turnChip'); if(tc) tc.textContent = S.turn + '턴';
+  const pb = $('#phasebar');
+  if(pb){
+    let h = '';
+    PHASE_ORDER.forEach(function(p, k){
+      const cur = S.phase === p;
+      const done = PHASE_ORDER.indexOf(S.phase) > k;
+      h += (k ? '<span class="sep">›</span>' : '') + '<span class="ph' + (cur ? ' cur' : (done ? ' done' : '')) + '">' + (done ? '✓ ' : '') + PHASE_KO[p] + (p === 'invader' && cur ? ' ' + (S.invStep + 1) + '/6' : '') + '</span>';
+    });
+    pb.innerHTML = h;
+  }
+  renderLeft();
+  renderCenter();
+  renderRight();
+  autoPTab();
+  const lm = $('#logmsg'); if(lm) lm.textContent = S.log.length ? S.log[S.log.length - 1] : '';
+}
+
+/* ---------- modal ---------- */
+function renderModal(){
+  const el = $('#modal'); if(!el) return;
+  let m = UI.modal;
+  if(!m && S && S.result && UI.screen === 'game') m = { type:'end' };
+  if(!m){ el.className = ''; el.innerHTML = ''; return; }
+  el.className = 'open';
+  let h = '<div class="modalbox">';
+  if(m.type === 'rules'){
+    h += '<button class="btn small ghost close" data-a="closeModal">닫기 ✕</button><h2>정령섬 — 규칙 요약</h2>';
+    h += '<div class="rules-grid">';
+    h += '<div class="tip-card"><h3>초보자 핵심 룰 10문장</h3><ol>' + RULE10.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
+    h += '<div class="tip-card"><h3>단계별 안내</h3><ul>' + PHASE_ORDER.map(function(p){ const g = PHASE_GUIDE[p]; return '<li><b>' + g[0] + '</b> — ' + esc(g[1]) + '</li>'; }).join('') + '</ul>' +
+      '<h3 style="margin-top:8px">자주 틀리는 규칙 5</h3><ol>' + BEGINNER_MISTAKES.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
+    h += '<div class="tip-card"><h3>승리 조건 (공포 레벨)</h3><ul><li><b>레벨 1</b> — 침략자 전멸 (탐험가·마을·도시 0)</li><li><b>레벨 2</b> — 마을·도시 전멸 (탐험가는 남아도 됨)</li><li><b>레벨 3</b> — 도시 전멸 (마을·탐험가 남아도 됨)</li><li><b>공포 덱(9장) 소진</b> — 즉시 승리</li></ul>' +
+      '<h3 style="margin-top:8px">승리 조건 외</h3><ul><li>공포 4×정령 수만큼 모을 때마다 공포 카드 1장, 3장마다 레벨 +1</li></ul></div>';
+    h += '<div class="tip-card"><h3>패배 조건 · 황폐</h3><ul><li>황폐 소진 — 마지막 황폐까지 놓인 뒤 또 황폐가 생기면 패배</li><li>모든 정령의 현현이 사라지면 패배</li><li>탐험해야 하는데 침략자 덱이 비면 패배</li><li>습격(방어 적용 후) 피해 2 이상 → 황폐 1개 + 그 지역 현현 1개 파괴, 이미 황폐한 지역이면 인접 지역으로 연쇄 확산</li><li>다한: 체력 2, 생존한 다한 1개당 2 피해 반격</li><li>오염된 섬(황폐 카드): 「하강하는 소용돌이」(정령당 5) / 「기억이 먼지로 사라지다」(정령당 4)</li></ul></div>';
+    h += '</div>';
+    h += '<div class="modal-actions"><button class="btn" data-a="closeModal">닫기</button></div>';
+  } else if(m.type === 'draft'){
+    h += '<h2>권능 카드 획득 — 4장 중 1장 선택</h2>';
+    h += '<div class="draft-wrap"><img class="bannerimg" src="assets/card_power.jpg" alt="" onerror="imgFail(this)" data-fb="권능 카드"></div>';
+    h += '<div class="draft-grid">';
+    m.cards.forEach(function(cid){
+      const c = CARDS[cid];
+      h += '<button class="draftcard" data-a="pickDraft" data-cid="' + cid + '">';
+      h += '<div class="dl"><span class="cost">' + c.cost + '</span><span class="pn">' + esc(c.name) + '</span><span class="spd ' + c.speed + '">' + (c.speed === 'fast' ? '빠름' : '느림') + '</span></div>';
+      h += '<div class="dl"><span class="rg">' + esc(rangeTxt(c)) + '</span>' + c.els.map(elIcon).join('') + '</div>';
+      h += '<div class="etxt">' + esc(c.txt) + '</div>';
+      h += '<div class="en">' + esc(c.en) + ' · ' + (c.spirit === 'major' ? '상급' : '하급') + '</div>';
+      h += '</button>';
+    });
+    h += '</div>';
+    h += '<div class="hintline" style="margin-top:8px">' + esc(spiritName(m.i)) + ' — 카드를 고르면 손패에 들어옵니다.</div>';
+  } else if(m.type === 'confirmRestart'){
+    h += '<h2>새 게임을 시작할까요?</h2><p class="hintline">지금 진행 중인 게임은 저장본에서 지워집니다.</p>';
+    h += '<div class="modal-actions"><button class="btn" data-a="closeModal">취소</button><button class="btn danger" data-a="confirmRestart">새 게임 시작</button></div>';
+  } else if(m.type === 'log'){
+    h += '<button class="btn small ghost close" data-a="closeModal">닫기 ✕</button><h2>게임 기록</h2><div style="max-height:60vh;overflow:auto;font-size:12px">';
+    S.log.slice().reverse().forEach(function(x){ h += '<div style="padding:3px 0;border-bottom:1px dashed var(--line)">' + esc(x) + '</div>'; });
+    h += '</div><div class="modal-actions"><button class="btn" data-a="closeModal">닫기</button></div>';
+  } else if(m.type === 'end'){
+    const win0 = S.result.win;
+    h += '<div class="endbox"><div style="font-size:44px">' + (win0 ? '🌅' : '🌑') + '</div><h2 style="color:' + (win0 ? 'var(--ok)' : 'var(--danger)') + '">' + (win0 ? '정령들이 섬을 지켜냈습니다!' : '섬이 침략자에게 무너졌습니다') + '</h2>';
+    h += '<div class="reason">' + esc(S.result.reason) + '</div>';
+    h += '<div class="reason">' + S.turn + '턴 · 공포 레벨 ' + S.fearLevel + ' · 공포 카드 ' + S.fearEarned + '/' + FEAR_CARDS.length + ' · 정령 ' + S.players + '개</div>';
+    h += '</div><div class="modal-actions"><button class="btn" data-a="toTitle">타이틀로</button><button class="btn primary" data-a="confirmRestart">새 게임</button></div>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+function render(){
+  if(UI.screen === 'title') renderTitle();
+  else if(UI.screen === 'setup') renderSetup();
+  else if(UI.screen === 'game') renderGame();
+  renderModal();
+  renderToast();
+}
+
+/* ---------- events ---------- */
+function onLandClick(lid){
+  if(S && S.pending){ clickLandDuringPending(lid); return; }
+  UI.selLand = (UI.selLand === lid) ? null : lid;
+  render();
+}
+function handleAction(a, t){
+  if(a === 'toTitle'){ UI.modal = null; UI.screen = 'title'; showScreen('title'); render(); return; }
+  if(a === 'toSetup'){ UI.modal = null; UI.setupSel = []; showScreen('setup'); renderSetup(); return; }
+  if(a === 'pickSpirit'){
+    const sid = t.getAttribute('data-id');
+    const k = UI.setupSel.indexOf(sid);
+    if(k >= 0) UI.setupSel.splice(k, 1);
+    else if(UI.setupSel.length < 4) UI.setupSel.push(sid);
+    renderSetup(); return;
+  }
+  if(a === 'startGame'){
+    if(!UI.setupSel.length) return;
+    createGame(UI.setupSel.slice());
+    UI.activeSpirit = 0; UI.selLand = null; UI.modal = null; UI.setupSel = []; UI.ptabAuto = false;
+    showScreen('game'); setPTab('map'); render(); return;
+  }
+  if(a === 'continueGame'){
+    const o = loadSave();
+    if(!o) return;
+    S = o;
+    if(S.pending || (S.queue && S.queue.length)){ S.pending = null; S.queue = []; S.log.push('저장된 게임을 이어갑니다.'); }
+    UI.activeSpirit = 0; UI.selLand = null; UI.modal = null; UI.ptabAuto = false;
+    showScreen('game'); setPTab('map'); render(); return;
+  }
+  if(a === 'ptab'){ setPTab(t.getAttribute('data-ptab')); return; }
+  if(a === 'rules'){ UI.modal = { type:'rules' }; renderModal(); return; }
+  if(a === 'restart'){ UI.modal = { type:'confirmRestart' }; renderModal(); return; }
+  if(a === 'confirmRestart'){ clearSave(); S = null; UI.modal = null; UI.setupSel = []; showScreen('setup'); renderSetup(); return; }
+  if(a === 'closeModal'){ UI.modal = null; renderModal(); return; }
+  if(a === 'openLog'){ UI.modal = { type:'log' }; renderModal(); return; }
+  if(!S) return;
+  if(a === 'land'){ onLandClick(Number(t.getAttribute('data-land'))); return; }
+  if(a === 'tabSpirit'){ UI.activeSpirit = Number(t.getAttribute('data-i')); render(); return; }
+  if(a === 'growth'){ suppressCardRender = true; applyGrowth(UI.activeSpirit || 0, Number(t.getAttribute('data-opt'))); return; }
+  if(a === 'pickTrack'){ choosePresenceTrack(t.getAttribute('data-w')); return; }
+  if(a === 'cancelTrack'){ cancelPresenceTrack(); return; }
+  if(a === 'card'){ toggleCard(UI.activeSpirit || 0, t.getAttribute('data-cid')); return; }
+  if(a === 'convert'){ toggleConvert(UI.activeSpirit || 0, t.getAttribute('data-cid')); return; }
+  if(a === 'pickDraft'){ pickDraft(t.getAttribute('data-cid')); return; }
+  if(a === 'toFast'){ toFastPhase(); return; }
+  if(a === 'toInvader'){ toInvaderPhase(); return; }
+  if(a === 'stepInv'){ stepInvader(); return; }
+  if(a === 'toSlowDone'){ toSlowDone(); return; }
+  if(a === 'startPow'){
+    const kind = t.getAttribute('data-kind');
+    const i = Number(t.getAttribute('data-i'));
+    const idxS = t.getAttribute('data-idx');
+    const src = { kind: kind, i: i };
+    if(kind === 'card'){ src.idx = Number(idxS); src.viaBoost = t.getAttribute('data-boost') === '1'; }
+    startPower(src); return;
+  }
+  if(a === 'pickSpiritT'){ pickSpiritTarget(Number(t.getAttribute('data-t'))); return; }
+  if(a === 'pickRepeat'){ pickRepeat(Number(t.getAttribute('data-idx'))); return; }
+  if(a === 'cancelPending'){ cancelPending(); return; }
+  if(a === 'skipGather'){ skipGather(); return; }
+}
+let suppressCardRender = false;
+function handleClick(ev){
+  const t = ev.target.closest ? ev.target.closest('[data-a]') : null;
+  if(!t) return;
+  ev.preventDefault();
+  handleAction(t.getAttribute('data-a'), t);
+}
+function init(){
+  const r10 = document.getElementById('rule10');
+  if(r10) r10.innerHTML = RULE10.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('');
+  document.addEventListener('click', handleClick);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(UI.modal && UI.modal.type !== 'draft' && !(S && S.result)){ UI.modal = null; renderModal(); }
+      else if(S && S.pending){ cancelPending(); }
+    }
+  });
+  showScreen('title');
+  render();
+}
+
+/* test hooks (Playwright / QuickJS) */
+if(typeof window !== 'undefined'){
+  window.SI = {
+    get S(){ return S; },
+    createGame: createGame, applyGrowth: applyGrowth, choosePresenceTrack: choosePresenceTrack,
+    placePresence: placePresence, pickDraft: pickDraft, toggleCard: toggleCard, toggleConvert: toggleConvert,
+    toFastPhase: toFastPhase, toInvaderPhase: toInvaderPhase, stepInvader: stepInvader, toSlowDone: toSlowDone,
+    startPower: startPower, clickLandDuringPending: clickLandDuringPending, pickSpiritTarget: pickSpiritTarget,
+    pickRepeat: pickRepeat, cancelPending: cancelPending, skipGather: skipGather,
+    addFear: addFear, addBlight: addBlight, dealDamage: dealDamage, checkEnd: checkEnd, innateTier: innateTier,
+    listPowers: listPowers, validLandsFor: validLandsFor, effectiveDefend: effectiveDefend,
+    createCardCheck: function(){ return CARD_LIST.length; }
+  };
+}
+if(typeof document !== 'undefined'){
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}
+</script>
+</body>
+</html>

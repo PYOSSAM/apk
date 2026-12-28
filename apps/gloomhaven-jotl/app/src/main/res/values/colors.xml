@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#12100E</color>
+    <color name="status">#0C0A08</color>
+    <color name="nav">#0C0A08</color>
+    <color name="accent">#D9A441</color>
+    <color name="icon_bg">#12100E</color>
+</resources>

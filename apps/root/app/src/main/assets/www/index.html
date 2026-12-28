@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1B2E22">
+<meta name="mobile-web-app-capable" content="yes">
+<title>루트: 숲속의 권력과 정의</title>
+<style>
+:root{
+  --parch:#F3E5C3; --forest:#1E3327; --forest2:#2B4634; --panel:#FBF3DC; --card:#FFF8E7;
+  --ink:#2B2118; --ink2:#5C4A36; --line:#B79C6E;
+  --mc:#8A3E0E; --mc-fill:#D9772A; --ed:#2456A6; --ed-fill:#5B8FD6;
+  --wa:#276B2B; --wa-fill:#6FAE5A; --vb:#2F6F6A; --vb-fill:#6FB3AC;
+  --fox:#B3261E; --rabbit:#E3B505; --rabbit-ink:#6B5200; --mouse:#8D5524;
+  --accent:#7A3E9D; --ok:#256B2E; --warn:#8A5A00; --bad:#A61C1C;
+  --bar:#1B2E22;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  color:var(--ink); background:var(--forest);
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior:none;
+}
+button{font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo",Georgia,serif;margin:0}
+.hidden{display:none !important}
+#app{min-height:100%;}
+.screen{min-height:100vh;min-height:100dvh;}
+
+/* ============ TITLE ============ */
+#screen-title{
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 600px at 50% 30%,#3d5d42 0%,#1E3327 70%),var(--forest);
+  padding:18px;
+}
+.title-card{
+  position:relative;width:min(1060px,100%);border-radius:22px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);border:3px solid var(--line);background:#20361f;
+}
+.title-banner{display:block;width:100%;height:min(44vh,360px);object-fit:cover;object-position:center 45%;background:linear-gradient(160deg,#6a8f5a,#d68b3a 55%,#254026);}
+.title-overlay{
+  position:absolute;left:0;right:0;top:0;padding:22px 28px;display:flex;flex-direction:column;gap:4px;
+  background:linear-gradient(180deg,rgba(20,32,22,.72),rgba(20,32,22,0));
+}
+.title-kicker{color:#F6E7BF;font-size:14px;letter-spacing:.14em;font-weight:700}
+.title-overlay h1{color:#FFF6E0;font-size:clamp(30px,5vw,54px);text-shadow:0 3px 0 rgba(0,0,0,.35);line-height:1.05}
+.title-overlay p{color:#F0E0B8;margin:4px 0 0;font-size:15px}
+.title-body{padding:18px 24px 22px;background:var(--parch);display:flex;flex-direction:column;gap:12px}
+.title-body .lead{font-size:15px;line-height:1.55;color:var(--ink);margin:0}
+.title-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{
+  min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid #6b5230;background:var(--card);
+  font-weight:700;font-size:15px;box-shadow:0 2px 0 #6b5230;display:inline-flex;align-items:center;gap:8px;justify-content:center;
+}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.primary{background:linear-gradient(180deg,#8f4a12,#6e350b);color:#FFF3D8;border-color:#3f2006;box-shadow:0 2px 0 #3f2006}
+.btn.accent{background:linear-gradient(180deg,#7A3E9D,#5d2b7c);color:#fff;border-color:#3b1a52;box-shadow:0 2px 0 #3b1a52}
+.btn.small{min-height:38px;padding:6px 12px;font-size:13px;border-radius:10px}
+.btn.wide{width:100%}
+.btn.ghost{background:transparent;box-shadow:none;border-style:dashed}
+.faction-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.faction-mini{display:flex;align-items:center;gap:8px;background:#fff8e7;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px;font-size:13px;font-weight:700}
+.faction-mini img{width:38px;height:38px;border-radius:9px;object-fit:cover;border:1.5px solid var(--line)}
+.faction-mini .dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* ============ SETUP ============ */
+#screen-setup{padding:14px 16px 20px;background:linear-gradient(180deg,#213a2a,#182b20 70%,#1E3327);display:flex;flex-direction:column;gap:12px;}
+.setup-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#F3E5C3}
+.setup-head h2{font-size:22px}
+.setup-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+.seat-card{background:var(--parch);border:2.5px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.seat-card.off{filter:grayscale(.85) brightness(.86)}
+.seat-card.bot{outline:3px solid #7A3E9D}
+.seat-top{display:flex;gap:10px;padding:10px;align-items:center;border-bottom:1.5px solid var(--line);background:#fff8e7}
+.seat-top img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:2px solid var(--line);flex:none;background:#d8c69c}
+.seat-name{font-family:Hahmlet,serif;font-weight:800;font-size:18px;line-height:1.15}
+.seat-en{font-size:11px;color:var(--ink2);font-weight:600}
+.seat-body{padding:10px;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:8px;flex:1}
+.seat-body .role{font-weight:800;color:var(--ink)}
+.seat-body .desc{color:var(--ink2);font-size:12.5px;flex:1}
+.seat-toggle{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 12px}
+.seat-toggle button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:#fff8e7;font-weight:700;font-size:13px;padding:4px}
+.seat-toggle button.on[data-v="human"]{background:#2a6b30;color:#fff;border-color:#1c4a20}
+.seat-toggle button.on[data-v="bot"]{background:#6b3a8c;color:#fff;border-color:#47245e}
+.seat-toggle button.on[data-v="off"]{background:#6d6250;color:#fff;border-color:#443d31}
+.setup-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#F3E5C3}
+.setup-foot .hint{font-size:13px;opacity:.85}
+.setup-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:rgba(0,0,0,.22);padding:8px 12px;border-radius:12px;color:#F3E5C3;font-size:13px}
+.setup-opts select{min-height:40px;border-radius:9px;border:2px solid var(--line);background:#fff8e7;font-family:inherit;font-size:14px;padding:4px 8px;color:var(--ink)}
+
+/* ============ GAME LAYOUT ============ */
+#screen-game{display:none;height:100vh;height:100dvh;overflow:hidden;grid-template-rows:auto 1fr auto;background:#182a1f;}
+#screen-game.on{display:grid}
+#topbar{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(180deg,#263f2f,#1c2f23);
+  border-bottom:2px solid #0e1a12;color:#F3E5C3;min-width:0;overflow:hidden;
+}
+.score-chips{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.score-chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:12px;padding:5px 9px 5px 6px;
+  background:#f5ead0;color:var(--ink);border:2px solid transparent;min-height:44px;position:relative;
+}
+.chip img{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none;border:1.5px solid var(--line)}
+.chip .v{font-weight:900;font-size:19px;line-height:1}
+.chip .nm{font-size:12px;font-weight:800;white-space:nowrap}
+.chip .sub{font-size:11px;color:var(--ink2);white-space:nowrap}
+.chip.cur{border-color:var(--accent);box-shadow:0 0 0 2px rgba(122,62,157,.35)}
+.chip.out{opacity:.45;filter:grayscale(1)}
+.chip.botmark::after{content:"AI";position:absolute;top:-6px;right:-4px;font-size:9px;font-weight:900;background:#6b3a8c;color:#fff;border-radius:6px;padding:1px 4px}
+.turn-info{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;text-align:right}
+.turn-info .big{font-weight:900;font-size:15px;color:#FFE9B0;white-space:nowrap}
+.turn-info .small{font-size:11.5px;color:#cdbf9c;white-space:nowrap}
+.phases{display:flex;gap:4px}
+.pill{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#34493a;color:#c9d6c8;border:1.5px solid transparent;white-space:nowrap}
+.pill.on{background:#F3E5C3;color:#2B2118;border-color:#7A3E9D}
+.top-btns{display:flex;gap:6px;flex:none}
+.top-btns button{min-height:40px;min-width:44px;border-radius:10px;border:2px solid #0e1a12;background:#3a5440;color:#F3E5C3;font-weight:800;font-size:13px;padding:4px 10px}
+
+#table{display:grid;grid-template-columns:minmax(0,1fr) 392px;min-height:0;overflow:hidden;}
+#board-wrap{position:relative;min-width:0;min-height:0;background:#243b2a;display:flex;align-items:center;justify-content:center;padding:6px;}
+#map{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.clearing{cursor:pointer}
+.clearing .hit{fill:rgba(0,0,0,0)}
+.clearing.sel .ring{stroke:#7A3E9D;stroke-width:7}
+.clearing.target .ring{stroke:#7A3E9D;stroke-width:7;stroke-dasharray:12 8;animation:dash 1.2s linear infinite}
+.clearing.pickable .ring{stroke:#E3B505;stroke-width:6}
+@keyframes dash{to{stroke-dashoffset:-40}}
+.clearing text{pointer-events:none;user-select:none}
+#side{
+  display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--parch);border-left:3px solid #0e1a12;
+}
+.side-top{padding:8px 10px;border-bottom:1.5px solid var(--line);display:flex;gap:8px;align-items:center;background:#f7eed6}
+.side-top img.port{width:54px;height:54px;border-radius:12px;object-fit:cover;border:2px solid var(--line);flex:none;background:#d8c69c}
+.side-top .who{flex:1;min-width:0}
+.side-top .who .nm{font-family:Hahmlet,serif;font-weight:800;font-size:18px;line-height:1.1}
+.side-top .who .st{font-size:12px;color:var(--ink2);line-height:1.35}
+.side-scroll{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
+.box h3{font-size:14px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.box .tiny{font-size:11.5px;color:var(--ink2)}
+.res-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.res{display:inline-flex;align-items:center;gap:4px;background:#f0e2bd;border:1.5px solid var(--line);border-radius:9px;padding:2px 7px;font-weight:800;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.actions .btn{min-height:44px;padding:6px 11px;font-size:13.5px;border-radius:11px}
+.act-row{display:flex;flex-direction:column;gap:4px;width:100%}
+.act-btn{
+  width:100%;min-height:46px;text-align:left;border-radius:11px;border:2px solid #6b5230;background:var(--card);
+  padding:7px 10px;font-size:13.5px;font-weight:700;line-height:1.3;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.act-btn .k{flex:none;font-size:11px;font-weight:900;padding:2px 7px;border-radius:7px;background:#7A3E9D;color:#fff}
+.act-btn .sub{font-weight:600;color:var(--ink2);font-size:12px}
+.act-btn:disabled{background:#eee3c8}
+.act-btn.hot{border-color:var(--accent);background:#fff3d6;box-shadow:0 0 0 2px rgba(122,62,157,.25)}
+.clearing-card{display:flex;gap:8px;align-items:center}
+.clearing-card img{width:74px;height:48px;object-fit:cover;border-radius:9px;border:1.5px solid var(--line);flex:none;background:#d8c69c}
+.clearing-card .t{flex:1;min-width:0}
+.clearing-card .t .nm{font-weight:900;font-size:15px}
+.clearing-card .t .st{font-size:12px;color:var(--ink2)}
+.pieces{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.piece{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;border-radius:8px;padding:1px 6px;border:1.5px solid var(--line);background:#fff8e7;color:var(--ink)}
+.piece .sw{width:9px;height:9px;border-radius:50%;display:inline-block}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.card{
+  flex:0 0 auto;width:132px;min-height:178px;border-radius:10px;border:2px solid #6b5230;background:linear-gradient(180deg,#fffaf0,#f4e7c4);
+  padding:6px 7px;display:flex;flex-direction:column;gap:3px;position:relative;text-align:left;font-size:11.5px;line-height:1.32;box-shadow:0 2px 0 #6b5230;
+}
+.card.small{width:112px;min-height:150px;font-size:10.5px}
+.card .csuit{position:absolute;top:-9px;left:-6px;font-size:20px;line-height:1;text-shadow:0 1px 0 #fff}
+.card .cname{font-weight:900;font-size:12.5px;padding-left:16px;line-height:1.2}
+.card .ccost{font-size:10.5px;font-weight:800;color:var(--ink2)}
+.card .cdesc{flex:1;font-size:10.8px;color:var(--ink)}
+.card .cvp{margin-left:auto;background:#7A3E9D;color:#fff;border-radius:7px;padding:0 6px;font-weight:900;font-size:11px}
+.card .ctop{display:flex;align-items:center;gap:4px}
+.card.fox{border-color:var(--fox);background:linear-gradient(180deg,#fff6f1,#f6ddcf)}
+.card.rabbit{border-color:#b89000;background:linear-gradient(180deg,#fffbe4,#f5e7a9)}
+.card.mouse{border-color:var(--mouse);background:linear-gradient(180deg,#fbf3e4,#ecd9c0)}
+.card.bird{border-color:#2c6f9e;background:linear-gradient(180deg,#f2f8ff,#d6e6f4)}
+.card.illegal{opacity:.5}
+.card.pick{border-color:var(--accent);box-shadow:0 0 0 3px rgba(122,62,157,.4)}
+.logbar{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--bar);color:#E9DCB8;border-top:2px solid #0e1a12;min-height:44px}
+.logbar .line{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logbar button{flex:none;min-height:36px;border-radius:9px;border:1.5px solid #40594a;background:#2f4737;color:#E9DCB8;font-weight:700;font-size:12px;padding:3px 9px}
+
+/* ============ MODAL ============ */
+#modal-root{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,18,13,.62);backdrop-filter:blur(2px)}
+.modal{width:min(760px,100%);max-height:92vh;max-height:92dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.modal.narrow{width:min(520px,100%)}
+.modal.wide{width:min(940px,100%)}
+.modal-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#2d4a37;color:#F6E7BF;border-bottom:2px solid var(--line)}
+.modal-head h2{font-size:19px;flex:1;line-height:1.2}
+.modal-head button{min-height:40px;min-width:44px;border-radius:10px;border:2px solid #0e1a12;background:#3f5c48;color:#F6E7BF;font-weight:800}
+.modal-body{padding:12px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px}
+.modal-foot{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1.5px solid var(--line);background:#f3e7c8}
+.opt-list{display:grid;grid-template-columns:1fr;gap:7px}
+.opt{
+  width:100%;min-height:48px;text-align:left;border-radius:11px;border:2px solid #6b5230;background:var(--card);padding:8px 10px;
+  font-size:13.5px;font-weight:700;line-height:1.35;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+}
+.opt .tag{font-size:11px;font-weight:900;border-radius:7px;padding:2px 6px;background:#e6d4a8;color:var(--ink)}
+.opt .sub{font-weight:600;color:var(--ink2);font-size:12px}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(122,62,157,.3)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rule-card{background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:8px 10px;font-size:13px;line-height:1.5}
+.rule-card b{color:var(--accent)}
+.dice-row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 0}
+.die{width:64px;height:64px;border-radius:12px;border:2.5px solid #6b5230;background:#fff8e7;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;font-family:Hahmlet,serif}
+.die.rolling{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:translate(-1px,-1px) rotate(-3deg)}50%{transform:translate(2px,1px) rotate(3deg)}100%{transform:translate(-1px,-1px) rotate(-3deg)}}
+.battle-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.battle-side{border-radius:11px;border:1.5px solid var(--line);padding:8px;background:#fff8e7;font-size:13px}
+.tag-fox{background:#f6d5cf !important;color:#7a1a14 !important}
+.tag-rabbit{background:#f7e9a8 !important;color:#5c4500 !important}
+.tag-mouse{background:#efdcc4 !important;color:#5b3512 !important}
+.tag-bird{background:#d4e6f5 !important;color:#16456a !important}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast-item{background:rgba(30,45,33,.95);color:#FFF3D8;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.win-card{text-align:center;padding:8px 4px}
+.win-card h2{font-size:28px;margin:6px 0}
+.win-card img{width:150px;height:150px;object-fit:cover;border-radius:18px;border:3px solid var(--line)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1180px){
+  #table{grid-template-columns:minmax(0,1fr) 344px}
+  .title-body .lead{font-size:14px}
+}
+@media (max-width:940px){
+  .setup-grid{grid-template-columns:repeat(2,1fr)}
+  .faction-strip{grid-template-columns:repeat(2,1fr)}
+  .rules-grid{grid-template-columns:1fr}
+}
+@media (max-width:940px) and (orientation:portrait){
+  #screen-game{height:auto;min-height:100vh;overflow:visible}
+  #screen-game.on{display:block}
+  #table{display:flex;flex-direction:column;overflow:visible}
+  #board-wrap{padding:4px;height:auto}
+  #map{height:auto;aspect-ratio:1000/640}
+  #side{border-left:none;border-top:3px solid #0e1a12;max-height:none}
+  .side-scroll{overflow:visible}
+  #topbar{position:sticky;top:0;z-index:20;flex-wrap:wrap}
+  .turn-info{flex-direction:row;align-items:center;gap:8px}
+  .logbar{position:sticky;bottom:0;z-index:20}
+}
+/* short landscape (phones/tablets 844x390) */
+@media (max-height:520px) and (orientation:landscape){
+  #topbar{padding:3px 6px;gap:5px}
+  .chip{min-height:38px;padding:2px 6px 2px 4px;border-radius:10px}
+  .chip img{width:24px;height:24px;border-radius:6px}
+  .chip .v{font-size:16px}.chip .nm{font-size:10.5px}.chip .sub{font-size:10px}
+  .turn-info .big{font-size:13px}.turn-info .small{font-size:10px}
+  .pill{font-size:10px;padding:1px 6px}
+  .top-btns button{min-height:36px;padding:2px 7px;font-size:12px}
+  #table{grid-template-columns:minmax(0,1fr) 300px}
+  #board-wrap{padding:2px}
+  .side-top{padding:4px 7px}
+  .side-top img.port{width:38px;height:38px;border-radius:9px}
+  .side-top .who .nm{font-size:15px}
+  .side-top .who .st{font-size:10.5px}
+  .side-scroll{padding:5px 7px;gap:5px}
+  .box{padding:5px 7px;border-radius:10px}
+  .box h3{font-size:12px}
+  .act-btn{min-height:40px;font-size:12px;padding:4px 7px}
+  .actions .btn{min-height:40px;font-size:12px;padding:4px 8px}
+  .logbar{min-height:34px;padding:2px 8px}
+  .logbar .line{font-size:11.5px}
+  .modal-head{padding:6px 10px}.modal-head h2{font-size:16px}
+  .modal-body{padding:8px 10px}
+  .card{width:116px;min-height:150px;font-size:10.5px}
+}
+</style>
+<style id="apk-portrait">
+/* ============================================================
+   APK 세로(portrait) 최적화 — 핸드폰 세로 화면 전용 레이아웃
+   · 641px 이상(태블릿·노트북 가로)에서는 이 블록의 규칙이 꺼져 기존 레이아웃 그대로
+   · 게임 화면: 상단 상태바 + [지도 | 행동·카드 | 기록] 하단 탭 + 최신 로그 한 줄
+   ============================================================ */
+#pboard{display:flex;flex-direction:column;min-width:0;min-height:0}
+#pboard>#board-wrap{flex:1 1 auto}
+#pboard-extra{display:none}
+.ptab{display:none}
+.ptab-log{display:none}
+.plog-h{font-size:16px;color:#FFE9B0;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+.plog-h .tiny{font-size:12px;color:#cdbf9c;font-weight:600}
+.plog-list{display:flex;flex-direction:column}
+.plog-item{padding:7px 2px;border-bottom:1px dashed rgba(243,229,195,.16);font-size:13.5px;line-height:1.45;color:#F3E5C3}
+.plog-item b{color:#FFE9B0;margin-right:6px;font-size:12px;font-weight:900}
+.plog-item:first-child{color:#FFF3D8;font-weight:700}
+
+@media (max-width:640px){
+  html,body{height:100%;overflow:hidden}
+  #app{height:100%;min-height:0}
+
+  /* ---------- 타이틀 ---------- */
+  #screen-title{align-items:flex-start;justify-content:center;height:100vh;height:100dvh;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 14px)}
+  .title-card{width:100%;max-width:520px;border-radius:20px;border-width:2px;margin:auto 0}
+  .title-banner{height:min(42vh,340px);object-position:center 42%}
+  .title-overlay{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 26px;gap:4px;background:linear-gradient(180deg,rgba(10,20,12,.95) 0%,rgba(10,20,12,.82) 62%,rgba(10,20,12,.0) 100%)}
+  .title-kicker{font-size:12px;letter-spacing:.1em}
+  .title-overlay h1{font-size:clamp(23px,6.8vw,30px);line-height:1.24;letter-spacing:-.02em}
+  .title-overlay p{font-size:12.5px;line-height:1.45;margin-top:6px}
+  .title-body{padding:14px 14px 16px;gap:11px}
+  .title-body .lead{font-size:13.5px;line-height:1.62}
+  .faction-strip{gap:6px}
+  .faction-mini{padding:5px 7px;font-size:12px;gap:6px;min-height:44px}
+  .faction-mini img{width:34px;height:34px;border-radius:8px}
+  .title-actions{gap:8px}
+  .title-actions .btn{flex:1 1 auto;min-height:50px;font-size:15px}
+
+  /* ---------- 세력 구성(설정) ---------- */
+  #screen-setup{height:100vh;height:100dvh;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 16px);gap:10px}
+  .setup-head h2{font-size:19px}
+  .setup-grid{gap:8px}
+  .seat-top{gap:8px;padding:8px}
+  .seat-top img{width:48px;height:48px;border-radius:10px}
+  .seat-name{font-size:15.5px}
+  .seat-body{padding:8px}
+  .seat-body .desc{font-size:12.5px;line-height:1.45}
+  .seat-toggle{gap:5px;padding:0 8px 10px}
+  .seat-toggle button{font-size:12px;min-height:44px;padding:2px}
+  .setup-opts{width:100%;gap:8px}
+  .setup-opts label{display:flex;flex-direction:column;gap:4px;flex:1 1 140px;min-width:0;font-size:12.5px}
+  .setup-opts select{width:100%;max-width:100%;min-width:0;min-height:44px}
+  #btn-start{width:100%;min-height:50px;font-size:16px}
+
+  /* ---------- 게임 화면 ---------- */
+  #screen-game{display:none;height:100vh;height:100dvh;min-height:0;overflow:hidden;background:#182a1f;grid-template-rows:none}
+  #screen-game.on{display:flex;flex-direction:column}
+  #topbar{flex:none;position:static;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;gap:6px;overflow:visible;z-index:1}
+  .score-chips{gap:5px;flex:1 1 100%;order:1}
+  .chip{min-height:40px;padding:3px 7px 3px 5px;gap:5px;border-radius:11px}
+  .chip img{width:26px;height:26px;border-radius:7px}
+  .chip .v{font-size:17px}
+  .chip .nm{font-size:11.5px}
+  .chip .sub{font-size:11px}
+  .chip.botmark::after{font-size:10px;top:-4px}
+  .turn-info{order:2;flex:1 1 auto;flex-direction:row;align-items:center;gap:6px;min-width:0}
+  .turn-info .big{font-size:13.5px;white-space:normal;line-height:1.2}
+  .turn-info .small{display:inline;font-size:12px;color:#E8D8B0;white-space:nowrap}
+  .phases{display:none}
+  .pill{font-size:11.5px;padding:3px 7px}
+  .top-btns{order:3;gap:5px}
+  .top-btns button{min-height:42px;min-width:42px;padding:2px 8px;font-size:15px}
+
+  #table{display:block;flex:1;min-height:0;overflow:hidden;position:relative}
+  #pboard{display:none;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column}
+  #pboard #board-wrap{flex:none;height:auto;padding:6px 6px 2px;background:#243b2a}
+  #pboard #map{width:100%;height:auto;aspect-ratio:1000/640}
+  #pboard-extra{display:block;padding:8px 10px 18px;background:#243b2a}
+  #pboard-extra .box{border-width:2px;margin-bottom:8px}
+  #pboard-extra .box:last-child{margin-bottom:0}
+
+  #side{display:none;flex-direction:column;height:100%;min-height:0;border-left:none;border-top:none;max-height:none}
+  #side .side-top{flex:none;padding:8px 12px}
+  #side .side-top img.port{width:48px;height:48px}
+  #side .side-top .who .nm{font-size:17px}
+  #side .side-top .who .st{font-size:12.5px}
+  #side .side-scroll{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 18px;gap:8px;-webkit-overflow-scrolling:touch}
+  #side .box{padding:9px 10px}
+  #side .box h3{font-size:15px}
+  #side .box .tiny{font-size:12px}
+  .res{font-size:13px;padding:3px 8px}
+  .act-btn{min-height:50px;font-size:14px;padding:8px 10px}
+  .act-btn .k{font-size:11.5px}
+  .act-btn .sub{font-size:12.5px}
+  .card{width:128px;min-height:176px;font-size:12px}
+  .card .cname{font-size:13px}
+  .card .cdesc{font-size:11.5px}
+  .card .ccost,.card .cvp{font-size:11.5px}
+  .clearing-card img{width:66px;height:44px}
+  .clearing-card .t .nm{font-size:15px}
+  .clearing-card .t .st{font-size:12.5px}
+  .piece{font-size:12.5px;padding:2px 7px}
+  .actions .btn{min-height:46px;font-size:13.5px}
+  .opt{min-height:52px;font-size:14px}
+
+  #ptab-log{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1E3327;padding:10px 12px 18px}
+
+  #screen-game[data-ptab="board"] #pboard{display:flex}
+  #screen-game[data-ptab="act"] #side{display:flex}
+  #screen-game[data-ptab="log"] #ptab-log{display:block}
+
+  .logbar{position:static;flex:none;min-height:40px;padding:4px 10px;gap:8px;z-index:1}
+  .logbar .line{font-size:12.5px}
+  .logbar button{min-height:38px;font-size:12px;padding:3px 10px}
+
+  .ptab{display:flex;flex:none;background:#101d16;border-top:2px solid #0a1410;padding:5px 6px calc(env(safe-area-inset-bottom) + 5px);gap:6px;z-index:30}
+  .ptab button{flex:1;min-height:52px;border-radius:12px;border:2px solid transparent;background:transparent;color:#B9C6B4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;font-size:12px;padding:3px 2px;line-height:1.15}
+  .ptab button .pi{font-size:19px;line-height:1}
+  .ptab button.on{background:#F3E5C3;color:#2B2118;border-color:#7A3E9D}
+  .ptab button:active{transform:translateY(1px)}
+
+  #toast{bottom:calc(env(safe-area-inset-bottom) + 108px)}
+  .modal{width:100%;max-height:90dvh}
+  .modal-head{padding:8px 12px}
+  .modal-head h2{font-size:17px}
+  .modal-body{padding:10px 12px}
+  .modal-foot{padding:8px 12px}
+  .rules-grid{grid-template-columns:1fr}
+  .win-card img{width:110px;height:110px}
+  .win-card h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TITLE ================= -->
+  <section id="screen-title" class="screen">
+    <div class="title-card">
+      <img class="title-banner" src="assets/hero_banner.jpg" alt="가을 숲 파노라마" onerror="this.style.display='none'">
+      <div class="title-overlay">
+        <div class="title-kicker">가을 숲 · 4세력 비대칭 보드게임</div>
+        <h1>루트: 숲속의 권력과 정의</h1>
+        <p style="text-shadow:0 1px 3px rgba(0,0,0,.75)">고양이 후작 · 이어리 왕조 · 우드랜드 연합 · 방랑자 — 네 세력의 비대칭 숲 전쟁</p>
+      </div>
+      <div class="title-body">
+        <p class="lead">가을 숲에는 12개의 공터가 굽어 있습니다. 병사와 건물의 합으로 <b>통치권</b>을 세우고, 공터를 오가며 싸우고, 숲의 카드로 제작하며, 누구보다 먼저 <b>30점</b>에 도달하거나 <b>우세</b>로 숲을 쥐세요. 최대 4개 진영을 사람과 AI 봇으로 자유롭게 조합해 플레이할 수 있습니다.</p>
+        <div class="faction-strip" id="title-factions"></div>
+        <div class="title-actions">
+          <button class="btn primary" id="btn-new">🌳 새 게임 시작</button>
+          <button class="btn hidden" id="btn-resume">💾 이어하기</button>
+          <button class="btn" id="btn-rules-title">📖 규칙 보기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETUP ================= -->
+  <section id="screen-setup" class="screen hidden">
+    <div class="setup-head">
+      <h2>🌲 세력 구성 — 1~4인 자유 선택</h2>
+      <div class="setup-foot">
+        <button class="btn small" id="btn-back-title">← 타이틀로</button>
+        <button class="btn small" id="btn-rules-setup">📖 규칙</button>
+      </div>
+    </div>
+    <div class="setup-grid" id="setup-grid"></div>
+    <div class="setup-foot" style="justify-content:space-between">
+      <div class="setup-opts">
+        <label>방랑자 캐릭터
+          <select id="opt-vbchar">
+            <option value="thief">도둑 (신발·횃불·찻주전자·검)</option>
+            <option value="tinker">기술자 (신발·횃불·자루·망치)</option>
+            <option value="ranger">순찰자 (신발·횃불·석궁·검)</option>
+          </select>
+        </label>
+        <label>선 플레이어
+          <select id="opt-first">
+            <option value="0">고양이 후작</option>
+            <option value="1">이어리 왕조</option>
+            <option value="2">우드랜드 연합</option>
+            <option value="3">방랑자</option>
+          </select>
+        </label>
+        <span class="hint" id="setup-hint">사람 1명 + 나머지 AI 봇으로 시작할 수 있습니다.</span>
+      </div>
+      <button class="btn primary" id="btn-start">⚔️ 게임 시작</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="screen-game" data-ptab="board">
+    <header id="topbar">
+      <div class="score-chips" id="score-chips"></div>
+      <div class="turn-info">
+        <div class="phases" id="phases"></div>
+        <div class="big" id="turn-big"></div>
+        <div class="small" id="turn-small"></div>
+      </div>
+      <div class="top-btns">
+        <button id="btn-rules-game" title="규칙">📖</button>
+        <button id="btn-history" title="게임 기록">📜</button>
+        <button id="btn-menu" title="메뉴">☰</button>
+      </div>
+    </header>
+
+    <div id="table">
+      <div id="pboard">
+      <div id="board-wrap">
+        <svg id="map" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" aria-label="가을 숲 지도">
+          <defs>
+            <filter id="softshadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".45"/>
+            </filter>
+            <pattern id="parch-pat" width="24" height="24" patternUnits="userSpaceOnUse">
+              <rect width="24" height="24" fill="#E9D8AE"/>
+              <circle cx="5" cy="7" r="1.2" fill="#d8c391"/><circle cx="17" cy="15" r="1" fill="#d8c391"/>
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="1000" height="640" fill="url(#parch-pat)"/>
+          <image id="map-bg" href="assets/board_autumn.jpg" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice" opacity=".92" onerror="this.style.display='none'"/>
+          <g id="map-lines"></g>
+          <g id="map-clearings"></g>
+        </svg>
+      </div>
+      <!-- 세로 화면 전용: 선택한 공터 상세가 지도 아래에 붙는다 (JS가 #box-clearing을 옮김) -->
+      <div id="pboard-extra"></div>
+      </div>
+
+      <aside id="side">
+        <div class="side-top">
+          <img class="port" id="cur-port" alt="" onerror="this.style.visibility='hidden'">
+          <div class="who">
+            <div class="nm" id="cur-name">—</div>
+            <div class="st" id="cur-status"></div>
+          </div>
+        </div>
+        <div class="side-scroll" id="side-scroll">
+          <div class="box" id="box-res"></div>
+          <div class="box" id="box-actions"></div>
+          <div class="box" id="box-clearing"></div>
+          <div class="box" id="box-hand"></div>
+        </div>
+      </aside>
+
+      <!-- 세로 화면 전용: 기록 탭 -->
+      <section id="ptab-log" class="ptab-log" aria-label="게임 기록">
+        <h3 class="plog-h">📜 게임 기록 <span class="tiny" id="plog-count"></span></h3>
+        <div id="plog-list" class="plog-list"></div>
+      </section>
+    </div>
+
+    <footer class="logbar">
+      <div class="line" id="log-line">—</div>
+      <button id="btn-log-all">전체 로그</button>
+    </footer>
+
+    <!-- 세로 화면 전용: 하단 탭 -->
+    <nav id="ptab" class="ptab" aria-label="화면 전환">
+      <button type="button" data-ptab="board" class="on"><span class="pi">🗺️</span><span class="pl">지도·행동</span></button>
+      <button type="button" data-ptab="act"><span class="pi">🎴</span><span class="pl">상태·카드</span></button>
+      <button type="button" data-ptab="log"><span class="pi">📜</span><span class="pl">기록</span></button>
+    </nav>
+  </section>
+</div>
+
+<div id="modal-root" class="hidden"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ============================================================
+   《루트: 숲속의 권력과 정의》 — 12공터 가을 숲 비대칭 보드게임
+   단일 HTML · 완전 오프라인 · localStorage 자동 저장
+   ============================================================ */
+const SAVE_KEY = 'root_bg_save_v1';
+
+const SUITS = {
+  fox:    { name:'여우', color:'#B3261E', ink:'#7a1a14', bg:'#f6d5cf', glyph:'🦊' },
+  rabbit: { name:'토끼', color:'#D9A800', ink:'#5c4500', bg:'#f7e9a8', glyph:'🐰' },
+  mouse:  { name:'생쥐', color:'#8D5524', ink:'#5b3512', bg:'#efdcc4', glyph:'🐭' },
+  bird:   { name:'새',   color:'#2C6F9E', ink:'#16456a', bg:'#d4e6f5', glyph:'🦅' }
+};
+const FACTIONS = {
+  MC: { id:'MC', name:'고양이 후작', en:'Marquise de Cat', short:'고양이', color:'#8A3E0E', fill:'#D9772A', ink:'#fff', glyph:'🐱',
+        img:'assets/faction_marquise.jpg',
+        desc:'숲을 정복한 고양이 귀족. 목재로 제재소·작업장·병영을 지어 병력을 불리고 숲을 장악한다.' },
+  ED: { id:'ED', name:'이어리 왕조', en:'Eyrie Dynasties', short:'이어리', color:'#2456A6', fill:'#5B8FD6', ink:'#fff', glyph:'🦅',
+        img:'assets/faction_eyrie.jpg',
+        desc:'옛 숲의 주인이던 새들. 칙령에 카드를 쌓아 강제로 실행하고, 실패하면 혼란에 빠진다.' },
+  WA: { id:'WA', name:'우드랜드 연합', en:'Woodland Alliance', short:'연합', color:'#276B2B', fill:'#6FAE5A', ink:'#fff', glyph:'🐰',
+        img:'assets/faction_alliance.jpg',
+        desc:'숲의 백성들. 지지자 카드로 동조를 퍼뜨리고 반란을 일으켜 기지를 세운다.' },
+  VB: { id:'VB', name:'방랑자', en:'Vagabond', short:'방랑자', color:'#2F6F6A', fill:'#6FB3AC', ink:'#fff', glyph:'🦝',
+        img:'assets/faction_vagabond.jpg',
+        desc:'홀로 떠도는 떠돌이. 아이템으로 폐허를 탐험하고 모험하며 각 세력과 우호·적대 관계를 맺는다.' }
+};
+const FACTION_ORDER = ['MC','ED','WA','VB'];
+
+/* 가을 숲 지도 — 공터 12곳 (여우 4 · 토끼 4 · 생쥐 4), 공식 가을 지도 구성 기반 */
+const MAP = {
+  1:  { id:1,  suit:'fox',    slots:1, adj:[5,9,10],      corner:true,  x:112, y:98  },
+  2:  { id:2,  suit:'mouse',  slots:2, adj:[5,6,10],      corner:true,  x:888, y:98  },
+  3:  { id:3,  suit:'rabbit', slots:1, adj:[6,7,11],      corner:true,  x:888, y:542 },
+  4:  { id:4,  suit:'rabbit', slots:1, adj:[8,9,12],      corner:true,  x:112, y:542 },
+  5:  { id:5,  suit:'rabbit', slots:2, adj:[1,2],                        x:500, y:62  },
+  6:  { id:6,  suit:'fox',    slots:2, adj:[2,3,11],      ruin:true,     x:800, y:288 },
+  7:  { id:7,  suit:'mouse',  slots:2, adj:[3,8,12],                     x:620, y:558 },
+  8:  { id:8,  suit:'fox',    slots:2, adj:[4,7],                        x:385, y:558 },
+  9:  { id:9,  suit:'mouse',  slots:2, adj:[1,4,12],                     x:205, y:300 },
+  10: { id:10, suit:'rabbit', slots:2, adj:[1,2,12],      ruin:true,     x:500, y:192 },
+  11: { id:11, suit:'mouse',  slots:3, adj:[3,6,12],      ruin:true,     x:752, y:428 },
+  12: { id:12, suit:'fox',    slots:2, adj:[4,7,9,10,11], ruin:true,     x:500, y:340 }
+};
+const CLEARING_IDS = [1,2,3,4,5,6,7,8,9,10,11,12];
+const RUIN_IDS = [6,10,11,12];
+const OPPOSITE_CORNER = { 1:3, 3:1, 2:4, 4:2 };
+const CORNERS = [1,2,3,4];
+
+/* 아이템 */
+const ITEMS = {
+  boot:     { name:'신발',    glyph:'👢', desc:'이동 1회마다 1개 소진(공터 간 이동 또는 숲 출입). 적대 진영 공터로 들어가면 1개 더 소진.' },
+  torch:    { name:'횃불',    glyph:'🔥', desc:'폐허 탐험 시 1개 소진.' },
+  sword:    { name:'검',      glyph:'🗡️', desc:'전투 공격 시작 시 1개 소진. 방랑자의 최대 피해 = 준비된 검의 수. 타격에도 사용.' },
+  crossbow: { name:'석궁',    glyph:'🏹', desc:'타격에 사용(준비된 석궁 1개 소진).' },
+  hammer:   { name:'망치',    glyph:'🔨', desc:'아이템 제작·수리에 사용.' },
+  tea:      { name:'찻주전자', glyph:'🫖', desc:'새벽 아이템 복구 수 +2 (준비된 찻주전자 1개당).' },
+  coin:     { name:'동전',    glyph:'🪙', desc:'저녁 카드 드로우 +1 (준비된 동전 1개당).' },
+  bag:      { name:'자루',    glyph:'🎒', desc:'손패 한도 +2 (자루 1개당).' }
+};
+const ITEM_TYPES = ['boot','torch','sword','crossbow','hammer','tea','coin','bag'];
+const ITEM_SUPPLY_START = { boot:2, bag:2, sword:2, hammer:1, tea:2, coin:2, crossbow:1 };
+
+/* 방랑자 캐릭터 */
+const CHARACTERS = {
+  thief:  { name:'도둑',   items:['boot','torch','tea','sword'],     ability:'새벽 아이템 복구 +1 (4 + 찻주전자×2).', desc:'민첩한 도둑. 찻주전자를 갖고 시작해 회복이 빠르다.' },
+  tinker: { name:'기술자', items:['boot','torch','bag','hammer'],    ability:'제작 시 문양 제약 무시(준비된 망치만 있으면 된다).', desc:'손재주 좋은 기술자. 자루와 망치로 아이템을 모은다.' },
+  ranger: { name:'순찰자', items:['boot','torch','crossbow','sword'], ability:'적대 진영 공터로 이동할 때 신발 추가 소모 면제.', desc:'숲을 잘 아는 순찰자. 석궁과 검을 갖고 시작한다.' }
+};
+
+/* 이어리 지도자 — viziers: 칙령에 놓이는 충신(새 문양처럼 어떤 공터와도 맞음) 열 */
+const LEADERS = {
+  builder:     { name:'건설가',   viziers:['recruit','move'],   ability:'제작할 때 「거래 경시」를 무시한다 — 아이템 제작으로 표시된 점수를 그대로 얻는다.' },
+  charismatic: { name:'카리스마', viziers:['recruit','battle'], ability:'징집 1회에 병사를 1명이 아니라 2명 배치한다.' },
+  commander:   { name:'지휘관',   viziers:['move','battle'],    ability:'이어리가 공격자일 때 전투 피해 +1.' },
+  despot:      { name:'독재자',   viziers:['move','build'],     ability:'전투에서 적 건물·토큰을 제거할 때마다 추가로 1점.' }
+};
+const DECREE_COLS = ['recruit','move','battle','build'];
+const DECREE_KO = { recruit:'징집', move:'이동', battle:'전투', build:'건설' };
+
+/* 고양이 후작 건물 트랙 (k번째 건물: 비용/점수) */
+const MC_COST   = { 2:1, 3:2, 4:3, 5:3, 6:4 };
+const MC_VP     = {
+  sawmill:   { 2:1, 3:2, 4:3, 5:4, 6:5 },
+  workshop:  { 2:2, 3:2, 4:3, 5:4, 6:5 },
+  recruiter: { 2:1, 3:2, 4:3, 5:3, 6:4 }
+};
+const MC_BUILDING_KO = { sawmill:'제재소', workshop:'작업장', recruiter:'병영', roost:'둥지', keep:'요새' };
+const MC_BUILDING_GLYPH = { sawmill:'🪚', workshop:'🛠️', recruiter:'⚔️', roost:'🪹', keep:'🏯', base:'🏕️' };
+const WOOD_SUPPLY = 8;
+
+/* 이어리 둥지 트랙 — 지도 위 둥지 수(1~7)별 저녁 점수와 추가 드로우 */
+const ED_ROOST_VP   = [0,0,1,2,3,4,4,5];
+const ED_ROOST_DRAW = [0,0,0,1,1,1,2,2];
+const MAX_ROOSTS = 7;
+
+/* 우드랜드 연합 동조 트랙 — 1~10번째 동조: 지지자 비용 / 점수 */
+const SYMPATHY_COST = [0,1,1,1,2,2,2,3,3,3,3];
+const SYMPATHY_VP   = [0,0,1,1,1,2,2,3,4,4,4];
+const WA_MAX_SYMPATHY = 10;
+const WA_MAX_OFFICERS = 10;
+const WA_WARRIORS = 10;
+
+/* 방랑자 관계 */
+const REL_STEPS = ['indifferent','amiable','friendly','allied'];
+const REL_KO = { indifferent:'무관심', amiable:'호의', friendly:'우호', allied:'동맹', hostile:'적대' };
+
+/* 모험(퀘스트) 덱 15장 */
+const QUESTS = [
+  { id:'qF1', suit:'fox',    name:'모금',      items:['tea','coin'] },
+  { id:'qF2', suit:'fox',    name:'심부름',    items:['tea','boot'] },
+  { id:'qF3', suit:'fox',    name:'보급 돕기', items:['boot','bag'] },
+  { id:'qF4', suit:'fox',    name:'헛간 수리', items:['torch','hammer'] },
+  { id:'qF5', suit:'fox',    name:'연설하기',  items:['torch','tea'] },
+  { id:'qR1', suit:'rabbit', name:'경비 서기', items:['torch','sword'] },
+  { id:'qR2', suit:'rabbit', name:'심부름',    items:['tea','boot'] },
+  { id:'qR3', suit:'rabbit', name:'연설하기',  items:['torch','tea'] },
+  { id:'qR4', suit:'rabbit', name:'곰 쫓기',   items:['torch','crossbow'] },
+  { id:'qR5', suit:'rabbit', name:'도적 퇴치', items:['sword','sword'] },
+  { id:'qM1', suit:'mouse',  name:'도적 퇴치', items:['sword','sword'] },
+  { id:'qM2', suit:'mouse',  name:'경비 서기', items:['torch','sword'] },
+  { id:'qM3', suit:'mouse',  name:'곰 쫓기',   items:['torch','crossbow'] },
+  { id:'qM4', suit:'mouse',  name:'호위',      items:['boot','boot'] },
+  { id:'qM5', suit:'mouse',  name:'보급 돕기', items:['boot','bag'] }
+];
+const QUEST_BY_ID = {}; QUESTS.forEach(q => QUEST_BY_ID[q.id] = q);
+
+/* ============ 공유 덱 54장 ============ */
+function C(id, suit, name, kind, opt){
+  const c = Object.assign({ id, suit, name, kind, cost:[], any:0, item:null, vp:0, effect:null, pers:null, desc:'' }, opt||{});
+  c.costText = costText(c);
+  return c;
+}
+function costText(c){
+  const cnt = {};
+  c.cost.forEach(s => cnt[s] = (cnt[s]||0)+1);
+  const parts = ['fox','rabbit','mouse','bird'].filter(s => cnt[s]).map(s => SUITS[s].name + (cnt[s]>1 ? '×'+cnt[s] : ''));
+  if (c.any) parts.push('아무 문양×' + c.any);
+  return parts.length ? parts.join(' + ') : '비용 없음';
+}
+const DECK_DEFS = [
+  /* ---------- 여우 14 ---------- */
+  C('F01','fox','기습!','ambush',{desc:'전투 시 수비자가 사용: 공격자가 주사위를 굴리기 전에 공격자에게 즉시 피해 2. 공격자도 기습 카드가 있으면 무효화할 수 있다.'}),
+  C('F02','fox','여우 우세','dominance',{effect:'dom-fox', desc:'10점 이상일 때 낮에 공개해 활성화한다. 활성화하면 점수가 0이 되고 더는 점수를 얻지 못한다. 새벽 시작 시 여우 공터 3곳을 통치하면 승리한다. (2인 게임에서는 제외)'}),
+  C('F03','fox','여우의 총애','favor',{cost:['fox','fox','fox'], effect:'favor-fox', desc:'제작: 모든 여우 공터에서 다른 진영의 병사·건물·토큰을 모두 제거한다. 제거한 건물·토큰 1개당 1점.'}),
+  C('F04','fox','중고 배낭','item',{cost:['mouse'], item:'bag', vp:1, desc:'제작: 아이템 「자루」 1개를 얻고 1점.'}),
+  C('F05','fox','여우 뿌리차','item',{cost:['mouse'], item:'tea', vp:2, desc:'제작: 아이템 「찻주전자」 1개를 얻고 2점.'}),
+  C('F06','fox','여우 여행 장비','item',{cost:['rabbit'], item:'boot', vp:1, desc:'제작: 아이템 「신발」 1개를 얻고 1점.'}),
+  C('F07','fox','보호비','item',{cost:['rabbit','rabbit'], item:'coin', vp:3, desc:'제작: 아이템 「동전」 1개를 얻고 3점.'}),
+  C('F08','fox','여우족 강철','item',{cost:['fox','fox'], item:'sword', vp:2, desc:'제작: 아이템 「검」 1개를 얻고 2점.'}),
+  C('F09','fox','모루','item',{cost:['fox'], item:'hammer', vp:2, desc:'제작: 아이템 「망치」 1개를 얻고 2점.'}),
+  C('F10','fox','돈 내놔!','effect',{cost:['mouse','mouse','mouse'], effect:'stand-deliver', pers:'pers', desc:'제작: 지속 효과. 내 새벽마다 다른 플레이어 1명의 손패에서 무작위 카드 1장을 가져오고, 그 플레이어는 1점을 얻는다.'}),
+  C('F11','fox','돈 내놔!','effect',{cost:['mouse','mouse','mouse'], effect:'stand-deliver', pers:'pers', desc:'제작: 지속 효과. 내 새벽마다 다른 플레이어 1명의 손패에서 무작위 카드 1장을 가져오고, 그 플레이어는 1점을 얻는다.'}),
+  C('F12','fox','세리','effect',{cost:['fox','rabbit','mouse'], effect:'tax-collector', pers:'pers', desc:'제작: 지속 효과. 내 낮에 한 번, 내 병사 1명을 제거하고 카드 1장을 뽑는다.'}),
+  C('F13','fox','세리','effect',{cost:['fox','rabbit','mouse'], effect:'tax-collector', pers:'pers', desc:'제작: 지속 효과. 내 낮에 한 번, 내 병사 1명을 제거하고 카드 1장을 뽑는다.'}),
+  C('F14','fox','세리','effect',{cost:['fox','rabbit','mouse'], effect:'tax-collector', pers:'pers', desc:'제작: 지속 효과. 내 낮에 한 번, 내 병사 1명을 제거하고 카드 1장을 뽑는다.'}),
+
+  /* ---------- 토끼 13 ---------- */
+  C('R01','rabbit','기습!','ambush',{desc:'전투 시 수비자가 사용: 공격자가 주사위를 굴리기 전에 공격자에게 즉시 피해 2. 공격자도 기습 카드가 있으면 무효화할 수 있다.'}),
+  C('R02','rabbit','토끼 우세','dominance',{effect:'dom-rabbit', desc:'10점 이상일 때 낮에 공개해 활성화한다. 활성화하면 점수가 0이 되고 더는 점수를 얻지 못한다. 새벽 시작 시 토끼 공터 3곳을 통치하면 승리한다. (2인 게임에서는 제외)'}),
+  C('R03','rabbit','토끼의 총애','favor',{cost:['rabbit','rabbit','rabbit'], effect:'favor-rabbit', desc:'제작: 모든 토끼 공터에서 다른 진영의 병사·건물·토큰을 모두 제거한다. 제거한 건물·토큰 1개당 1점.'}),
+  C('R04','rabbit','밀수꾼의 오솔길','item',{cost:['mouse'], item:'bag', vp:1, desc:'제작: 아이템 「자루」 1개를 얻고 1점.'}),
+  C('R05','rabbit','토끼 뿌리차','item',{cost:['mouse'], item:'tea', vp:2, desc:'제작: 아이템 「찻주전자」 1개를 얻고 2점.'}),
+  C('R06','rabbit','친구 방문','item',{cost:['rabbit'], item:'boot', vp:1, desc:'제작: 아이템 「신발」 1개를 얻고 1점.'}),
+  C('R07','rabbit','빵 판매회','item',{cost:['rabbit','rabbit'], item:'coin', vp:3, desc:'제작: 아이템 「동전」 1개를 얻고 3점.'}),
+  C('R08','rabbit','지휘 토굴','effect',{cost:['rabbit','rabbit'], effect:'command-warren', pers:'pers', desc:'제작: 지속 효과. 내 낮에 전투 1회를 공짜 행동으로 할 수 있다.'}),
+  C('R09','rabbit','지휘 토굴','effect',{cost:['rabbit','rabbit'], effect:'command-warren', pers:'pers', desc:'제작: 지속 효과. 내 낮에 전투 1회를 공짜 행동으로 할 수 있다.'}),
+  C('R10','rabbit','더 나은 굴 은행','effect',{cost:['rabbit','rabbit'], effect:'burrow-bank', pers:'pers', desc:'제작: 지속 효과. 내 새벽마다 나와 다른 플레이어 1명이 카드 1장씩 뽑는다.'}),
+  C('R11','rabbit','더 나은 굴 은행','effect',{cost:['rabbit','rabbit'], effect:'burrow-bank', pers:'pers', desc:'제작: 지속 효과. 내 새벽마다 나와 다른 플레이어 1명이 카드 1장씩 뽑는다.'}),
+  C('R12','rabbit','구두장이','effect',{cost:['rabbit','rabbit'], effect:'cobbler', pers:'pers', desc:'제작: 지속 효과. 내 저녁에 공짜로 한 번 이동할 수 있다.'}),
+  C('R13','rabbit','구두장이','effect',{cost:['rabbit','rabbit'], effect:'cobbler', pers:'pers', desc:'제작: 지속 효과. 내 저녁에 공짜로 한 번 이동할 수 있다.'}),
+
+  /* ---------- 생쥐 13 ---------- */
+  C('M01','mouse','기습!','ambush',{desc:'전투 시 수비자가 사용: 공격자가 주사위를 굴리기 전에 공격자에게 즉시 피해 2. 공격자도 기습 카드가 있으면 무효화할 수 있다.'}),
+  C('M02','mouse','생쥐 우세','dominance',{effect:'dom-mouse', desc:'10점 이상일 때 낮에 공개해 활성화한다. 활성화하면 점수가 0이 되고 더는 점수를 얻지 못한다. 새벽 시작 시 생쥐 공터 3곳을 통치하면 승리한다. (2인 게임에서는 제외)'}),
+  C('M03','mouse','생쥐의 총애','favor',{cost:['mouse','mouse','mouse'], effect:'favor-mouse', desc:'제작: 모든 생쥐 공터에서 다른 진영의 병사·건물·토큰을 모두 제거한다. 제거한 건물·토큰 1개당 1점.'}),
+  C('M04','mouse','자루 속 생쥐','item',{cost:['mouse'], item:'bag', vp:1, desc:'제작: 아이템 「자루」 1개를 얻고 1점.'}),
+  C('M05','mouse','생쥐 뿌리차','item',{cost:['mouse'], item:'tea', vp:2, desc:'제작: 아이템 「찻주전자」 1개를 얻고 2점.'}),
+  C('M06','mouse','생쥐 여행 장비','item',{cost:['rabbit'], item:'boot', vp:1, desc:'제작: 아이템 「신발」 1개를 얻고 1점.'}),
+  C('M07','mouse','투자','item',{cost:['rabbit','rabbit'], item:'coin', vp:3, desc:'제작: 아이템 「동전」 1개를 얻고 3점.'}),
+  C('M08','mouse','검','item',{cost:['fox','fox'], item:'sword', vp:2, desc:'제작: 아이템 「검」 1개를 얻고 2점.'}),
+  C('M09','mouse','생쥐 석궁','item',{cost:['fox'], item:'crossbow', vp:1, desc:'제작: 아이템 「석궁」 1개를 얻고 1점.'}),
+  C('M10','mouse','정찰대','effect',{cost:['mouse','mouse'], effect:'scouting-party', pers:'pers', desc:'제작: 지속 효과. 내가 공격자일 때 상대의 기습 카드에 영향받지 않는다.'}),
+  C('M11','mouse','정찰대','effect',{cost:['mouse','mouse'], effect:'scouting-party', pers:'pers', desc:'제작: 지속 효과. 내가 공격자일 때 상대의 기습 카드에 영향받지 않는다.'}),
+  C('M12','mouse','암호 해독자','effect',{cost:['mouse'], effect:'codebreakers', pers:'pers', desc:'제작: 지속 효과. 내 낮에 한 번, 다른 플레이어 1명의 손패를 본다.'}),
+  C('M13','mouse','암호 해독자','effect',{cost:['mouse'], effect:'codebreakers', pers:'pers', desc:'제작: 지속 효과. 내 낮에 한 번, 다른 플레이어 1명의 손패를 본다.'}),
+
+  /* ---------- 새 14 ---------- */
+  C('B01','bird','기습!','ambush',{desc:'전투 시 수비자가 사용: 공격자가 주사위를 굴리기 전에 공격자에게 즉시 피해 2. 공격자도 기습 카드가 있으면 무효화할 수 있다.'}),
+  C('B02','bird','기습!','ambush',{desc:'전투 시 수비자가 사용: 공격자가 주사위를 굴리기 전에 공격자에게 즉시 피해 2. 공격자도 기습 카드가 있으면 무효화할 수 있다.'}),
+  C('B03','bird','새 우세','dominance',{effect:'dom-bird', desc:'10점 이상일 때 낮에 공개해 활성화한다. 활성화하면 점수가 0이 되고 더는 점수를 얻지 못한다. 새벽 시작 시 서로 대각선에 있는 모서리 공터 2곳을 통치하면 승리한다. (2인 게임에서는 제외)'}),
+  C('B04','bird','왕권 주장','effect',{any:4, effect:'royal-claim', pers:'once', desc:'제작: 1회용. 내 새벽에 이 카드를 버리면 내가 통치하는 공터 1곳당 1점을 얻는다.'}),
+  C('B05','bird','갑옷 장인','effect',{cost:['fox'], effect:'armorers', pers:'once', desc:'제작: 1회용. 전투 시 버리면 이 전투에서 내가 받는 모든 피해를 무시한다.'}),
+  C('B06','bird','갑옷 장인','effect',{cost:['fox'], effect:'armorers', pers:'once', desc:'제작: 1회용. 전투 시 버리면 이 전투에서 내가 받는 모든 피해를 무시한다.'}),
+  C('B07','bird','공병','effect',{cost:['mouse'], effect:'sappers', pers:'once', desc:'제작: 1회용. 수비자로서 전투 시 버리면 이 전투에서 내가 주는 피해 +1.'}),
+  C('B08','bird','공병','effect',{cost:['mouse'], effect:'sappers', pers:'once', desc:'제작: 1회용. 수비자로서 전투 시 버리면 이 전투에서 내가 주는 피해 +1.'}),
+  C('B09','bird','잔혹한 전술','effect',{cost:['fox','fox'], effect:'brutal-tactics', pers:'once', desc:'제작: 1회용. 공격자로서 전투 시 버리면 이 전투에서 내 피해 +1. 수비자는 1점을 얻는다.'}),
+  C('B10','bird','잔혹한 전술','effect',{cost:['fox','fox'], effect:'brutal-tactics', pers:'once', desc:'제작: 1회용. 공격자로서 전투 시 버리면 이 전투에서 내 피해 +1. 수비자는 1점을 얻는다.'}),
+  C('B11','bird','새의 보따리','item',{cost:['mouse'], item:'bag', vp:1, desc:'제작: 아이템 「자루」 1개를 얻고 1점.'}),
+  C('B12','bird','숲속 전령','item',{cost:['rabbit'], item:'boot', vp:1, desc:'제작: 아이템 「신발」 1개를 얻고 1점.'}),
+  C('B13','bird','무기 상인','item',{cost:['fox','fox'], item:'sword', vp:2, desc:'제작: 아이템 「검」 1개를 얻고 2점.'}),
+  C('B14','bird','석궁','item',{cost:['fox'], item:'crossbow', vp:1, desc:'제작: 아이템 「석궁」 1개를 얻고 1점.'})
+];
+const CARD_BY_ID = {};
+DECK_DEFS.forEach(c => CARD_BY_ID[c.id] = c);
+const VIZIER = { id:'VIZIER', suit:'bird', name:'충신 (지도자 문장)', kind:'vizier', cost:[], any:0, item:null, vp:0, effect:null, pers:null, costText:'—', desc:'지도자의 문장이 놓인 칙령 열. 새 문양처럼 어떤 공터와도 맞춰 반드시 해결해야 한다. 혼란 시 새 카드 1장으로 센다.' };
+
+/* 핵심 룰 요약 카드 10문장 */
+const RULE_SUMMARY = [
+  '통치권(Rule): 공터에서 병사와 건물의 합이 가장 많은 진영이 통치한다. 동률이면 아무도 통치하지 못하지만, 이어리 왕조는 동률이어도 가장 많으면 통치한다.',
+  '이동: 내 병사를 인접 공터로 옮기려면 출발지나 도착지 중 최소 한 곳을 통치해야 한다. (방랑자는 예외)',
+  '전투 주사위: 주사위 2개(0~3)를 굴려 공격자는 높은 눈, 수비자는 낮은 눈을 쓴다. 피해는 자기 병사 수를 넘을 수 없고, 수비자 병사가 0명(무방비)이면 공격자 피해 +1. (연합이 수비자면 높은 눈을 쓴다)',
+  '제작: 카드의 비용 문양에 맞는 내 제작 건물(작업장·둥지·기지 동조·망치)로 낮에 제작해 점수나 아이템을 얻는다. 건물마다 턴에 1장씩.',
+  '고양이 후작: 아침에 제재소마다 목재 1개 → 낮에 제작 후 행동 3회(전투·행군·모집·건설·과로, 새 문양 카드 1장당 +1행동) → 저녁에 카드 1장+보너스 드로우.',
+  '이어리 왕조: 아침에 칙령에 카드 1~2장 추가 → 낮에 징집→이동→전투→건설 순으로 모두 강제 실행(못 하면 즉시 혼란: 새 카드 수만큼 점수 감소, 칙령 폐기, 지도자 교체) → 저녁에 둥지 점수와 드로우. 아이템 제작은 1점만 얻는다(거래 경시).',
+  '우드랜드 연합: 아침에 지지자 카드로 반란·동조 확산 → 낮에 제작·동원·훈련 → 저녁에 장교 수만큼 이동·전투·모집·조직, 그리고 드로우.',
+  '방랑자: 아침에 아이템 복구(3+찻주전자×2)와 이동 1회 → 낮에 횃불로 폐허 탐험, 이동, 전투, 모험, 제작, 구호, 타격, 수리 → 저녁에 드로우(1+동전)와 손패 정리(6+자루×2).',
+  '기습!: 전투에서 수비자가 공터 문양과 맞는 기습 카드를 내면 공격자에게 즉시 피해 2. 공격자도 기습으로 무효화할 수 있다.',
+  '승리: 30점에 먼저 도달하거나, 우세 카드를 활성화한 뒤 내 새벽에 조건(해당 문양 공터 3곳, 새는 대각 모서리 2곳 통치)을 만족하면 승리한다.'
+];
+/* ============================================================
+   상태 · 핵심 규칙
+   ============================================================ */
+let S = null;
+let UI = { screen:'title', selected:null, pending:null, modal:null, aiTimer:null, setupMode:{MC:'x',ED:'x',WA:'x',VB:'x'} };
+let AI_BUSY = false;
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function pick(arr){ return arr[rnd(arr.length)]; }
+
+function cur(){ return S ? S.order[S.turnIdx] : null; }
+function isActive(f){ return S && S.order.includes(f); }
+function isHuman(f){ return S && S.mode[f] === 'human'; }
+function isBot(f){ return S && S.mode[f] === 'bot'; }
+function F(f){ return S.f[f]; }
+function CL(c){ return S.clearings[c]; }
+function cardOf(id){ return id === 'VIZIER' ? VIZIER : (CARD_BY_ID[id] || VIZIER); }
+function cardSuitOf(id){ return cardOf(id).suit; }
+function matchesSuit(cardSuit, clearingSuit){ return cardSuit === 'bird' || cardSuit === clearingSuit; }
+function handOf(f){ return F(f).hand; }
+function supports(f){ return F(f).supporters; }
+
+function log(text, cls){
+  if(!S) return;
+  S.log.push({ r:S.round, t:text, c:cls||'' });
+  if(S.log.length > 400) S.log.splice(0, S.log.length-400);
+}
+
+/* ---------- 저장 ---------- */
+function save(){
+  if(!S) return;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function loadSave(){
+  try{ const raw = localStorage.getItem(SAVE_KEY); if(!raw) return null; const s = JSON.parse(raw); if(!s || s.v !== 1) return null; return s; }catch(e){ return null; }
+}
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+/* ---------- 새 게임 ---------- */
+function newGameSetup(){
+  const seats = FACTION_ORDER.filter(f => UI.setupMode[f] !== 'off');
+  if(seats.length < 1){ toast('최소 1개 진영을 선택하세요'); return; }
+  const firstSel = parseInt(document.getElementById('opt-first').value, 10);
+  const vbChar = document.getElementById('opt-vbchar').value;
+  // 시작 플레이어부터 시계 방향 순서
+  const order = [];
+  for(let i=0;i<4;i++){
+    const f = FACTION_ORDER[(firstSel + i) % 4];
+    if(seats.includes(f)) order.push(f);
+  }
+  createGame(order, UI.setupMode, vbChar);
+  save();
+  UI.screen = 'game';
+  showScreen('game');
+  startTurn(true);
+}
+
+function createGame(order, mode, vbChar){
+  S = {
+    v:1, round:1, turnIdx:0, phase:'birdsong', order:[...order], mode:{},
+    deck:[], discard:[], clearings:{}, quests:[], questDeck:[],
+    itemSupply: Object.assign({}, ITEM_SUPPLY_START),
+    f:{}, log:[], winner:null, turnNo:0, dominanceOut:false
+  };
+  FACTION_ORDER.forEach(f => S.mode[f] = mode[f] || 'off');
+
+  // 공터
+  CLEARING_IDS.forEach(id => {
+    S.clearings[id] = { w:{MC:0,ED:0,WA:0}, b:[], sym:false, wood:0, ruin:null };
+  });
+  const ruinItems = shuffle(['bag','boot','hammer','sword']);
+  RUIN_IDS.forEach((id, i) => S.clearings[id].ruin = ruinItems[i]);
+
+  // 모험 덱
+  const qs = shuffle(QUESTS.map(q => q.id));
+  S.questDeck = qs.slice(3); S.quests = qs.slice(0,3);
+
+  // 공유 덱 (2인 게임이면 우세 카드 4장 제외)
+  let deckIds = DECK_DEFS.map(c => c.id);
+  if(order.length === 2){ deckIds = deckIds.filter(id => cardOf(id).kind !== 'dominance'); S.dominanceOut = true; }
+  S.deck = shuffle(deckIds);
+
+  // 진영 상태
+  S.f.MC = { vp:0, hand:[], woodSupply:WOOD_SUPPLY, built:{sawmill:0,workshop:0,recruiter:0}, keep:null, crafted:[], craftUsed:{}, flag:{},
+             actionsLeft:0, recruited:false, marchLeft:0, birdSpent:false, dom:false, domSuit:null };
+  S.f.ED = { vp:0, hand:[], leader:null, decree:{recruit:[],move:[],battle:[],build:[]}, retired:[], crafted:[], craftUsed:{}, flag:{},
+             decreeAdded:0, birdAdded:false, queue:[], dayStage:'craft', dom:false, domSuit:null };
+  S.f.WA = { vp:0, hand:[], supporters:[], officers:0, bases:{fox:false,rabbit:false,mouse:false}, crafted:[], craftUsed:{}, flag:{},
+             opsLeft:0, dom:false, domSuit:null };
+  S.f.VB = { vp:0, hand:[], items:{}, rel:{}, crafted:[], craftUsed:{}, flag:{}, char:vbChar||'thief', pos:'forest', refreshLeft:0, slipped:false, dom:false, domSuit:null, quests:[] };
+  ITEM_TYPES.forEach(t => S.f.VB.items[t] = { ready:0, used:0, dmg:0 });
+
+  // 시작 손패 (고양이·이어리·방랑자 3장, 연합은 지지자 3장)
+  FACTION_ORDER.forEach(f => {
+    if(!order.includes(f)) return;
+    if(f === 'WA'){
+      for(let i=0;i<3;i++){ const c = drawFromDeck(); if(c) S.f.WA.supporters.push(c); }
+    } else {
+      for(let i=0;i<3;i++){ const c = drawFromDeck(); if(c) S.f[f].hand.push(c); }
+    }
+  });
+
+  // --- 고양이 후작 초기 배치 ---
+  if(order.includes('MC')){
+    const keepC = 1;
+    S.f.MC.keep = keepC;
+    const opp = OPPOSITE_CORNER[keepC];
+    CLEARING_IDS.forEach(c => { if(c !== opp) S.clearings[c].w.MC = 1; });
+    S.clearings[keepC].b.push({ o:'MC', t:'sawmill' });
+    const adj = MAP[keepC].adj.filter(c => c !== opp);
+    let slot = adj.slice();
+    // 작업장·병영을 인접 공터(빈 슬롯)에 하나씩
+    const wC = slot.find(c => freeSlots(c) > 0);
+    S.clearings[wC].b.push({ o:'MC', t:'workshop' });
+    const rC = slot.filter(c => c !== wC).find(c => freeSlots(c) > 0);
+    S.clearings[rC].b.push({ o:'MC', t:'recruiter' });
+    S.f.MC.built = { sawmill:1, workshop:1, recruiter:1 };
+    log(`고양이 후작: ${keepC}번 공터에 요새·제재소, ${wC}번에 작업장, ${rC}번에 병영을 배치하고 11개 공터에 병사 1명씩을 둔다.`, 'MC');
+  }
+  // --- 이어리 왕조 초기 배치 ---
+  if(order.includes('ED')){
+    let corner = 2;
+    if(order.includes('MC')) corner = OPPOSITE_CORNER[S.f.MC.keep];
+    S.clearings[corner].b.push({ o:'ED', t:'roost' });
+    S.clearings[corner].w.ED = 6;
+    S.f.ED.leader = isBot('ED') ? 'builder' : null;
+    if(S.f.ED.leader) applyLeader('ED', S.f.ED.leader, true);
+    log(`이어리 왕조: ${corner}번 공터에 둥지와 병사 6명을 배치한다.`, 'ED');
+  }
+  // --- 방랑자 초기 아이템·관계 ---
+  if(order.includes('VB')){
+    const ch = CHARACTERS[S.f.VB.char];
+    ch.items.forEach(t => { S.f.VB.items[t].ready++; });
+    order.forEach(f => { if(f !== 'VB') S.f.VB.rel[f] = 'indifferent'; });
+    S.f.VB.pos = 'forest';
+    log(`방랑자(${ch.name}): 숲에서 시작해 ${ch.items.map(t => ITEMS[t].name).join('·')}을 챙긴다.`, 'VB');
+  }
+  log(`── 게임 시작: ${order.map(f => FACTIONS[f].name).join(' → ')} ──`);
+}
+
+function applyLeader(ed, leader, silent){
+  const p = F('ED');
+  p.leader = leader;
+  p.decree = { recruit:[], move:[], battle:[], build:[] };
+  LEADERS[leader].viziers.forEach(col => p.decree[col].push('VIZIER'));
+  if(!silent) log(`이어리 왕조: 지도자 「${LEADERS[leader].name}」 선택 — ${LEADERS[leader].ability}`, 'ED');
+}
+
+function drawFromDeck(){
+  if(S.deck.length === 0){
+    if(S.discard.length === 0) return null;
+    S.deck = shuffle(S.discard.slice()); S.discard = [];
+    log('덱이 소진되어 버림 더미를 다시 섞는다.');
+  }
+  return S.deck.shift();
+}
+function drawCards(f, n, silent){
+  const p = F(f);
+  let got = 0;
+  for(let i=0;i<n;i++){ const c = drawFromDeck(); if(!c) break; p.hand.push(c); got++; }
+  if(!silent && got>0) log(`${FACTIONS[f].name}: 카드 ${got}장을 뽑는다.`, f);
+  return got;
+}
+function handLimit(f){
+  if(f === 'VB') return 6 + 2 * readyItems('VB','bag');
+  return 5;
+}
+function toDiscard(id){ S.discard.push(id); }
+function removeFromHand(f, id){
+  const h = F(f).hand; const i = h.indexOf(id);
+  if(i >= 0){ h.splice(i,1); return true; }
+  return false;
+}
+function removeSupporter(f, id){
+  const s = F(f).supporters; const i = s.indexOf(id);
+  if(i >= 0){ s.splice(i,1); return true; }
+  return false;
+}
+
+/* ---------- 공터·구성물 ---------- */
+function freeSlots(c){
+  const cl = CL(c);
+  const used = cl.b.length + (cl.ruin ? 1 : 0);
+  return Math.max(0, MAP[c].slots - used);
+}
+function bOf(f, c){ return CL(c).b.filter(b => b.o === f); }
+function bOfType(f, c, t){ return CL(c).b.filter(b => b.o === f && b.t === t).length; }
+function totalB(f, t){ let n=0; CLEARING_IDS.forEach(c => n += CL(c).b.filter(b => b.o===f && (!t || b.t===t)).length); return n; }
+function allHidden(){ return false; }
+
+function ruleOf(c){
+  const cl = CL(c);
+  let best = 0, cands = [];
+  for(const f of ['MC','ED','WA']){
+    if(!isActive(f)) continue;
+    const n = (cl.w[f]||0) + cl.b.filter(b => b.o === f).length;
+    if(n > best){ best = n; cands = [f]; }
+    else if(n === best && n > 0) cands.push(f);
+  }
+  if(best <= 0) return null;
+  if(cands.includes('ED')) return 'ED';
+  return cands.length === 1 ? cands[0] : null;
+}
+function rulers(){ const r=[]; CLEARING_IDS.forEach(c => { const x = ruleOf(c); if(x) r.push({c, f:x}); }); return r; }
+function countRuled(f){ let n=0; CLEARING_IDS.forEach(c => { if(ruleOf(c)===f) n++; }); return n; }
+
+/* 적대 진영(구성물이 있는 다른 진영) 목록 */
+function enemiesIn(f, c){
+  const cl = CL(c); const out = [];
+  FACTION_ORDER.forEach(o => {
+    if(o === f || !isActive(o)) return;
+    if(o === 'VB'){ if(S.f.VB.pos === c) out.push('VB'); return; }
+    if((cl.w[o]||0) > 0 || cl.b.some(b => b.o === o)) out.push(o);
+    if(o === 'WA' && cl.sym) out.push('WA');
+    if(o === 'MC' && S.f.MC.keep === c) out.push('MC');
+  });
+  return [...new Set(out)];
+}
+function hasPieceIn(f, c){
+  if(f === 'VB') return S.f.VB.pos === c;
+  const cl = CL(c);
+  return (cl.w[f]||0) > 0 || cl.b.some(b => b.o === f) || (f==='WA' && cl.sym) || (f==='MC' && S.f.MC.keep === c);
+}
+function warriorsOf(f, c){
+  if(f === 'VB') return 0;
+  return CL(c).w[f] || 0;
+}
+
+/* ---------- 점수 ---------- */
+function score(f, n, why){
+  if(n <= 0) return;
+  const p = F(f);
+  if(p.dom){ log(`${FACTIONS[f].name}: 우세 활성화 상태라 점수를 얻지 못한다. (${why||''})`, f); return; }
+  const before = p.vp;
+  p.vp = Math.min(30, p.vp + n);
+  const got = p.vp - before;
+  log(`${FACTIONS[f].name}: +${got}점 → ${p.vp}점${why ? ' ('+why+')' : ''}`, f);
+  checkWin();
+}
+function loseVP(f, n, why){
+  const p = F(f); p.vp = Math.max(0, p.vp - n);
+  log(`${FACTIONS[f].name}: −${n}점 → ${p.vp}점${why ? ' ('+why+')' : ''}`, f);
+}
+function checkWin(){
+  if(S.winner) return;
+  for(const f of S.order){
+    if(F(f).vp >= 30){ declareWinner(f, '30점 달성'); return; }
+  }
+}
+function declareWinner(f, reason){
+  if(S.winner) return;
+  S.winner = { f, reason };
+  log(`🏆 ${FACTIONS[f].name} 승리! (${reason})`, f);
+  save();
+  if(UI.screen === 'game') setTimeout(showWinnerModal, 600);
+}
+function dominanceWinCheck(f){
+  const p = F(f); if(!p.dom) return false;
+  if(p.domSuit === 'bird'){
+    // 대각 모서리 2곳 통치
+    const pairs = [[1,3],[2,4]];
+    return pairs.some(pr => pr.every(c => ruleOf(c) === f));
+  }
+  let n = 0; CLEARING_IDS.forEach(c => { if(MAP[c].suit === p.domSuit && ruleOf(c) === f) n++; });
+  return n >= 3;
+}
+function canActivateDominance(f){
+  if(S.dominanceOut) return null;
+  const p = F(f); if(p.dom) return null;
+  const h = p.hand.find(id => cardOf(id).kind === 'dominance');
+  return (p.vp >= 10 && h) ? h : null;
+}
+function activateDominance(f, id){
+  const p = F(f); const c = cardOf(id);
+  removeFromHand(f, id);
+  p.dom = true; p.domSuit = c.effect.replace('dom-','');
+  p.vp = 0;
+  log(`${FACTIONS[f].name}: 우세 카드 「${c.name}」 활성화! 점수가 0이 되고 승리 조건이 걸린다.`, f);
+  checkWin();
+}
+
+/* ---------- 이동 · 전투 공통 ---------- */
+function moveAllowed(f, from, to){
+  if(f === 'VB') return true;
+  return ruleOf(from) === f || ruleOf(to) === f;
+}
+
+/* 방랑자 아이템: ready=준비(앞면·손상 없음), used=소진(뒷면·손상 없음), dmg=손상 */
+function readyItems(f, t){ return f==='VB' ? S.f.VB.items[t].ready : 0; }
+function undamagedItems(t){ const it = S.f.VB.items[t]; return it.ready + it.used; }
+function exhaustItem(t){
+  const it = S.f.VB.items[t]; if(it.ready <= 0) return false; it.ready--; it.used++; return true;
+}
+function readyItem(t){
+  const it = S.f.VB.items[t];
+  if(it.used > 0){ it.used--; it.ready++; return true; }
+  if(it.dmg > 0){ it.dmg--; it.ready++; return true; }
+  return false;
+}
+function vbItemCount(t){ const it = S.f.VB.items[t]; return it.ready + it.used + it.dmg; }
+function vbRefreshAll(){
+  ITEM_TYPES.forEach(t => { const it = S.f.VB.items[t]; it.ready += it.used + it.dmg; it.used = 0; it.dmg = 0; });
+}
+function hasCrafted(f, effect){
+  const p = F(f);
+  return p.crafted.some(id => cardOf(id).effect === effect) || (p.activeEffects && p.activeEffects[effect]);
+}
+function craftedActive(f, effect){
+  const p = F(f);
+  if(p.activeEffects && p.activeEffects[effect]) return true;
+  return false;
+}
+/* ============================================================
+   전투 · 피해 · 제작 · 격분 · 야전병원
+   ============================================================ */
+function findAmbushCard(f, c){
+  if(f === 'VB') return null;
+  const suit = MAP[c].suit;
+  return F(f).hand.find(id => cardOf(id).kind === 'ambush' && matchesSuit(cardSuitOf(id), suit)) || null;
+}
+
+function startBattle(att, c, def, opts){
+  opts = opts || {};
+  if(!S || S.winner) return;
+  const ctx = { att, def, c, attExtra:0, defExtra:0, attIgnore:0, defIgnore:0, d1:0, d2:0, attHits:0, defHits:0, attRemovedB:0, attRemovedT:0, mcLostWarriors:0, free:!!opts.free };
+  if(att === 'ED' && F('ED').leader === 'commander') ctx.attExtra++;
+  if(att === 'VB'){ if(readyItems('VB','sword') > 0) exhaustItem('sword'); }
+  log(`⚔️ ${FACTIONS[att].name} → ${FACTIONS[def].name} 전투 (${c}번 ${SUITS[MAP[c].suit].name} 공터)`, att);
+  const defAmb = findAmbushCard(def, c);
+  const immune = craftedActive(att, 'scouting-party');
+  if(defAmb && !immune && !opts.noAmbush){
+    askAmbushUse(def, defAmb, ctx, () => afterDefAmbush(ctx));
+  } else {
+    afterDefAmbush(ctx);
+  }
+}
+
+function askAmbushUse(def, cardId, ctx, cb){
+  const use = () => {
+    removeFromHand(def, cardId); toDiscard(cardId);
+    log(`🛡️ ${FACTIONS[def].name}: 기습! 카드 사용 — 공격자에게 즉시 피해 2.`, def);
+    // 공격자의 기습 무효화
+    const attAmb = findAmbushCard(ctx.att, ctx.c);
+    const doFoilOrApply = (foil) => {
+      if(foil && attAmb){
+        removeFromHand(ctx.att, attAmb); toDiscard(attAmb);
+        log(`↩️ ${FACTIONS[ctx.att].name}: 기습! 카드로 무효화했다.`, ctx.att);
+        cb();
+      } else {
+        applyAmbushHits(ctx);
+        cb();
+      }
+    };
+    if(attAmb && isBot(ctx.att)){ doFoilOrApply(true); return; }
+    if(attAmb && isHuman(ctx.att)){
+      openModal({ title:'기습! 무효화?', narrow:true,
+        body:`<p style="font-size:14px;line-height:1.55"><b>${FACTIONS[def].name}</b>가 <b>기습!</b>를 사용했습니다. 당신의 손에 <b>기습!(${cardOf(attAmb).name})</b> 카드가 있습니다. 버려서 무효화하면 피해 2를 막습니다.</p>`,
+        buttons:[
+          { label:'기습!로 무효화', kind:'primary', onClick:()=>doFoilOrApply(true) },
+          { label:'그냥 받는다', onClick:()=>doFoilOrApply(false) }
+        ]});
+      return;
+    }
+    doFoilOrApply(false);
+  };
+  if(isBot(def)){
+    // 봇: 공격자 병사가 있으면 기습 사용
+    const w = ctx.att === 'VB' ? 1 : warriorsOf(ctx.att, ctx.c);
+    if(w > 0) use(); else cb();
+    return;
+  }
+  openModal({ title:'🛡️ 기습! 카드 사용?', narrow:true,
+    body:`<p style="font-size:14px;line-height:1.55"><b>${FACTIONS[ctx.att].name}</b>가 공격합니다. 손에 있는 <b>기습!(${SUITS[cardOf(cardId).suit].name})</b> 카드를 내면 주사위를 굴리기 전에 공격자에게 즉시 <b>피해 2</b>를 줍니다.</p>`,
+    buttons:[
+      { label:'기습! 사용', kind:'primary', onClick: use },
+      { label:'사용 안 함', onClick: cb }
+    ]});
+}
+
+function applyAmbushHits(ctx){
+  const res = dealDamageTo(ctx.att, ctx.c, 2, ctx.def, ctx);
+  if(ctx.att === 'MC' && res.warriors > 0) fieldHospital(ctx.c, res.warriors, ()=>{});
+}
+
+function afterDefAmbush(ctx){
+  // 전투 전 1회용 카드: 잔혹한 전술(공격자), 공병(수비자)
+  const steps = [];
+  const attHasBrutal = craftedActive(ctx.att, 'brutal-tactics');
+  const defHasSappers = craftedActive(ctx.def, 'sappers');
+  const askThen = (who, effectName, title, body, yes, no, done) => {
+    if(isBot(who)){ yes(); done(); return; }
+    openModal({ title, narrow:true, body:`<p style="font-size:14px;line-height:1.55">${body}</p>`,
+      buttons:[ { label:'사용 (버림)', kind:'primary', onClick:()=>{ yes(); done(); } }, { label:'사용 안 함', onClick:()=>{ no(); done(); } } ] });
+  };
+  if(attHasBrutal) steps.push((next) => {
+    const yes = ()=>{ consumeCrafted(ctx.att,'brutal-tactics'); ctx.attExtra++; ctx.defVP++; log(`공격자 ${FACTIONS[ctx.att].name}: 「잔혹한 전술」 — 피해 +1, 수비자는 1점.`, ctx.att); };
+    askThen(ctx.att, 'brutal-tactics', '⚔️ 잔혹한 전술 사용?', '준비된 <b>잔혹한 전술</b> 카드를 버리면 이번 전투 피해 +1. 대신 수비자가 1점을 얻습니다.', yes, ()=>{}, next);
+  });
+  if(defHasSappers) steps.push((next) => {
+    const yes = ()=>{ consumeCrafted(ctx.def,'sappers'); ctx.defExtra++; log(`수비자 ${FACTIONS[ctx.def].name}: 「공병」 — 피해 +1.`, ctx.def); };
+    askThen(ctx.def, 'sappers', '🛡️ 공병 사용?', '준비된 <b>공병</b> 카드를 버리면 수비자로서 피해가 +1 됩니다.', yes, ()=>{}, next);
+  });
+  let i = 0;
+  const run = () => { if(i >= steps.length) return rollAndResolve(ctx); steps[i++](run); };
+  run();
+}
+
+function maxBattleHits(f, c){
+  if(f === 'VB') return undamagedItems('sword');
+  return warriorsOf(f, c);
+}
+function isDefenseless(f, c){
+  if(f === 'VB') return undamagedItems('sword') === 0;
+  return warriorsOf(f, c) === 0;
+}
+
+function rollAndResolve(ctx){
+  const d1 = rnd(4), d2 = rnd(4);
+  const hi = Math.max(d1, d2), lo = Math.min(d1, d2);
+  ctx.d1 = d1; ctx.d2 = d2;
+  const waDef = (ctx.def === 'WA');
+  const attDie = waDef ? lo : hi, defDie = waDef ? hi : lo;
+  const maxA = maxBattleHits(ctx.att, ctx.c), maxD = maxBattleHits(ctx.def, ctx.c);
+  const aRolled = Math.min(attDie, maxA), dRolled = Math.min(defDie, maxD);
+  if(isDefenseless(ctx.def, ctx.c)) ctx.attExtra++;
+  ctx.attHits = Math.max(0, aRolled + ctx.attExtra - ctx.defIgnore);
+  ctx.defHits = Math.max(0, dRolled + ctx.defExtra - ctx.attIgnore);
+  ctx.hi = hi; ctx.lo = lo; ctx.waDef = waDef; ctx.attDie = attDie; ctx.defDie = defDie;
+  ctx.maxA = maxA; ctx.maxD = maxD; ctx.aRolled = aRolled; ctx.dRolled = dRolled;
+  // 갑옷 장인 (수비자): 주사위 후 피해 무시
+  if(craftedActive(ctx.def, 'armorers') && ctx.attHits > 0){
+    const use = () => { consumeCrafted(ctx.def,'armorers'); ctx.attHits = 0; log(`🛡️ 수비자 ${FACTIONS[ctx.def].name}: 「갑옷 장인」 — 받는 피해를 모두 무시!`, ctx.def); };
+    if(isBot(ctx.def)){ if(ctx.attHits >= 2) use(); finalizeRoll(ctx); return; }
+    openModal({ title:'🛡️ 갑옷 장인 사용?', narrow:true,
+      body:`<p style="font-size:14px;line-height:1.55">주사위 결과 공격자 피해가 <b>${ctx.attHits}</b>입니다. 준비된 <b>갑옷 장인</b> 카드를 버리면 이번 전투에서 받는 피해를 모두 무시합니다.</p>`,
+      buttons:[ { label:'사용 (피해 무시)', kind:'primary', onClick:()=>{ use(); finalizeRoll(ctx); } }, { label:'그냥 받는다', onClick:()=>finalizeRoll(ctx) } ]});
+    return;
+  }
+  finalizeRoll(ctx);
+}
+
+function finalizeRoll(ctx){
+  log(`🎲 주사위 ${ctx.d1}-${ctx.d2}: ${FACTIONS[ctx.att].name} 피해 ${ctx.attHits}, ${FACTIONS[ctx.def].name} 피해 ${ctx.defHits}${ctx.waDef ? ' (연합 게릴라전: 높은 눈 사용)' : ''}`, ctx.att);
+  if(isHuman(ctx.att) || isHuman(ctx.def)){
+    showDiceModal(ctx, () => applyBattleDamage(ctx));
+  } else {
+    applyBattleDamage(ctx);
+  }
+}
+
+function applyBattleDamage(ctx){
+  // 동시 적용: 공격자의 피해 → 수비자에게, 수비자의 피해 → 공격자에게
+  const rDef = dealDamageTo(ctx.def, ctx.c, ctx.attHits, ctx.att, ctx);
+  const rAtt = dealDamageTo(ctx.att, ctx.c, ctx.defHits, ctx.def, ctx);
+  ctx.attRemovedB = rDef.buildings; ctx.attRemovedT = rDef.tokens;
+  // 독재자 보너스
+  if(ctx.att === 'ED' && F('ED').leader === 'despot' && (rDef.buildings + rDef.tokens) > 0) score('ED', 1, '독재자');
+  // 방랑자 적대 보너스
+  if(ctx.att === 'VB' && S.f.VB.rel[ctx.def] === 'hostile' && (rDef.buildings + rDef.tokens) > 0) score('VB', rDef.buildings + rDef.tokens, '적대 진영 약탈');
+  if(ctx.def === 'VB' && S.f.VB.rel[ctx.att] === 'hostile' && (rAtt.buildings + rAtt.tokens) > 0) score('VB', rAtt.buildings + rAtt.tokens, '적대 진영 약탈');
+  // 수비자 VP (잔혹한 전술)
+  if(ctx.defVP > 0) score(ctx.def, ctx.defVP, '잔혹한 전술');
+  // 야전병원
+  const lostMc = (ctx.att === 'MC' ? rAtt.warriors : 0) + (ctx.def === 'MC' ? rDef.warriors : 0);
+  const finish = () => { save(); afterAction(); if(S.winner) return; };
+  if(lostMc > 0) fieldHospital(ctx.c, lostMc, finish); else finish();
+}
+
+function removeWarriors(target, c, n){
+  if(target === 'VB' || n <= 0) return 0;
+  const cl = CL(c);
+  const take = Math.min(n, cl.w[target] || 0);
+  cl.w[target] = (cl.w[target] || 0) - take;
+  return take;
+}
+
+function dealDamageTo(target, c, hits, attacker, ctx){
+  const res = { warriors:0, buildings:0, tokens:0 };
+  if(hits <= 0) return res;
+  const cl = CL(c);
+  if(target === 'VB'){
+    const order = ['coin','tea','bag','crossbow','sword','hammer','torch','boot'];
+    for(let i=0;i<hits;i++){
+      const t = order.find(x => undamagedItems(x) > 0);
+      if(t){
+        const it = S.f.VB.items[t];
+        if(it.used > 0) it.used--; else it.ready--;
+        it.dmg++;
+        log(`🦝 방랑자: 피해 1 → 아이템 「${ITEMS[t].name}」 손상.`, 'VB');
+      } else { log('🦝 방랑자: 손상할 아이템이 없어 남은 피해를 무시한다.', 'VB'); break; }
+    }
+    return res;
+  }
+  let left = hits;
+  // 1) 병사
+  const takeW = Math.min(left, cl.w[target] || 0);
+  cl.w[target] = (cl.w[target] || 0) - takeW;
+  res.warriors = takeW; left -= takeW;
+  if(takeW > 0) log(`${FACTIONS[target].name}: 병사 ${takeW}명 제거.`, target);
+  // 2) 건물
+  const order = { MC:['recruiter','sawmill','workshop'], ED:['roost'], WA:['base-fox','base-rabbit','base-mouse'] }[target] || [];
+  while(left > 0){
+    let idx = -1;
+    for(const t of order){ idx = cl.b.findIndex(b => b.o === target && b.t === t); if(idx >= 0) break; }
+    if(idx < 0) idx = cl.b.findIndex(b => b.o === target);
+    if(idx < 0) break;
+    const b = cl.b.splice(idx, 1)[0];
+    res.buildings++; left--;
+    let nm = MC_BUILDING_KO[b.t] || b.t;
+    if(b.t.startsWith('base-')){ const s = b.t.slice(5); nm = SUITS[s].name + ' 기지'; if(target === 'WA') F('WA').bases[s] = false; }
+    log(`💥 ${FACTIONS[target].name}: ${nm} 1개 파괴.`, target);
+    if(attacker) score(attacker, 1, `${FACTIONS[target].name} 건물 제거`);
+  }
+  // 3) 토큰
+  while(left > 0){
+    if(target === 'WA' && cl.sym){
+      cl.sym = false; res.tokens++; left--;
+      log('💥 연합의 동조 토큰 1개 제거.', 'WA');
+      if(attacker){ score(attacker, 1, '동조 토큰 제거'); if(attacker !== 'WA') outrage(attacker, c); }
+      continue;
+    }
+    if(target === 'MC' && cl.wood > 0){
+      cl.wood--; F('MC').woodSupply = Math.min(WOOD_SUPPLY, F('MC').woodSupply + 1); res.tokens++; left--;
+      log('💥 고양이 후작의 목재 1개 제거.', 'MC');
+      if(attacker) score(attacker, 1, '목재 제거');
+      continue;
+    }
+    break;
+  }
+  return res;
+}
+
+function fieldHospital(c, lostCount, cb){
+  if(lostCount <= 0 || !isActive('MC') || S.f.MC.keep == null) return cb && cb();
+  const p = F('MC');
+  if(!clHasKeep()) return cb && cb();
+  const suit = MAP[c].suit;
+  // 6.2.3: 이 공터에서 제거된 병사가 몇 명이든, 문양이 맞는 카드 1장으로 전부 요새 공터에 복구
+  const match = p.hand.filter(id => matchesSuit(cardSuitOf(id), suit));
+  if(match.length === 0) return cb && cb();
+  const sorted = match.slice().sort((a,b) => (cardSuitOf(a)==='bird'?1:0) - (cardSuitOf(b)==='bird'?1:0));
+  const cardId = sorted[0];
+  const doSave = (use) => {
+    if(use){
+      removeFromHand('MC', cardId); toDiscard(cardId);
+      CL(p.keep).w.MC = (CL(p.keep).w.MC||0) + lostCount;
+      log(`🏥 고양이 후작: 야전병원 — 「${cardOf(cardId).name}」 카드를 버리고 병사 ${lostCount}명을 ${p.keep}번 요새 공터로 복구.`, 'MC');
+    }
+    cb && cb();
+  };
+  if(isBot('MC')){ doSave(true); return; }
+  openModal({ title:'🏥 야전병원', narrow:true,
+    body:`<p style="font-size:14px;line-height:1.55"><b>${c}번 공터</b>(${SUITS[suit].name})에서 병사 <b>${lostCount}</b>명이 제거되었습니다. 손에 문양이 맞는 카드(<b>${cardOf(cardId).name}</b> 등 ${match.length}장)가 있습니다. 카드 1장을 버리면 제거된 병사 <b>전부(${lostCount}명)</b>를 <b>요새 공터(${p.keep}번)</b>에 복구합니다.</p>`,
+    buttons:[ { label:`카드 버리고 ${lostCount}명 복구`, kind:'primary', onClick:()=>doSave(true) }, { label:'복구 안 함', onClick:()=>doSave(false) } ] });
+}
+function clHasKeep(){ if(!isActive('MC')) return false; const k = S.f.MC.keep; return k != null && (CL(k).w.MC||0) + CL(k).b.filter(b=>b.o==='MC').length > 0; }
+
+function outrage(offender, c){
+  if(offender === 'WA' || !isActive('WA')) return;
+  const suit = MAP[c].suit;
+  const p = F(offender);
+  const idx = p.hand.findIndex(id => matchesSuit(cardSuitOf(id), suit));
+  if(idx >= 0){
+    const card = p.hand.splice(idx,1)[0];
+    addSupporter(card);
+    log(`🔥 격분!: ${FACTIONS[offender].name}가 「${cardOf(card).name}」 카드를 연합의 지지자로 넘긴다.`, 'WA');
+  } else {
+    const card = drawFromDeck();
+    if(card){ addSupporter(card); log('🔥 격분!: 연합이 덱에서 카드 1장을 지지자로 얻는다.', 'WA'); }
+  }
+}
+function addSupporter(card){
+  const wa = F('WA');
+  const bases = wa.bases.fox || wa.bases.rabbit || wa.bases.mouse;
+  if(!bases && wa.supporters.length >= 5){ toDiscard(card); log('연합: 기지가 없고 지지자가 5장이라 새 지지자 카드를 버린다.', 'WA'); return; }
+  wa.supporters.push(card);
+}
+
+/* ============================================================
+   제작 (Crafting)
+   ============================================================ */
+function craftPieces(f){
+  const out = [];
+  if(f === 'MC'){
+    CLEARING_IDS.forEach(c => { CL(c).b.filter(b => b.o==='MC' && b.t==='workshop').forEach((b,i) => { const k = 'ws:'+c+':'+i; if(!F('MC').craftUsed[k]) out.push({ key:k, suit:MAP[c].suit, label:`${c}번 작업장` }); }); });
+  } else if(f === 'ED'){
+    CLEARING_IDS.forEach(c => { if(CL(c).b.some(b => b.o==='ED' && b.t==='roost')){ const k = 'roost:'+c; if(!F('ED').craftUsed[k]) out.push({ key:k, suit:MAP[c].suit, label:`${c}번 둥지` }); } });
+  } else if(f === 'WA'){
+    CLEARING_IDS.forEach(c => { if(CL(c).sym){ const k = 'sym:'+c; if(!F('WA').craftUsed[k]) out.push({ key:k, suit:MAP[c].suit, label:`${c}번 동조` }); } });
+  } else if(f === 'VB'){
+    if(S.f.VB.pos !== 'forest' && readyItems('VB','hammer') > 0 && !F('VB').craftUsed['hammer']){
+      const ok = (F('VB').char === 'tinker') || true;
+      out.push({ key:'hammer', suit:MAP[S.f.VB.pos].suit, label:`현재 공터(${S.f.VB.pos}번) 망치` });
+    }
+  }
+  return out;
+}
+
+function canCraftCard(f, id){
+  const c = cardOf(id);
+  if(c.kind === 'dominance' || c.kind === 'ambush') return false;
+  if(c.pers && hasPersistentEffect(f, c.effect)) return false; // 같은 지속 효과 중복 불가
+  if(c.pers === 'once' && craftedActive(f, c.effect)) return false;
+  const pieces = craftPieces(f);
+  const need = c.cost.slice();
+  if(need.length + (c.any||0) > pieces.length) return false;
+  const used = new Array(pieces.length).fill(false);
+  for(const s of need){
+    let found = false;
+    for(let i=0;i<pieces.length;i++){ if(used[i]) continue; if(matchesSuit(pieces[i].suit, s)){ used[i]=true; found=true; break; } }
+    if(!found) return false;
+  }
+  return true;
+}
+function hasPersistentEffect(f, effect){
+  const p = F(f);
+  return p.crafted.some(id => { const c = cardOf(id); return c.effect === effect && c.pers === 'pers'; });
+}
+function craftableHand(f){
+  return F(f).hand.filter(id => canCraftCard(f, id));
+}
+
+function doCraft(f, id){
+  const c = cardOf(id);
+  if(!canCraftCard(f, id)) return false;
+  // 사용할 조각 배정
+  const pieces = craftPieces(f);
+  let avail = pieces.map(p => ({...p, used:false}));
+  for(const s of c.cost){
+    const p = avail.find(x => !x.used && matchesSuit(x.suit, s));
+    if(p) p.used = true;
+  }
+  let extraUsed = c.any || 0;
+  for(const p of avail){ if(extraUsed<=0) break; if(!p.used){ p.used = true; extraUsed--; } }
+  arr: for(const p of avail){
+    if(p.used){ F(f).craftUsed[p.key] = true; if(f==='VB' && p.key==='hammer') F('VB').craftUsed['hammer'] = true; }
+  }
+  // 버프: 지속 카드는 재료로 쓴 조각과 무관하게 처리
+  removeFromHand(f, id);
+  const p = F(f);
+  if(c.kind === 'item'){
+    p.crafted.push(id);
+    if(f === 'VB'){
+      const t = c.item; S.f.VB.items[t].ready++;
+      log(`🦝 방랑자: 제작 — 「${c.name}」 → 아이템 ${ITEMS[t].name} 획득.`, 'VB');
+    } else {
+      log(`${FACTIONS[f].name}: 제작 — 「${c.name}」 (${ITEMS[c.item].name} 1개).`, f);
+    }
+    // 이어리 왕조 「거래 경시」: 아이템 제작은 표시 점수 대신 1점 (건설가 지도자는 무시)
+    let gained = c.vp;
+    if(f === 'ED' && p.leader !== 'builder'){ gained = Math.min(1, c.vp); log('이어리 왕조: 「거래 경시」 — 아이템 제작으로는 1점만 얻는다.', 'ED'); }
+    if(gained) score(f, gained, '제작 '+c.name);
+  } else if(c.kind === 'favor'){
+    toDiscard(id);
+    applyFavor(f, c.effect.replace('favor-',''));
+  } else {
+    // 지속 / 1회용 / 1회성
+    if(c.pers === 'pers'){ p.crafted.push(id); p.activeEffects = p.activeEffects || {}; p.activeEffects[c.effect] = true; log(`${FACTIONS[f].name}: 제작 — 「${c.name}」 지속 효과 발동.`, f); }
+    else { p.crafted.push(id); if(!p.activeEffects) p.activeEffects = {}; p.activeEffects[c.effect] = (p.activeEffects[c.effect]||0) + 1; log(`${FACTIONS[f].name}: 제작 — 「${c.name}」 (${c.pers==='once'?'1회용':'1회성'}).`, f); }
+  }
+  return true;
+}
+function consumeCrafted(f, effect){
+  const p = F(f);
+  if(p.activeEffects && p.activeEffects[effect] > 0){
+    p.activeEffects[effect]--;
+    if(p.activeEffects[effect] <= 0) delete p.activeEffects[effect];
+  }
+  const idx = p.crafted.findIndex(id => cardOf(id).effect === effect && cardOf(id).pers !== 'pers');
+  if(idx >= 0){ const id = p.crafted.splice(idx,1)[0]; toDiscard(id); }
+}
+
+function applyFavor(f, suit){
+  let removedBT = 0;
+  CLEARING_IDS.forEach(c => {
+    if(MAP[c].suit !== suit) return;
+    const cl = CL(c);
+    FACTION_ORDER.forEach(o => {
+      if(o === f || !isActive(o)) return;
+      if(o === 'VB'){ if(S.f.VB.pos === c){ /* 방랑자는 제거되지 않고 숲으로 */ S.f.VB.pos = 'forest'; } return; }
+      removedBT += cl.w[o] || 0; cl.w[o] = 0;
+      const keep = cl.b.filter(b => o === 'MC' && b.t === 'keep');
+      const others = cl.b.filter(b => b.o === o && !(o==='MC' && b.t==='keep'));
+      removedBT += others.length;
+      cl.b = cl.b.filter(b => b.o !== o || (o==='MC' && b.t==='keep'));
+      if(o === 'WA'){
+        if(cl.sym){ cl.sym = false; removedBT++; }
+        ['fox','rabbit','mouse'].forEach(s => { const i = cl.b.findIndex(b => b.o==='WA' && b.t==='base-'+s); if(i>=0){ cl.b.splice(i,1); F('WA').bases[s] = false; removedBT++; } });
+      }
+      if(o === 'MC'){ if(cl.wood>0){ removedBT += cl.wood; F('MC').woodSupply = Math.min(WOOD_SUPPLY, F('MC').woodSupply + cl.wood); cl.wood = 0; } }
+    });
+  });
+  log(`✨ ${FACTIONS[f].name}: 「${SUITS[suit].name}의 총애」 — 모든 ${SUITS[suit].name} 공터에서 적 구성물 ${removedBT}개 제거.`, f);
+  if(removedBT > 0) score(f, removedBT, '총애');
+}
+
+/* ============================================================
+   턴 · 단계 흐름
+   ============================================================ */
+function startTurn(first){
+  if(S.winner) return;
+  const f = cur();
+  S.phase = 'birdsong'; S.turnNo++;
+  resetTurnFlags(f);
+  log(`── 라운드 ${S.round} · ${FACTIONS[f].name}의 턴 ──`, f);
+  beginBirdsong(f);
+  save();
+  render();
+  if(isBot(f)) scheduleBot();
+}
+
+function resetTurnFlags(f){
+  const p = F(f);
+  p.craftUsed = {}; p.flag = {};
+  if(f === 'MC'){ p.actionsLeft = 0; p.recruited = false; p.marchLeft = 0; p.birdSpent = false; }
+  if(f === 'ED'){ p.decreeAdded = 0; p.birdAdded = false; p.queue = []; p.dayStage = 'craft'; }
+  if(f === 'WA'){ p.opsLeft = 0; }
+  if(f === 'VB'){ p.refreshLeft = 0; p.slipped = false; }
+}
+
+function beginBirdsong(f){
+  const p = F(f);
+  if(f === 'MC'){
+    // 새벽: 제재소마다 목재 1
+    let made = 0;
+    CLEARING_IDS.forEach(c => {
+      const n = bOfType('MC', c, 'sawmill');
+      for(let i=0;i<n;i++){ if(p.woodSupply > 0){ CL(c).wood++; p.woodSupply--; made++; } }
+    });
+    if(made > 0) log(`고양이 후작: 제재소에서 목재 ${made}개를 생산한다. (공급처 ${p.woodSupply}개 남음)`, 'MC');
+    birdsongPersistent(f);
+  } else if(f === 'ED'){
+    if(p.hand.length === 0){ drawCards('ED', 1); log('이어리 왕조: 비상 징집 — 손패가 비어 카드 1장을 뽑는다.', 'ED'); }
+    if(totalB('ED','roost') === 0) newRoostED();
+    birdsongPersistent(f);
+  } else if(f === 'WA'){
+    birdsongPersistent(f);
+  } else if(f === 'VB'){
+    // 아이템 복구: 3 + 찻주전자×2 (+도둑 +1)
+    const tea = readyItems('VB','tea');
+    p.refreshLeft = 3 + 2*tea + (p.char === 'thief' ? 1 : 0);
+    log(`방랑자: 새벽 아이템 복구 ${p.refreshLeft}개 가능(찻주전자 ${tea}개).`, 'VB');
+    birdsongPersistent(f);
+  }
+  // 우세 승리 확인
+  if(p.dom && dominanceWinCheck(f)){ declareWinner(f, '우세 조건 달성'); return; }
+}
+
+function newRoostED(){
+  let best = null, bestN = 1e9;
+  CLEARING_IDS.forEach(c => {
+    if(freeSlots(c) <= 0) return;
+    const cl = CL(c);
+    const n = (cl.w.MC||0)+(cl.w.ED||0)+(cl.w.WA||0) + cl.b.length;
+    if(n < bestN){ bestN = n; best = c; }
+  });
+  if(best == null) return;
+  CL(best).b.push({o:'ED', t:'roost'});
+  CL(best).w.ED = (CL(best).w.ED||0) + 3;
+  log(`이어리 왕조: 새 둥지 — ${best}번 공터에 둥지와 병사 3명을 배치한다.`, 'ED');
+}
+
+function birdsongPersistent(f){
+  const p = F(f);
+  // 돈 내놓아! (stand-deliver): 다른 플레이어 1명의 손패에서 무작위 1장, 그 플레이어 +1점
+  if(craftedActive(f, 'stand-deliver')){
+    const others = S.order.filter(o => o !== f && F(o).hand.length > 0);
+    if(others.length){
+      const t = isBot(f) ? pick(others) : pick(others);
+      const card = pick(F(t).hand);
+      removeFromHand(t, card); p.hand.push(card);
+      log(`💰 ${FACTIONS[f].name}: 「돈 내놔!」 — ${FACTIONS[t].name}의 손패에서 「${cardOf(card).name}」을 가져갔다.`, f);
+      score(t, 1, '돈 내놔!');
+    }
+  }
+  // 더 나은 굴 은행 (burrow-bank)
+  if(craftedActive(f, 'burrow-bank')){
+    const others = S.order.filter(o => o !== f);
+    if(others.length){
+      const t = others[0];
+      drawCards(f, 1, true); drawCards(t, 1, true);
+      log(`🏦 ${FACTIONS[f].name}: 「더 나은 굴 은행」 — ${FACTIONS[f].name}와 ${FACTIONS[t].name}가 카드 1장씩 뽑는다.`, f);
+    }
+  }
+}
+
+function endPhase(){
+  if(!S || S.winner) return;
+  UI.pending = null;
+  if(S.phase === 'birdsong'){ beginDaylight(); }
+  else if(S.phase === 'daylight'){ beginEvening(); }
+  else if(S.phase === 'evening'){ finishEvening(); }
+  save(); render();
+  if(isBot(cur()) && S.phase !== 'evening') scheduleBot();
+}
+
+function beginDaylight(){
+  S.phase = 'daylight';
+  const f = cur(); const p = F(f);
+  if(f === 'MC'){ p.actionsLeft = 3; p.marchLeft = 0; p.recruited = false; p.birdSpent = false; p.dayStage = 'craft'; }
+  if(f === 'ED'){
+    p.dayStage = 'craft'; p.queue = [];
+    DECREE_COLS.forEach(col => p.decree[col].forEach(card => p.queue.push({ col, card })));
+  }
+  if(f === 'WA'){ /* 낮: 제작·동원·훈련 */ }
+  if(f === 'VB'){ /* 낮 */ }
+  log(`☀️ ${FACTIONS[f].name}의 낮`, f);
+}
+
+function beginEvening(){
+  S.phase = 'evening';
+  const f = cur(); const p = F(f);
+  log(`🌙 ${FACTIONS[f].name}의 저녁`, f);
+  if(f === 'MC'){
+    const rec = totalB('MC','recruiter');
+    const bonus = rec >= 3 && rec < 5 ? 1 : rec >= 5 ? 2 : 0;
+    drawCards('MC', 1 + bonus);
+    p.flag.eveningDone = false;
+    pendingDiscardOrFinish(f);
+  } else if(f === 'ED'){
+    const n = Math.min(MAX_ROOSTS, totalB('ED','roost'));
+    const vp = ED_ROOST_VP[n] || 0;
+    const dr = ED_ROOST_DRAW[n] || 0;
+    if(vp > 0) score('ED', vp, `둥지 ${n}개`);
+    drawCards('ED', 1 + dr);
+    pendingDiscardOrFinish(f);
+  } else if(f === 'WA'){
+    p.opsLeft = p.officers;
+    if(p.opsLeft === 0){ waEveningDraw(); pendingDiscardOrFinish(f); }
+    else { p.flag.eveningDrawn = false; }
+  } else if(f === 'VB'){
+    // 숲에서 휴식: 모든 아이템 복구
+    if(S.f.VB.pos === 'forest'){
+      let had = 0; ITEM_TYPES.forEach(t => had += S.f.VB.items[t].used);
+      vbRefreshAll();
+      if(had > 0) log(`🦝 방랑자: 숲에서 휴식 — 손상된 아이템 ${had}개를 모두 수리했다.`, 'VB');
+    }
+    const coins = readyItems('VB','coin');
+    drawCards('VB', 1 + coins);
+    pendingDiscardOrFinish(f);
+  }
+}
+
+function waEveningDraw(){
+  const p = F('WA');
+  const bases = ['fox','rabbit','mouse'].filter(s => p.bases[s]).length;
+  drawCards('WA', 1 + bases);
+  p.flag.eveningDrawn = true;
+}
+
+function pendingDiscardOrFinish(f){
+  const p = F(f);
+  const limit = handLimit(f);
+  if(p.hand.length > limit){
+    if(isBot(f)){ autoDiscard(f); finishEvening(); }
+    else { UI.pending = { type:'discard', over: p.hand.length - limit }; promptDiscard(f); }
+  } else {
+    p.flag.eveningDone = true;
+  }
+}
+
+function autoDiscard(f){
+  const p = F(f);
+  const limit = handLimit(f);
+  while(p.hand.length > limit){
+    // 가장 점수가 낮은 카드부터 (기습/우세는 보존)
+    let worstIdx = 0, worstScore = 1e9;
+    p.hand.forEach((id, i) => {
+      const c = cardOf(id);
+      let sc = 10;
+      if(c.kind === 'ambush' || c.kind === 'dominance') sc = 30;
+      else if(c.kind === 'item') sc = 20 + c.vp;
+      else sc = 15;
+      if(sc < worstScore){ worstScore = sc; worstIdx = i; }
+    });
+    const id = p.hand.splice(worstIdx,1)[0]; toDiscard(id);
+    log(`${FACTIONS[f].name}: 손패 한도 초과로 「${cardOf(id).name}」을 버린다.`, f);
+  }
+}
+
+function promptDiscard(f){
+  const p = F(f);
+  const limit = handLimit(f);
+  const need = p.hand.length - limit;
+  openModal({ title:`🗑️ 손패 정리 (${need}장 버리기)`, narrow:false,
+    body:`<p style="font-size:14px;line-height:1.5">손패 한도는 <b>${limit}</b>장입니다. 지금 <b>${p.hand.length}</b>장이라 <b>${need}</b>장을 버려야 합니다. 버릴 카드를 누르세요.</p>
+      <div class="cards-grid" id="discard-grid">${p.hand.map(id => { const c = cardOf(id); return `<div role="button" tabindex="0" class="card ${c.suit}" data-discard="${id}"><div class="ctop"><span class="cname">${esc(c.name)}</span><span class="cvp">${c.vp?c.vp+'점':(c.kind==='ambush'?'기습':(c.kind==='dominance'?'우세':'효과'))}</span></div><div class="ccost">${esc(c.costText)}</div><div class="cdesc">${esc(c.desc)}</div></div>`; }).join('')}</div>`,
+    buttons:[], dismissable:false });
+  const grid = document.getElementById('discard-grid');
+  if(grid){
+    grid.querySelectorAll('[data-discard]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-discard');
+        if(removeFromHand(f, id)){ toDiscard(id); log(`${FACTIONS[f].name}: 「${cardOf(id).name}」을 버렸다.`, f); }
+        save();
+        if(F(f).hand.length > limit){ closeModal(); promptDiscard(f); }
+        else { closeModal(); UI.pending = null; F(f).flag.eveningDone = true; finishEvening(); save(); render(); }
+      });
+    });
+  }
+}
+
+function finishEvening(){
+  if(S.winner) return;
+  const f = cur();
+  // 저녁 보너스: 구두장이 (cobbler) — 공짜 이동 1회는 사람 플레이어에게 선택 버튼으로 남겨 둔다
+  nextTurn();
+}
+
+function nextTurn(){
+  S.turnIdx++;
+  if(S.turnIdx >= S.order.length){ S.turnIdx = 0; S.round++; }
+  save();
+  startTurn(false);
+}
+/* ============================================================
+   행동 구현 — 4진영 공통 · 고양이 · 이어리 · 연합 · 방랑자
+   ============================================================ */
+function afterAction(){
+  if(!S) return;
+  save();
+  if(S.winner){ render(); return; }
+  const f = cur();
+  if(f === 'ED' && S.phase === 'daylight' && F('ED').dayStage === 'decree' && F('ED').queue && F('ED').queue.length === 0 && !isModalOpen()){
+    beginEvening(); save(); render(); return;
+  }
+  render();
+  if(f && isBot(f) && !AI_BUSY && !isModalOpen()) scheduleBot();
+}
+function mcOnMap(){ let n=0; CLEARING_IDS.forEach(c => n += CL(c).w.MC||0); return n; }
+function edOnMap(){ let n=0; CLEARING_IDS.forEach(c => n += CL(c).w.ED||0); return n; }
+function waOnMap(){ let n=0; CLEARING_IDS.forEach(c => n += CL(c).w.WA||0); return n; }
+
+/* 전투 비용 처리 포함 진입점 */
+function battleAction(att, c, def, opts){
+  opts = opts || {};
+  if(S.winner) return false;
+  if(!opts.free){
+    if(att === 'MC'){
+      if(S.phase !== 'daylight' || F('MC').actionsLeft <= 0) return false;
+      F('MC').actionsLeft--;
+    } else if(att === 'WA'){
+      if(S.phase === 'evening'){ if(F('WA').opsLeft <= 0) return false; F('WA').opsLeft--; }
+    } else if(att === 'VB'){
+      if(S.phase !== 'daylight') return false;
+      if(readyItems('VB','sword') <= 0) return false;
+    }
+  }
+  startBattle(att, c, def, opts);
+  return true;
+}
+
+/* ---------------- 고양이 후작 ---------------- */
+function mcWoodAvailable(c){
+  const seen = { [c]:true }; const q = [c]; let total = CL(c).wood;
+  while(q.length){
+    const x = q.shift();
+    for(const nb of MAP[x].adj){
+      if(seen[nb] || ruleOf(nb) !== 'MC') continue;
+      seen[nb] = true; total += CL(nb).wood; q.push(nb);
+    }
+  }
+  return total;
+}
+function mcSpendWood(c, n){
+  const order = []; const seen = { [c]:true }; const q = [c];
+  while(q.length){
+    const x = q.shift(); order.push(x);
+    for(const nb of MAP[x].adj){ if(!seen[nb] && ruleOf(nb)==='MC'){ seen[nb]=true; q.push(nb); } }
+  }
+  let left = n;
+  for(const x of order){ if(left<=0) break; const take = Math.min(left, CL(x).wood); CL(x).wood -= take; F('MC').woodSupply = Math.min(WOOD_SUPPLY, F('MC').woodSupply + take); left -= take; }
+  return left === 0;
+}
+function mcBuildOptions(){
+  const p = F('MC'); const out = [];
+  if(S.phase !== 'daylight' || p.actionsLeft <= 0) return out;
+  ['sawmill','workshop','recruiter'].forEach(type => {
+    const k = (p.built[type]||0) + 1;
+    if(k > 6) return;
+    const cost = MC_COST[k];
+    CLEARING_IDS.forEach(c => {
+      if(ruleOf(c) !== 'MC') return;
+      if(freeSlots(c) <= 0) return;
+      if(bOfType('MC', c, type) > 0) return;
+      if(mcWoodAvailable(c) < cost) return;
+      out.push({ type, c, cost, vp: MC_VP[type][k], k });
+    });
+  });
+  return out;
+}
+function mcBuild(type, c){
+  const p = F('MC');
+  const k = (p.built[type]||0) + 1;
+  if(k > 6 || p.actionsLeft <= 0) return false;
+  const cost = MC_COST[k];
+  if(freeSlots(c) <= 0 || ruleOf(c) !== 'MC' || bOfType('MC', c, type) > 0) return false;
+  if(mcWoodAvailable(c) < cost) return false;
+  mcSpendWood(c, cost);
+  CL(c).b.push({ o:'MC', t:type });
+  p.built[type] = k;
+  p.actionsLeft--;
+  log(`🔨 고양이 후작: ${c}번 공터에 ${MC_BUILDING_KO[type]} 건설(목재 ${cost}개) → +${MC_VP[type][k]}점.`, 'MC');
+  score('MC', MC_VP[type][k], MC_BUILDING_KO[type]);
+  afterAction();
+  return true;
+}
+function mcRecruit(){
+  const p = F('MC');
+  if(p.recruited || p.actionsLeft <= 0) return false;
+  let placed = 0;
+  CLEARING_IDS.forEach(c => {
+    const n = bOfType('MC', c, 'recruiter');
+    for(let i=0;i<n;i++){ if(mcOnMap() < 25){ CL(c).w.MC = (CL(c).w.MC||0) + 1; placed++; } }
+  });
+  p.recruited = true; p.actionsLeft--;
+  log(`🐱 고양이 후작: 모집 — 병영 공터에 병사 ${placed}명 배치. (남은 행동 ${p.actionsLeft})`, 'MC');
+  afterAction();
+  return true;
+}
+function mcOverwork(c, cardId){
+  const p = F('MC');
+  if(p.actionsLeft <= 0 || p.woodSupply <= 0) return false;
+  if(bOfType('MC', c, 'sawmill') <= 0) return false;
+  if(!matchesSuit(cardSuitOf(cardId), MAP[c].suit)) return false;
+  if(!removeFromHand('MC', cardId)) return false;
+  toDiscard(cardId); CL(c).wood++; p.woodSupply--; p.actionsLeft--;
+  log(`🪓 고양이 후작: 과로 — 「${cardOf(cardId).name}」을 버려 ${c}번 공터에 목재 +1. (남은 행동 ${p.actionsLeft})`, 'MC');
+  afterAction();
+  return true;
+}
+function mcSpendBird(cardId){
+  const p = F('MC');
+  if(cardSuitOf(cardId) !== 'bird') return false;
+  if(!removeFromHand('MC', cardId)) return false;
+  toDiscard(cardId); p.birdSpent = true; p.actionsLeft++;
+  log(`🦅 고양이 후작: 새 문양 카드 「${cardOf(cardId).name}」을 버려 추가 행동 1회. (행동 ${p.actionsLeft})`, 'MC');
+  afterAction();
+  return true;
+}
+function mcStartMarch(){
+  const p = F('MC');
+  if(p.actionsLeft <= 0) return false;
+  p.actionsLeft--; p.marchLeft = 2;
+  return true;
+}
+function mcMove(from, to, n){
+  const p = F('MC');
+  const cl = CL(from);
+  if(n < 1 || (cl.w.MC||0) < n) return false;
+  if(!MAP[from].adj.includes(to)) return false;
+  if(!moveAllowed('MC', from, to)) return false;
+  cl.w.MC -= n; CL(to).w.MC = (CL(to).w.MC||0) + n;
+  log(`🐱 고양이 후작: ${from}→${to}로 병사 ${n}명 행군.`, 'MC');
+  afterAction();
+  return true;
+}
+function mcTaxCollector(){
+  const p = F('MC');
+  if(!craftedActive('MC','tax-collector') || p.flag.taxUsed) return false;
+  const c = CLEARING_IDS.find(c => (CL(c).w.MC||0) > 0);
+  if(c == null) return false;
+  CL(c).w.MC--; p.flag.taxUsed = true;
+  drawCards('MC', 1, true);
+  log(`💰 고양이 후작: 「세리」 — ${c}번 공터 병사 1명을 제거하고 카드 1장을 뽑는다.`, 'MC');
+  afterAction();
+  return true;
+}
+
+/* ---------------- 이어리 왕조 ---------------- */
+function edAddDecree(cardId, col){
+  const p = F('ED');
+  if(p.decreeAdded >= 2) return false;
+  if(cardSuitOf(cardId) === 'bird' && p.birdAdded) return false;
+  if(!DECREE_COLS.includes(col)) return false;
+  if(!removeFromHand('ED', cardId)) return false;
+  p.decree[col].push(cardId);
+  p.decreeAdded++;
+  if(cardSuitOf(cardId) === 'bird') p.birdAdded = true;
+  log(`🦅 이어리 왕조: 칙령[${DECREE_KO[col]}]에 「${cardOf(cardId).name}」 추가.`, 'ED');
+  afterAction();
+  return true;
+}
+function edDecreeAddOptions(){
+  const p = F('ED'); const out = [];
+  if(p.decreeAdded >= 2) return out;
+  p.hand.forEach(id => {
+    if(cardSuitOf(id) === 'bird' && p.birdAdded) return;
+    DECREE_COLS.forEach(col => out.push({ card:id, col }));
+  });
+  return out;
+}
+function edQueueItem(){
+  const p = F('ED');
+  if(!p.queue || p.queue.length === 0) return null;
+  return p.queue[0];
+}
+function edPopQueue(){
+  const p = F('ED');
+  p.queue.shift();
+  if(p.queue.length === 0){
+    // 칙령 완료 → 저녁으로
+    if(S.phase === 'daylight' && cur() === 'ED' && !S.winner){ beginEvening(); save(); render(); }
+  }
+}
+function edDecreeOptions(item){
+  const p = F('ED'); const out = [];
+  if(!item) return out;
+  const suit = item.card === 'VIZIER' ? 'bird' : cardSuitOf(item.card);
+  const col = item.col;
+  if(col === 'recruit'){
+    const need = p.leader === 'charismatic' ? 2 : 1;
+    if(20 - edOnMap() < need) return out;
+    CLEARING_IDS.forEach(c => { if(bOfType('ED', c, 'roost') > 0 && matchesSuit(suit, MAP[c].suit)) out.push({ kind:'recruit', c, n:need }); });
+  } else if(col === 'move'){
+    CLEARING_IDS.forEach(from => {
+      if(!matchesSuit(suit, MAP[from].suit)) return;
+      const n = CL(from).w.ED || 0; if(n <= 0) return;
+      MAP[from].adj.forEach(to => {
+        if(!moveAllowed('ED', from, to)) return;
+        for(let q=1;q<=n;q++) out.push({ kind:'move', from, to, n:q });
+      });
+    });
+  } else if(col === 'battle'){
+    CLEARING_IDS.forEach(c => {
+      if(!matchesSuit(suit, MAP[c].suit)) return;
+      if((CL(c).w.ED||0) <= 0) return;
+      enemiesIn('ED', c).forEach(def => out.push({ kind:'battle', c, def }));
+    });
+  } else if(col === 'build'){
+    if(totalB('ED','roost') >= MAX_ROOSTS) return out;
+    CLEARING_IDS.forEach(c => {
+      if(!matchesSuit(suit, MAP[c].suit)) return;
+      if(ruleOf(c) !== 'ED') return;
+      if(S.f.MC.keep === c) return;
+      if(bOfType('ED', c, 'roost') > 0 || freeSlots(c) <= 0) return;
+      out.push({ kind:'build', c });
+    });
+  }
+  return out;
+}
+function edResolve(opt){
+  const p = F('ED');
+  const item = edQueueItem(); if(!item) return false;
+  if(opt.kind === 'recruit'){
+    CL(opt.c).w.ED = (CL(opt.c).w.ED||0) + opt.n;
+    log(`🦅 이어리 왕조: 칙령 징집 — ${opt.c}번 공터에 병사 ${opt.n}명.`, 'ED');
+    edPopQueue(); afterAction(); return true;
+  }
+  if(opt.kind === 'move'){
+    CL(opt.from).w.ED -= opt.n; CL(opt.to).w.ED = (CL(opt.to).w.ED||0) + opt.n;
+    log(`🦅 이어리 왕조: 칙령 이동 — ${opt.from}→${opt.to} 병사 ${opt.n}명.`, 'ED');
+    if(CL(opt.to).sym) outrage('ED', opt.to);
+    edPopQueue(); afterAction(); return true;
+  }
+  if(opt.kind === 'build'){
+    CL(opt.c).b.push({ o:'ED', t:'roost' });
+    log(`🦅 이어리 왕조: 칙령 건설 — ${opt.c}번 공터에 둥지.`, 'ED');
+    edPopQueue(); afterAction(); return true;
+  }
+  if(opt.kind === 'battle'){
+    if(p.queue.length > 0) p.queue.shift();
+    startBattle('ED', opt.c, opt.def, { free:true, decree:true });
+    if(p.queue.length === 0 && !isModalOpen()){ save(); afterAction(); }
+    return true;
+  }
+  return false;
+}
+function edTurmoil(){
+  const p = F('ED');
+  let birds = 0;
+  DECREE_COLS.forEach(col => p.decree[col].forEach(card => { if(card === 'VIZIER' || cardSuitOf(card) === 'bird') birds++; }));
+  if(birds > 0) loseVP('ED', birds, '혼란: 칙령의 새 카드 수');
+  DECREE_COLS.forEach(col => p.decree[col].forEach(card => { if(card !== 'VIZIER') toDiscard(card); }));
+  p.decree = { recruit:[], move:[], battle:[], build:[] };
+  if(p.leader){ p.retired.push(p.leader); }
+  p.leader = null;
+  if(p.retired.length >= 4){ p.retired = []; }
+  p.queue = [];
+  log(`💥 이어리 왕조: 혼란! 칙령을 폐기하고 지도자를 물러나게 한다. (${birds}점 감소)`, 'ED');
+  if(isBot('ED')){ botChooseLeader(); save(); beginEvening(); save(); render(); return; }
+  UI.pending = { type:'leader' };
+  save(); render();
+  openLeaderModal(true);
+}
+function edLeaderOptions(){ return Object.keys(LEADERS).filter(l => !F('ED').retired.includes(l)); }
+function edChooseLeader(leader, afterTurmoil){
+  applyLeader('ED', leader);
+  log(`🦅 이어리 왕조: 새 지도자 「${LEADERS[leader].name}」.`, 'ED');
+  save();
+  if(afterTurmoil){ UI.pending = null; beginEvening(); }
+  save(); render();
+}
+
+/* ---------------- 우드랜드 연합 ---------------- */
+function sympathyCount(){ return CLEARING_IDS.filter(c => CL(c).sym).length; }
+function martialLaw(c){
+  const cl = CL(c);
+  return (cl.w.MC||0) >= 3 || (cl.w.ED||0) >= 3;
+}
+function waSpreadOptions(){
+  const p = F('WA'); const out = [];
+  const k = sympathyCount() + 1;
+  if(k > WA_MAX_SYMPATHY) return out;
+  const base = SYMPATHY_COST[k];
+  CLEARING_IDS.forEach(c => {
+    if(CL(c).sym) return;
+    if(S.f.MC.keep === c) return;
+    if(sympathyCount() > 0 && !MAP[c].adj.some(a => CL(a).sym)) return;
+    const cost = base + (martialLaw(c) ? 1 : 0);
+    const match = p.supporters.filter(id => matchesSuit(cardSuitOf(id), MAP[c].suit));
+    if(match.length >= cost) out.push({ c, cost, vp: SYMPATHY_VP[k], ml: martialLaw(c) });
+  });
+  return out;
+}
+function waSpendSupporters(suit, n){
+  const p = F('WA');
+  const match = p.supporters.filter(id => matchesSuit(cardSuitOf(id), suit)).sort((a,b) => (cardSuitOf(a)==='bird'?1:0)-(cardSuitOf(b)==='bird'?1:0));
+  if(match.length < n) return false;
+  for(let i=0;i<n;i++){ removeSupporter('WA', match[i]); toDiscard(match[i]); }
+  return true;
+}
+function waSpread(c){
+  const p = F('WA');
+  const opt = waSpreadOptions().find(o => o.c === c); if(!opt) return false;
+  if(!waSpendSupporters(MAP[c].suit, opt.cost)) return false;
+  CL(c).sym = true;
+  log(`🕊️ 우드랜드 연합: ${c}번 공터(${SUITS[MAP[c].suit].name})에 동조 확산 — 지지자 ${opt.cost}장 소모${opt.ml?'(계엄 +1)':''}.`, 'WA');
+  score('WA', opt.vp, '동조 확산');
+  afterAction(); return true;
+}
+function waRevoltOptions(){
+  const p = F('WA'); const out = [];
+  CLEARING_IDS.forEach(c => {
+    if(!CL(c).sym) return;
+    if(S.f.MC.keep === c) return;
+    const s = MAP[c].suit;
+    if(p.bases[s]) return;
+    if(CLEARING_IDS.some(x => CL(x).b.some(b => b.o==='WA' && b.t==='base-'+s))) return;
+    const match = p.supporters.filter(id => matchesSuit(cardSuitOf(id), s));
+    if(match.length >= 2) out.push({ c, suit:s });
+  });
+  return out;
+}
+function waRevolt(c){
+  const p = F('WA'); const s = MAP[c].suit;
+  if(!CL(c).sym || p.bases[s]) return false;
+  if(!waSpendSupporters(s, 2)) return false;
+  let vp = 0; const cl = CL(c);
+  ['MC','ED'].forEach(o => {
+    if(!isActive(o)) return;
+    cl.w[o] = 0;
+    const before = cl.b.length;
+    cl.b = cl.b.filter(b => !(b.o === o && !(o === 'MC' && b.t === 'keep')));
+    vp += before - cl.b.length;
+    if(o === 'MC' && cl.wood > 0){ vp += cl.wood; S.f.MC.woodSupply = Math.min(WOOD_SUPPLY, S.f.MC.woodSupply + cl.wood); cl.wood = 0; }
+  });
+  if(isActive('VB') && S.f.VB.pos === c){ S.f.VB.pos = 'forest'; }
+  cl.b.push({ o:'WA', t:'base-'+s });
+  p.bases[s] = true;
+  const tw = sympathyCount();
+  const addW = Math.max(0, Math.min(tw, WA_WARRIORS - waOnMap()));
+  cl.w.WA = (cl.w.WA||0) + addW;
+  p.officers = Math.min(WA_MAX_OFFICERS, p.officers + 1);
+  log(`✊ 우드랜드 연합: ${c}번 공터(${SUITS[s].name})에서 반란! 기지 건설, 병사 ${addW}명·장교 +1, 적 구성물 제거로 +${vp}점.`, 'WA');
+  score('WA', vp, '반란');
+  afterAction(); return true;
+}
+function waMobilize(cardId){
+  const p = F('WA');
+  if(!removeFromHand('WA', cardId)) return false;
+  addSupporter(cardId);
+  log(`📣 우드랜드 연합: 동원 — 「${cardOf(cardId).name}」을 지지자로. (지지자 ${p.supporters.length}장)`, 'WA');
+  afterAction(); return true;
+}
+function waTrainOptions(){
+  const p = F('WA'); const out = [];
+  if(p.officers >= WA_MAX_OFFICERS) return out;
+  const baseSuits = ['fox','rabbit','mouse'].filter(s => CLEARING_IDS.some(c => CL(c).b.some(b => b.o==='WA' && b.t==='base-'+s)) || p.bases[s] && CLEARING_IDS.some(c => CL(c).b.some(b => b.o==='WA' && b.t==='base-'+s)));
+  const have = new Set();
+  CLEARING_IDS.forEach(c => CL(c).b.forEach(b => { if(b.o==='WA' && b.t.startsWith('base-')) have.add(b.t.slice(5)); }));
+  p.hand.forEach(id => { [...have].forEach(s => { if(matchesSuit(cardSuitOf(id), s)) out.push({ card:id, suit:s }); }); });
+  // 중복 제거
+  const seen = new Set(); return out.filter(o => { const k = o.card; if(seen.has(k)) return false; seen.add(k); return true; });
+}
+function waTrain(cardId){
+  const p = F('WA');
+  if(!waTrainOptions().some(o => o.card === cardId)) return false;
+  removeFromHand('WA', cardId); toDiscard(cardId); p.officers = Math.min(WA_MAX_OFFICERS, p.officers + 1);
+  log(`🎖️ 우드랜드 연합: 훈련 — 「${cardOf(cardId).name}」을 버려 장교 +1. (장교 ${p.officers}명)`, 'WA');
+  afterAction(); return true;
+}
+function waOrganizeOptions(){
+  const out = [];
+  CLEARING_IDS.forEach(c => {
+    if(CL(c).sym) return;
+    if(S.f.MC.keep === c) return;
+    if((CL(c).w.WA||0) > 0) out.push(c);
+  });
+  return out;
+}
+function waOrganize(c){
+  const p = F('WA');
+  if(S.phase !== 'evening' || p.opsLeft <= 0) return false;
+  if(CL(c).sym || (CL(c).w.WA||0) <= 0) return false;
+  CL(c).w.WA--; CL(c).sym = true; p.opsLeft--;
+  const k = Math.min(10, sympathyCount());
+  log(`🕊️ 우드랜드 연합: 조직화 — ${c}번 공터에 병사 1명을 보태 동조 토큰 배치.`, 'WA');
+  score('WA', SYMPATHY_VP[k], '조직화');
+  if(p.opsLeft === 0) waOpsFinished();
+  afterAction(); return true;
+}
+function waRecruitBase(c){
+  const p = F('WA');
+  if(p.opsLeft <= 0) return false;
+  if(!CL(c).b.some(b => b.o==='WA' && b.t.startsWith('base-'))) return false;
+  if(waOnMap() >= WA_WARRIORS) return false;
+  CL(c).w.WA = (CL(c).w.WA||0) + 1; p.opsLeft--;
+  log(`✊ 우드랜드 연합: 기지에서 모집 — ${c}번 공터 병사 +1.`, 'WA');
+  if(p.opsLeft === 0) waOpsFinished();
+  afterAction(); return true;
+}
+function waMoveWarriors(from, to, n){
+  const p = F('WA');
+  if(S.phase !== 'evening' || p.opsLeft <= 0) return false;
+  if((CL(from).w.WA||0) < n || n < 1) return false;
+  if(!MAP[from].adj.includes(to) || !moveAllowed('WA', from, to)) return false;
+  CL(from).w.WA -= n; CL(to).w.WA = (CL(to).w.WA||0) + n; p.opsLeft--;
+  log(`🕊️ 우드랜드 연합: ${from}→${to} 병사 ${n}명 이동.`, 'WA');
+  if(CL(to).sym) outrage('WA', to);
+  if(p.opsLeft === 0) waOpsFinished();
+  afterAction(); return true;
+}
+function waOpsFinished(){
+  const p = F('WA');
+  if(p.flag.eveningDrawn) return;
+  waEveningDraw();
+  pendingDiscardOrFinish('WA');
+}
+
+/* ---------------- 방랑자 ---------------- */
+function vbHostileIn(c){
+  if(c === 'forest') return false;
+  const vb = S.f.VB;
+  return S.order.some(o => o !== 'VB' && vb.rel[o] === 'hostile' && hasPieceIn(o, c));
+}
+function vbMove(dest){
+  const vb = S.f.VB;
+  if(vb.pos === dest) return false;
+  const from = vb.pos;
+  if(from !== 'forest' && dest !== 'forest' && !MAP[from].adj.includes(dest)) return false;
+  let need = 1;
+  if(dest !== 'forest'){
+    if(vb.char !== 'ranger' && vbHostileIn(dest)) need = 2;
+    if(S.f.MC.keep === dest) need = Math.max(need, 1);
+  }
+  if(readyItems('VB','boot') < need) return false;
+  for(let i=0;i<need;i++) exhaustItem('boot');
+  vb.pos = dest;
+  log(`🦝 방랑자: ${from === 'forest' ? '숲' : from+'번'} → ${dest === 'forest' ? '숲' : dest+'번 공터'} 이동(신발 ${need}개).`, 'VB');
+  afterAction(); return true;
+}
+function vbCanExplore(){
+  const vb = S.f.VB;
+  return typeof vb.pos === 'number' && CL(vb.pos).ruin && readyItems('VB','torch') > 0;
+}
+function vbExplore(){
+  const vb = S.f.VB;
+  if(!vbCanExplore()) return false;
+  exhaustItem('torch');
+  const item = CL(vb.pos).ruin;
+  CL(vb.pos).ruin = null;
+  S.f.VB.items[item].ready++;
+  log(`🔦 방랑자: ${vb.pos}번 폐허 탐험(횃불 소진) → 아이템 「${ITEMS[item].name}」 획득.`, 'VB');
+  score('VB', 1, '폐허 탐험');
+  afterAction(); return true;
+}
+function vbCanQuest(q, pos){
+  if(typeof pos !== 'number') return false;
+  const quest = QUEST_BY_ID[q];
+  if(!quest || quest.suit !== MAP[pos].suit) return false;
+  const need = {};
+  quest.items.forEach(t => need[t] = (need[t]||0)+1);
+  return Object.keys(need).every(t => readyItems('VB', t) >= need[t]);
+}
+function vbQuestOptions(){
+  const vb = S.f.VB;
+  return S.quests.filter(q => vbCanQuest(q, vb.pos));
+}
+function vbCompleteQuest(qid, reward){
+  const vb = S.f.VB;
+  const quest = QUEST_BY_ID[qid];
+  if(!vbCanQuest(qid, vb.pos)) return false;
+  quest.items.forEach(t => exhaustItem(t));
+  vb.quests = vb.quests || []; vb.quests.push(qid);
+  const i = S.quests.indexOf(qid); if(i >= 0) S.quests.splice(i,1);
+  if(S.questDeck.length > 0) S.quests.push(S.questDeck.shift());
+  if(reward === 'draw'){ drawCards('VB', 2, true); log(`📜 방랑자: 모험 「${quest.name}」 완료 → 카드 2장 뽑기.`, 'VB'); }
+  else {
+    const n = vb.quests.filter(x => QUEST_BY_ID[x].suit === quest.suit).length;
+    log(`📜 방랑자: 모험 「${quest.name}」 완료 → +${n}점.`, 'VB');
+    score('VB', n, '모험');
+  }
+  afterAction(); return true;
+}
+function vbBattleOptions(){
+  const vb = S.f.VB;
+  if(typeof vb.pos !== 'number') return [];
+  return enemiesIn('VB', vb.pos);
+}
+function vbAidOptions(){
+  const vb = S.f.VB;
+  if(typeof vb.pos !== 'number') return [];
+  const suit = MAP[vb.pos].suit;
+  const out = [];
+  S.order.forEach(o => {
+    if(o === 'VB') return;
+    if(vb.rel[o] === 'hostile') return;
+    if(!hasPieceIn(o, vb.pos)) return;
+    const card = vb.hand.find(id => matchesSuit(cardSuitOf(id), suit));
+    if(card) out.push({ target:o, card });
+  });
+  return out;
+}
+function vbAid(target, cardId){
+  const vb = S.f.VB; const p = F('VB');
+  if(vb.rel[target] === 'hostile' || typeof vb.pos !== 'number') return false;
+  if(!matchesSuit(cardSuitOf(cardId), MAP[vb.pos].suit)) return false;
+  if(!removeFromHand('VB', cardId)) return false;
+  F(target).hand.push(cardId);
+  log(`🤝 방랑자: 구호 — 「${cardOf(cardId).name}」을 ${FACTIONS[target].name}에게 건넨다.`, 'VB');
+  // 상대의 완성 아이템 중 1개를 가져온다
+  const tp = F(target);
+  const itemIdx = tp.crafted.findIndex(id => cardOf(id).kind === 'item');
+  if(itemIdx >= 0){ const cid = tp.crafted.splice(itemIdx,1)[0]; S.f.VB.items[cardOf(cid).item].ready++; log(`🎁 방랑자: ${FACTIONS[target].name}에게서 아이템 「${ITEMS[cardOf(cid).item].name}」을 받았다.`, 'VB'); }
+  if(vb.rel[target] === 'allied'){
+    log(`💞 방랑자: 동맹 ${FACTIONS[target].name}과의 구호 → +2점.`, 'VB');
+    score('VB', 2, '동맹 구호');
+  } else {
+    const i = REL_STEPS.indexOf(vb.rel[target]);
+    if(i >= 0 && i < REL_STEPS.length - 1){ vb.rel[target] = REL_STEPS[i+1]; log(`💚 방랑자–${FACTIONS[target].name} 관계: ${REL_KO[vb.rel[target]]}`, 'VB'); }
+  }
+  afterAction(); return true;
+}
+function vbStrikeOptions(){
+  const vb = S.f.VB; const out = [];
+  if(typeof vb.pos !== 'number') return out;
+  const items = [];
+  if(readyItems('VB','sword') > 0) items.push('sword');
+  if(readyItems('VB','crossbow') > 0) items.push('crossbow');
+  if(!items.length) return out;
+  enemiesIn('VB', vb.pos).forEach(t => items.forEach(it => out.push({ target:t, item:it })));
+  return out;
+}
+function vbStrike(target, itemType){
+  const vb = S.f.VB;
+  if(typeof vb.pos !== 'number') return false;
+  if(readyItems('VB', itemType) <= 0) return false;
+  if(!hasPieceIn(target, vb.pos)) return false;
+  exhaustItem(itemType);
+  const c = vb.pos;
+  if(vb.rel[target] === 'allied'){
+    vb.rel[target] = 'hostile';
+    log(`⚔️ 방랑자: 동맹 ${FACTIONS[target].name}을 타격(${ITEMS[itemType].name} 소진) → 관계가 적대로 변한다!`, 'VB');
+  } else {
+    log(`⚔️ 방랑자: ${FACTIONS[target].name}을 타격(${ITEMS[itemType].name} 소진) — 피해 1.`, 'VB');
+    const res = dealDamageTo(target, c, 1, 'VB', {});
+    if(vb.rel[target] === 'hostile' && (res.buildings + res.tokens) > 0) score('VB', res.buildings + res.tokens, '적대 약탈');
+    if(target === 'MC' && res.warriors > 0) fieldHospital(c, res.warriors, ()=>{});
+  }
+  afterAction(); return true;
+}
+function vbRepairAvailable(){
+  const vb = S.f.VB;
+  if(readyItems('VB','hammer') <= 0) return [];
+  return ITEM_TYPES.filter(t => S.f.VB.items[t].dmg > 0 || S.f.VB.items[t].used > 0);
+}
+function vbRepair(itemType){
+  const vb = S.f.VB;
+  const it = S.f.VB.items[itemType];
+  if(readyItems('VB','hammer') <= 0 || (it.dmg <= 0 && it.used <= 0)) return false;
+  if(it.dmg > 0){ it.dmg--; it.ready++; } else { it.used--; it.ready++; }
+  log(`🔧 방랑자: 수리 — 아이템 「${ITEMS[itemType].name}」 복구.`, 'VB');
+  afterAction(); return true;
+}
+function vbRefresh(itemType){
+  const vb = S.f.VB;
+  const it = S.f.VB.items[itemType];
+  if(vb.refreshLeft <= 0 || (it.used <= 0 && it.dmg <= 0)) return false;
+  if(it.used > 0){ it.used--; it.ready++; } else { it.dmg--; it.ready++; }
+  vb.refreshLeft--;
+  return true;
+}
+function vbRefreshBest(){
+  const vb = S.f.VB;
+  const order = ['boot','torch','sword','crossbow','hammer','tea','coin','bag'];
+  let n = 0;
+  while(vb.refreshLeft > 0){
+    const t = order.find(x => S.f.VB.items[x].used > 0 || S.f.VB.items[x].dmg > 0);
+    if(!t) break;
+    const it = S.f.VB.items[t];
+    if(it.used > 0){ it.used--; it.ready++; } else { it.dmg--; it.ready++; }
+    vb.refreshLeft--; n++;
+  }
+  return n;
+}
+function vbSlip(dest){
+  const vb = S.f.VB;
+  if(vb.slipped) return false;
+  if(!vbMove(dest)) return false;
+  vb.slipped = true;
+  return true;
+}
+
+/* ---------------- 공통: 지속 효과 행동 ---------------- */
+function royalClaim(f){
+  const p = F(f);
+  if(!craftedActive(f, 'royal-claim')) return false;
+  consumeCrafted(f, 'royal-claim');
+  const n = countRuled(f);
+  log(`👑 ${FACTIONS[f].name}: 「왕권 주장」 — 통치 공터 ${n}곳 → +${n}점.`, f);
+  score(f, n, '왕권 주장');
+  afterAction(); return true;
+}
+function commandWarrenBattle(f, c, def){
+  if(!craftedActive(f, 'command-warren')) return false;
+  F(f).flag.warrenUsed = true;
+  return battleAction(f, c, def, { free:true });
+}
+/* ============================================================
+   화면 · 모달 · 렌더링
+   ============================================================ */
+function toast(msg){
+  const box = document.getElementById('toast');
+  const el = document.createElement('div'); el.className = 'toast-item'; el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; setTimeout(() => el.remove(), 420); }, 1800);
+}
+
+/* ---------- 모달 ---------- */
+let MODAL_BUTTONS = [];
+function openModal(opt){
+  const root = document.getElementById('modal-root');
+  const size = opt.wide ? ' wide' : (opt.narrow ? ' narrow' : '');
+  const btns = opt.buttons || [];
+  MODAL_BUTTONS = btns;
+  root.innerHTML = `<div class="modal${size}" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>${opt.title || ''}</h2>${opt.dismissable === false ? '' : '<button data-mclose="1" aria-label="닫기">✕</button>'}</div>
+      <div class="modal-body">${opt.body || ''}</div>
+      ${btns.length ? `<div class="modal-foot">${btns.map((b,i) => `<button class="btn ${b.kind||''}" data-mbtn="${i}" ${b.disabled?'disabled':''}>${esc(b.label)}</button>`).join('')}</div>` : ''}
+    </div>`;
+  root.classList.remove('hidden');
+  root.querySelectorAll('[data-mclose]').forEach(b => b.addEventListener('click', closeModal));
+  root.querySelectorAll('[data-mbtn]').forEach(b => b.addEventListener('click', () => {
+    const i = parseInt(b.dataset.mbtn, 10);
+    const B = MODAL_BUTTONS[i]; if(!B) return;
+    closeModal();
+    if(B.onClick) B.onClick();
+  }));
+  UI.modal = opt;
+}
+function closeModal(){
+  const root = document.getElementById('modal-root');
+  root.classList.add('hidden'); root.innerHTML = ''; UI.modal = null; MODAL_BUTTONS = [];
+}
+
+/* ---------- 화면 전환 ---------- */
+function showScreen(name){
+  document.getElementById('screen-title').classList.toggle('hidden', name !== 'title');
+  document.getElementById('screen-setup').classList.toggle('hidden', name !== 'setup');
+  document.getElementById('screen-game').classList.toggle('on', name === 'game');
+  UI.screen = name;
+  if(name === 'game'){ layoutResponsive(); setPTab('board'); }
+}
+
+/* ---------- APK 세로 화면: 하단 탭(지도 · 행동·카드 · 기록) ---------- */
+const P_TABS = ['board','act','log'];
+function isNarrowPortrait(){
+  try { return window.matchMedia('(max-width:640px)').matches; } catch(e){ return (window.innerWidth || 390) <= 640; }
+}
+function setPTab(t){
+  if(P_TABS.indexOf(t) < 0) t = 'board';
+  const g = document.getElementById('screen-game');
+  if(g) g.setAttribute('data-ptab', t);
+  document.querySelectorAll('#ptab button').forEach(b => b.classList.toggle('on', b.getAttribute('data-ptab') === t));
+  const pb = document.getElementById('pboard'); if(pb) pb.scrollTop = 0;
+  const ss = document.getElementById('side-scroll'); if(ss) ss.scrollTop = 0;
+  const lg = document.getElementById('ptab-log'); if(lg) lg.scrollTop = 0;
+}
+function layoutResponsive(){
+  const narrow = isNarrowPortrait();
+  const boxC = document.getElementById('box-clearing');
+  const boxA = document.getElementById('box-actions');
+  const extra = document.getElementById('pboard-extra');
+  const scroll = document.getElementById('side-scroll');
+  const hand = document.getElementById('box-hand');
+  if(boxC && boxA && extra && scroll && hand){
+    if(narrow){
+      if(boxC.parentElement !== extra) extra.appendChild(boxC);
+      if(boxA.parentElement !== extra) extra.appendChild(boxA);
+    } else {
+      if(boxC.parentElement !== scroll) scroll.insertBefore(boxC, hand);
+      if(boxA.parentElement !== scroll) scroll.insertBefore(boxA, boxC);
+    }
+  }
+}
+function initPortraitTabs(){
+  const nav = document.getElementById('ptab');
+  if(nav) nav.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-ptab]');
+    if(b) setPTab(b.getAttribute('data-ptab'));
+  });
+  try {
+    const mq = window.matchMedia('(max-width:640px)');
+    const onCh = () => { layoutResponsive(); if(S) render(); };
+    if(mq.addEventListener) mq.addEventListener('change', onCh);
+    else if(mq.addListener) mq.addListener(onCh);
+  } catch(e){}
+  layoutResponsive();
+  setPTab('board');
+}
+
+/* ---------- 타이틀·설정 ---------- */
+function renderTitle(){
+  document.getElementById('title-factions').innerHTML = FACTION_ORDER.map(f => {
+    const F0 = FACTIONS[f];
+    return `<div class="faction-mini"><img src="${F0.img}" alt="" onerror="this.style.visibility='hidden'"><span class="dot" style="background:${F0.fill}"></span><span>${F0.name}</span></div>`;
+  }).join('');
+  const sv = loadSave();
+  const resumeBtn = document.getElementById('btn-resume');
+  if(sv && !sv.winner){ resumeBtn.classList.remove('hidden'); resumeBtn.textContent = `💾 이어하기 (라운드 ${sv.round})`; }
+  else resumeBtn.classList.add('hidden');
+}
+
+function renderSetup(){
+  const mode = UI.setupMode;
+  document.getElementById('setup-grid').innerHTML = FACTION_ORDER.map(f => {
+    const F0 = FACTIONS[f];
+    const m = mode[f];
+    return `<div class="seat-card ${m === 'off' ? 'off' : ''} ${m === 'bot' ? 'bot' : ''}">
+      <div class="seat-top">
+        <img src="${F0.img}" alt="" onerror="this.style.visibility='hidden'">
+        <div><div class="seat-name" style="color:${F0.color}">${F0.name}</div><div class="seat-en">${F0.en}</div></div>
+      </div>
+      <div class="seat-body"><div class="desc">${F0.desc}</div></div>
+      <div class="seat-toggle">
+        <button data-f="${f}" data-v="human" class="${m==='human'?'on':''}">🧑 사람</button>
+        <button data-f="${f}" data-v="bot" class="${m==='bot'?'on':''}">🤖 AI</button>
+        <button data-f="${f}" data-v="off" class="${m==='off'?'on':''}">🚫 제외</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.seat-toggle button').forEach(b => b.addEventListener('click', () => {
+    const f = b.dataset.f, v = b.dataset.v;
+    UI.setupMode[f] = v;
+    if(v !== 'off'){
+      // 최소 한 명은 사람? 아니라도 됨(전원 봇 관전 가능)
+    }
+    renderSetup();
+  }));
+  const activeCount = FACTION_ORDER.filter(f => mode[f] !== 'off').length;
+  document.getElementById('setup-hint').textContent = `선택된 진영 ${activeCount}개 · 사람 ${FACTION_ORDER.filter(f => mode[f]==='human').length}명 / AI ${FACTION_ORDER.filter(f => mode[f]==='bot').length}개`;
+  const firstSel = document.getElementById('opt-first');
+  [...firstSel.options].forEach(o => { o.disabled = mode[FACTION_ORDER[parseInt(o.value,10)]] === 'off'; });
+}
+
+/* ---------- 카드 HTML ---------- */
+function vpBadge(c){
+  if(c.vp) return c.vp + '점';
+  if(c.kind === 'ambush') return '기습';
+  if(c.kind === 'dominance') return '우세';
+  if(c.kind === 'favor') return '총애';
+  if(c.kind === 'vizier') return '충신';
+  if(c.pers === 'pers') return '지속';
+  if(c.pers === 'once') return '1회용';
+  return '1회성';
+}
+function cardHTML(id, extra){
+  const c = cardOf(id);
+  return `<div class="card ${c.suit} ${extra||''}" data-cardview="${id}">
+    <span class="csuit">${SUITS[c.suit].glyph}</span>
+    <div class="ctop"><span class="cname">${esc(c.name)}</span><span class="cvp">${vpBadge(c)}</span></div>
+    <div class="ccost">비용: ${esc(c.costText)}</div>
+    <div class="cdesc">${esc(c.desc)}</div></div>`;
+}
+function showCardModal(id){
+  const c = cardOf(id);
+  openModal({ narrow:true, title:`${SUITS[c.suit].glyph} ${esc(c.name)} (${SUITS[c.suit].name})`,
+    body:`<div class="box" style="background:#fffaf0">
+        <div class="res-row"><span class="res">문양 ${SUITS[c.suit].name}</span><span class="res">비용 ${esc(c.costText)}</span><span class="res">${vpBadge(c)}</span></div>
+        <p style="font-size:15px;line-height:1.6;margin:8px 0 0">${esc(c.desc)}</p>
+      </div>`,
+    buttons:[{label:'닫기', kind:'primary', onClick:()=>{}}] });
+}
+
+/* ---------- 상단 바 ---------- */
+function renderTop(){
+  const chips = FACTION_ORDER.map(f => {
+    const F0 = FACTIONS[f], p = S.f[f];
+    const on = isActive(f);
+    const isCur = on && cur() === f;
+    const sub = on ? factionSummaryShort(f) : '참전 안 함';
+    return `<div class="chip ${isCur?'cur':''} ${on?'':'out'} ${on && isBot(f)?'botmark':''}">
+      <img src="${F0.img}" alt="" onerror="this.style.visibility='hidden'">
+      <div><div class="nm" style="color:${F0.color}">${F0.name}</div><div class="sub">${sub}</div></div>
+      <div class="v" style="color:${F0.color}">${on ? p.vp : '–'}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('score-chips').innerHTML = chips;
+  const f = cur();
+  const phaseKo = { birdsong:'아침', daylight:'낮', evening:'저녁' };
+  document.getElementById('phases').innerHTML = ['birdsong','daylight','evening'].map(p => `<span class="pill ${S.phase===p?'on':''}">${phaseKo[p]}</span>`).join('');
+  document.getElementById('turn-big').textContent = `라운드 ${S.round} · ${FACTIONS[f].name}${isBot(f)?' (AI)':''}`;
+  document.getElementById('turn-small').textContent = `${phaseKo[S.phase]} 단계${S.winner ? ' · 게임 종료' : ''}`;
+}
+function factionSummaryShort(f){
+  const p = S.f[f];
+  if(f === 'MC') return `목재 ${S.f.MC.woodSupply} · 행동 ${p.actionsLeft}${p.dom?' · 우세':''}`;
+  if(f === 'ED') return `둥지 ${totalB('ED','roost')} · 칙령 ${DECREE_COLS.reduce((s,c)=>s+p.decree[c].length,0)}${p.leader?' · '+LEADERS[p.leader].name:''}${p.dom?' · 우세':''}`;
+  if(f === 'WA') return `기지 ${['fox','rabbit','mouse'].filter(s=>p.bases[s]).length} · 장교 ${p.officers} · 지지자 ${p.supporters.length}${p.dom?' · 우세':''}`;
+  if(f === 'VB') return `${CHARACTERS[p.char].name} · ${p.pos==='forest'?'숲':p.pos+'번'}${p.dom?' · 우세':''}`;
+  return '';
+}
+
+/* ---------- 지도 ---------- */
+function slotGlyph(b){
+  const f = b.o;
+  let ch = '?';
+  if(f === 'MC') ch = { sawmill:'제', workshop:'작', recruiter:'병', keep:'요' }[b.t] || '?';
+  else if(f === 'ED') ch = '둥';
+  else if(f === 'WA') ch = '기';
+  return ch;
+}
+function clearingSVG(id){
+  const m = MAP[id], cl = CL(id);
+  const suit = SUITS[m.suit];
+  const ruler = ruleOf(id);
+  const r = 50;
+  const sel = UI.selected === id;
+  const ringColor = ruler ? FACTIONS[ruler].fill : suit.color;
+  let s = `<g class="clearing ${sel?'sel':''}" data-id="${id}">`;
+  s += `<circle class="hit" cx="${m.x}" cy="${m.y}" r="${r+6}"/>`;
+  s += `<circle cx="${m.x}" cy="${m.y}" r="${r}" fill="${suit.bg}" fill-opacity="${ruler?0.92:0.82}" stroke="${ringColor}" stroke-width="${ruler?6:4}" class="ring"/>`;
+  // suit 텍스트
+  s += `<text x="${m.x}" y="${m.y-30}" text-anchor="middle" font-size="16">${suit.glyph}</text>`;
+  // 번호 배지
+  s += `<circle cx="${m.x-r+6}" cy="${m.y-r+6}" r="13" fill="#2B2118"/><text x="${m.x-r+6}" y="${m.y-r+9}" text-anchor="middle" font-size="15" font-weight="900" fill="#FFF3D8">${id}</text>`;
+  // 통치 배지
+  if(ruler) s += `<text x="${m.x+r-8}" y="${m.y-r+10}" text-anchor="middle" font-size="15">${FACTIONS[ruler].glyph}</text>`;
+  // 토큰 줄 (요새·동조·목재)
+  let tok = '';
+  if(S.f.MC.keep === id && isActive('MC')) tok += '🏯';
+  if(cl.sym) tok += '🕊️';
+  if(cl.wood > 0) tok += `🪵${cl.wood}`;
+  if(tok) s += `<text x="${m.x}" y="${m.y-10}" text-anchor="middle" font-size="15">${tok}</text>`;
+  // 병사 줄
+  const ws = [];
+  ['MC','ED','WA'].forEach(f => { const n = cl.w[f]||0; if(n > 0) ws.push(`<tspan fill="${FACTIONS[f].color}" font-weight="900">${FACTIONS[f].glyph}${n}</tspan>`); });
+  if(ws.length) s += `<text x="${m.x}" y="${m.y+10}" text-anchor="middle" font-size="15">${ws.join(' ')}</text>`;
+  else s += `<text x="${m.x}" y="${m.y+10}" text-anchor="middle" font-size="12" fill="#8b7a5a">—</text>`;
+  // 슬롯 (건물) 줄
+  const slotArr = [];
+  cl.b.forEach(b => slotArr.push(b));
+  if(cl.ruin) slotArr.push({ ruin:true, item:cl.ruin });
+  while(slotArr.length < m.slots) slotArr.push(null);
+  const sw = 20, total = m.slots * sw + (m.slots-1)*2;
+  const sx = m.x - total/2;
+  slotArr.forEach((b, i) => {
+    const x = sx + i*(sw+2), y = m.y + 20;
+    if(!b){ s += `<rect x="${x}" y="${y}" width="${sw}" height="20" rx="4" fill="#fff8e7" fill-opacity=".55" stroke="#8b7a5a" stroke-width="1.5" stroke-dasharray="3 3"/>`; }
+    else if(b.ruin){ s += `<rect x="${x}" y="${y}" width="${sw}" height="20" rx="4" fill="#d9c9a4" stroke="#6b5230" stroke-width="1.8"/><text x="${x+sw/2}" y="${y+15}" text-anchor="middle" font-size="12" font-weight="900" fill="#5c4a36">R</text>`; }
+    else {
+      const col = FACTIONS[b.o].fill;
+      s += `<rect x="${x}" y="${y}" width="${sw}" height="20" rx="4" fill="${col}" stroke="#2B2118" stroke-width="1.8"/><text x="${x+sw/2}" y="${y+15}" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${slotGlyph(b)}</text>`;
+    }
+  });
+  // 방랑자 말
+  if(isActive('VB') && S.f.VB.pos === id) s += `<text x="${m.x+r-14}" y="${m.y+r-8}" text-anchor="middle" font-size="22">🦝</text>`;
+  s += `</g>`;
+  return s;
+}
+function renderMap(){
+  const lines = []; const seen = new Set();
+  CLEARING_IDS.forEach(a => MAP[a].adj.forEach(b => { const k = Math.min(a,b)+'-'+Math.max(a,b); if(seen.has(k)) return; seen.add(k); lines.push([a,b]); }));
+  document.getElementById('map-lines').innerHTML = lines.map(([a,b]) =>
+    `<line x1="${MAP[a].x}" y1="${MAP[a].y}" x2="${MAP[b].x}" y2="${MAP[b].y}" stroke="#2f2210" stroke-width="13" stroke-linecap="round" opacity=".55"/>` +
+    `<line x1="${MAP[a].x}" y1="${MAP[a].y}" x2="${MAP[b].x}" y2="${MAP[b].y}" stroke="#efd9a4" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 11" opacity=".92"/>`).join('');
+  document.getElementById('map-clearings').innerHTML = CLEARING_IDS.map(clearingSVG).join('');
+  document.querySelectorAll('#map-clearings .clearing').forEach(g => g.addEventListener('click', () => {
+    UI.selected = parseInt(g.dataset.id, 10);
+    render();
+  }));
+}
+
+/* ---------- 사이드 패널 ---------- */
+function renderSide(){
+  const f = cur(); const p = F(f); const F0 = FACTIONS[f];
+  const port = document.getElementById('cur-port');
+  port.src = F0.img; port.style.visibility = 'visible';
+  document.getElementById('cur-name').textContent = `${F0.glyph} ${F0.name}${isBot(f)?' · AI':''}`;
+  document.getElementById('cur-name').style.color = F0.color;
+  const phaseKo = { birdsong:'아침', daylight:'낮', evening:'저녁' };
+  document.getElementById('cur-status').textContent = `${phaseKo[S.phase]} 단계 · ${factionSummaryShort(f)}`;
+
+  // 자원 박스
+  let res = `<h3>${F0.name}의 상태 <span class="tiny">점수 ${p.vp}/30${p.dom?' · 우세 활성':''}</span></h3><div class="res-row">`;
+  if(f === 'MC'){
+    res += `<span class="res">🪵 목재 공급 ${p.woodSupply}</span><span class="res">🪚 제재소 ${totalB('MC','sawmill')}</span><span class="res">🛠️ 작업장 ${totalB('MC','workshop')}</span><span class="res">⚔️ 병영 ${totalB('MC','recruiter')}</span><span class="res">병사 ${mcOnMap()}/25</span><span class="res">행동 ${p.actionsLeft}${p.marchLeft>0?' (행군 '+p.marchLeft+')':''}</span>`;
+  } else if(f === 'ED'){
+    res += `<span class="res">🪹 둥지 ${totalB('ED','roost')}/7</span><span class="res">병사 ${edOnMap()}/20</span><span class="res">지도자 ${p.leader?LEADERS[p.leader].name:'없음'}</span><span class="res">카드 ${p.hand.length}</span>`;
+    res += `<div style="width:100%;margin-top:4px;font-size:12px">${DECREE_COLS.map(col => `<span class="res" style="margin-right:4px">${DECREE_KO[col]} ${p.decree[col].length}</span>`).join('')}</div>`;
+  } else if(f === 'WA'){
+    res += `<span class="res">🕊️ 동조 ${sympathyCount()}/10</span><span class="res">🏕️ 기지 ${['fox','rabbit','mouse'].filter(s=>p.bases[s]).length}/3</span><span class="res">🎖️ 장교 ${p.officers}</span><span class="res">지지자 ${p.supporters.length}</span><span class="res">병사 ${waOnMap()}/10</span>${S.phase==='evening'?`<span class="res">행동 ${p.opsLeft}</span>`:''}`;
+  } else if(f === 'VB'){
+    res += `<span class="res">📍 ${p.pos==='forest'?'숲':p.pos+'번 공터'}</span><span class="res">${CHARACTERS[p.char].name}</span><span class="res">손패 ${p.hand.length}/${handLimit('VB')}</span>`;
+    res += `<div style="width:100%;margin-top:4px;font-size:12px">${ITEM_TYPES.map(t => { const it = p.items[t]; if(!it.ready && !it.used && !it.dmg) return ''; return `<span class="res" style="margin:2px 3px 0 0">${ITEMS[t].glyph}${ITEMS[t].name} ${it.ready}${it.used?'+<s>'+it.used+'</s>':''}${it.dmg?' ✖'+it.dmg:''}</span>`; }).join('')}</div>`;
+    if(isActive('VB') && S.order.length > 1){
+      res += `<div style="width:100%;margin-top:4px;font-size:12px">${S.order.filter(o=>o!=='VB').map(o => `<span class="res" style="margin:2px 3px 0 0">${FACTIONS[o].glyph} ${REL_KO[p.rel[o]||'indifferent']}</span>`).join('')}</div>`;
+    }
+  }
+  res += `</div>`;
+  document.getElementById('box-res').innerHTML = res;
+
+  // 행동 박스
+  const acts = buildActions(f);
+  document.getElementById('box-actions').innerHTML = `<h3>할 일 <span class="tiny">${phaseKo[S.phase]} · ${isBot(f)?'AI가 진행 중':(isHuman(f)?'내 차례':'—')}</span></h3>` +
+    `<div class="act-row">${acts.map((a,i) => `<button class="act-btn ${a.hot?'hot':''}" data-act="${i}" ${a.disabled?'disabled':''}>${a.k?`<span class="k">${esc(a.k)}</span>`:''}<span>${esc(a.label)}</span>${a.sub?`<span class="sub">${esc(a.sub)}</span>`:''}</button>`).join('') || '<div class="tiny">할 수 있는 행동이 없습니다.</div>'}</div>`;
+  document.querySelectorAll('#box-actions [data-act]').forEach(b => b.addEventListener('click', () => {
+    const a = acts[parseInt(b.dataset.act, 10)]; if(a && a.onClick) a.onClick();
+  }));
+
+  // 선택 공터 상세
+  const c = UI.selected;
+  if(c){
+    const m = MAP[c], cl = CL(c), suit = SUITS[m.suit], ruler = ruleOf(c);
+    const ruins = cl.ruin ? `<span class="piece">폐허 R${(S.order.includes('VB') && isHuman('VB'))?' ('+ITEMS[cl.ruin].name+')':''}</span>` : '';
+    const pcs = [];
+    if(S.f.MC.keep === c && isActive('MC')) pcs.push(`<span class="piece">🏯 요새</span>`);
+    ['MC','ED','WA'].forEach(o => { if((cl.w[o]||0) > 0) pcs.push(`<span class="piece"><span class="sw" style="background:${FACTIONS[o].fill}"></span>${FACTIONS[o].name} 병사 ${cl.w[o]}</span>`); });
+    cl.b.forEach(b => { if(b.o === 'MC' && b.t === 'keep') return; pcs.push(`<span class="piece" style="background:${FACTIONS[b.o].fill};color:#fff">${slotGlyph(b)} ${b.o==='MC'?MC_BUILDING_KO[b.t]:(b.t.startsWith('base-')?SUITS[b.t.slice(5)].name+' 기지':MC_BUILDING_KO[b.t]||b.t)}</span>`); });
+    if(cl.sym) pcs.push(`<span class="piece">🕊️ 동조</span>`);
+    if(cl.wood>0) pcs.push(`<span class="piece">🪵 목재 ${cl.wood}</span>`);
+    if(isActive('VB') && S.f.VB.pos === c) pcs.push(`<span class="piece">🦝 방랑자</span>`);
+    const imgMap = { fox:'assets/clearing_fox.jpg', rabbit:'assets/clearing_rabbit.jpg', mouse:'assets/clearing_mouse.jpg' };
+    const ctxBtns = contextBattleButtons(f, c);
+    document.getElementById('box-clearing').innerHTML = `
+      <h3>${c}번 공터 <span class="tiny">${suit.glyph} ${suit.name} · ${m.slots}칸 중 ${freeSlots(c)}칸 비어 있음 · ${ruler ? FACTIONS[ruler].name+' 통치' : '통치자 없음'}</span></h3>
+      <div class="clearing-card">
+        <img src="${imgMap[m.suit]}" alt="" onerror="this.style.visibility='hidden'">
+        <div class="t"><div class="nm">${c}번 ${suit.name} 공터${m.corner?' · 모서리':''}</div>
+          <div class="st">연결: ${MAP[c].adj.map(a => a+'번').join(', ')}</div></div>
+      </div>
+      <div class="pieces">${ruins}${pcs.join('') || '<span class="piece">비어 있음</span>'}</div>
+      ${ctxBtns.length ? `<div class="actions" style="margin-top:6px">${ctxBtns.map((b,i) => `<button class="btn small ${b.kind||''}" data-ctx="${i}">${esc(b.label)}</button>`).join('')}</div>` : ''}`;
+    document.querySelectorAll('#box-clearing [data-ctx]').forEach(b => b.addEventListener('click', () => { const B = ctxBtns[parseInt(b.dataset.ctx,10)]; if(B) B.onClick(); }));
+  } else {
+    document.getElementById('box-clearing').innerHTML = `<h3>공터 정보</h3><div class="tiny">지도에서 공터를 누르면 통치권·구성물·연결을 볼 수 있습니다.</div>`;
+  }
+
+  // 손패
+  const hand = p.hand || [];
+  let handTitle = `손패 ${hand.length}${f==='VB'?'/'+handLimit('VB'):'/5'}`;
+  let handHTML = `<h3>손패 <span class="tiny">${handTitle} · 카드를 누르면 전체 설명</span></h3>`;
+  handHTML += `<div class="hand">${hand.map(id => cardHTML(id)).join('') || '<div class="tiny">손패가 없습니다.</div>'}</div>`;
+  if(f === 'WA' && p.supporters.length){
+    handHTML += `<div class="tiny" style="margin-top:2px">지지자 ${p.supporters.length}장: ${p.supporters.map(id => SUITS[cardSuitOf(id)].glyph).join(' ')}</div>`;
+  }
+  if(f === 'ED'){
+    const all = []; DECREE_COLS.forEach(col => p.decree[col].forEach(card => all.push(`${DECREE_KO[col]}:${card==='VIZIER'?'충신':cardOf(card).name}`)));
+    if(all.length) handHTML += `<div class="tiny" style="margin-top:2px">칙령 — ${all.join(' · ')}</div>`;
+  }
+  document.getElementById('box-hand').innerHTML = handHTML;
+  document.querySelectorAll('#box-hand [data-cardview]').forEach(el => el.addEventListener('click', () => showCardModal(el.dataset.cardview)));
+
+  // 스크롤 초기화 방지용: side-scroll 유지
+}
+
+function renderLog(){
+  const last = S.log[S.log.length-1];
+  document.getElementById('log-line').textContent = last ? last.t : '—';
+  const pl = document.getElementById('plog-list');
+  if(pl){
+    const items = S.log.slice(-200).reverse().map(l => `<div class="plog-item"><b>R${l.r}</b>${esc(l.t)}</div>`).join('');
+    pl.innerHTML = items || '<div class="plog-item">기록이 없습니다.</div>';
+    const cnt = document.getElementById('plog-count'); if(cnt) cnt.textContent = `총 ${S.log.length}줄`;
+  }
+}
+
+function render(){
+  if(!S){ return; }
+  renderTop(); renderMap(); renderSide(); renderLog();
+}
+
+/* ---------- 전투 모달 · 승리 · 규칙 · 기록 ---------- */
+function showDiceModal(ctx, cb){
+  const fa = FACTIONS[ctx.att], fd = FACTIONS[ctx.def];
+  const body = `
+    <div class="battle-sum">
+      <div class="battle-side" style="border-color:${fa.fill}"><b style="color:${fa.color}">공격자 · ${fa.name}</b><div>최대 피해 ${ctx.maxA}${ctx.attExtra?` (추가 +${ctx.attExtra})`:''}</div></div>
+      <div class="battle-side" style="border-color:${fd.fill}"><b style="color:${fd.color}">수비자 · ${fd.name}</b><div>최대 피해 ${ctx.maxD}${ctx.defExtra?` (추가 +${ctx.defExtra})`:''}</div></div>
+    </div>
+    <div class="dice-row"><div class="die rolling" id="die1">?</div><div class="die rolling" id="die2">?</div></div>
+    <div id="dice-result" style="text-align:center;font-size:14px;min-height:44px"></div>`;
+  openModal({ title:'🎲 전투 주사위', narrow:true, body, buttons:[{label:'계속', kind:'primary', disabled:true, onClick:()=>{ cb(); }}], dismissable:false });
+  const d1 = document.getElementById('die1'), d2 = document.getElementById('die2');
+  let ticks = 0;
+  const timer = setInterval(() => {
+    ticks++;
+    if(ticks < 9){
+      d1.textContent = rnd(4); d2.textContent = rnd(4);
+    } else {
+      clearInterval(timer);
+      d1.textContent = ctx.d1; d2.textContent = ctx.d2; d1.classList.remove('rolling'); d2.classList.remove('rolling');
+      const resEl = document.getElementById('dice-result');
+      if(resEl){
+        resEl.innerHTML = `<div>주사위 <b>${ctx.d1}</b> · <b>${ctx.d2}</b> → 공격자 눈 <b>${ctx.attDie}</b>, 수비자 눈 <b>${ctx.defDie}</b>${ctx.waDef?' <span style="color:var(--wa)">(연합 게릴라전)</span>':''}</div>
+          <div style="margin-top:6px"><b style="color:${fa.color}">${fa.name}</b> 피해 <b>${ctx.attHits}</b> → ${fd.name} &nbsp;·&nbsp; <b style="color:${fd.color}">${fd.name}</b> 피해 <b>${ctx.defHits}</b> → ${fa.name}</div>`;
+      }
+      const root = document.getElementById('modal-root');
+      const btn = root.querySelector('[data-mbtn="0"]');
+      if(btn){ btn.disabled = false; btn.className = 'btn primary'; }
+    }
+  }, 110);
+}
+
+function showWinnerModal(){
+  if(!S || !S.winner) return;
+  const f = S.winner.f, F0 = FACTIONS[f];
+  openModal({ title:'🏆 승리!', narrow:true, dismissable:false,
+    body:`<div class="win-card">
+        <img src="${F0.img}" alt="" onerror="this.style.visibility='hidden'">
+        <h2 style="color:${F0.color}">${F0.name}의 승리!</h2>
+        <p style="font-size:14px;line-height:1.5">${esc(S.winner.reason)} · 라운드 ${S.round}</p>
+        <div class="res-row" style="justify-content:center;margin-top:8px">${S.order.map(o => `<span class="res">${FACTIONS[o].glyph} ${FACTIONS[o].name} ${S.f[o].vp}점</span>`).join('')}</div>
+      </div>`,
+    buttons:[ { label:'🌳 새 게임', kind:'primary', onClick:()=>{ S = null; clearSave(); UI.selected = null; showScreen('title'); renderTitle(); } },
+              { label:'기록 보기', onClick:showHistory } ] });
+}
+
+function showRulesModal(){
+  openModal({ title:'📖 규칙 — 핵심 룰 요약 카드', wide:true,
+    body:`<div class="rules-grid">${RULE_SUMMARY.map((t,i) => `<div class="rule-card"><b>${i+1}.</b> ${esc(t)}</div>`).join('')}</div>
+      <h3 style="margin-top:6px">진영별 요약</h3>
+      <div class="rules-grid">
+        <div class="rule-card"><b>🐱 고양이 후작</b><br>아침: 제재소마다 목재 1개. 낮: 제작 → 행동 3회(전투·행군(이동 2회)·모집(턴당 1회)·건설·과로) + 새 문양 카드 1장을 버려 +1행동. 건물 비용은 1→2→3→3→4개. 요새는 제거되지 않으며, 병사가 제거되면 같은 문양 카드로 요새 공터에 복구(야전병원). 저녁: 카드 1장(+병영 3·5개 보너스) 뽑기.</div>
+        <div class="rule-card"><b>🦅 이어리 왕조</b><br>아침: 손패가 없으면 1장 뽑고, 칙령에 1~2장 추가(새 문양은 최대 1장). 낮: 둥지 제작 → 칙령을 징집→이동→전투→건설 순으로 모두 해결. 하나라도 못 하면 즉시 혼란(새 카드 수만큼 점수 감소, 칙령 폐기, 지도자 교체). 저녁: 둥지 수에 따른 점수와 드로우.</div>
+        <div class="rule-card"><b>🐰 우드랜드 연합</b><br>아침: 지지자 카드로 동조 확산(비용·점수는 트랙, 다른 진영 병사 3명 이상이면 계엄 +1장)과 반란(동조 공터+같은 문양 지지자 2장 → 적 구성물 제거, 기지·병사·장교). 낮: 제작·동원·훈련. 저녁: 장교 수만큼 이동·전투·모집·조직화.</div>
+        <div class="rule-card"><b>🦝 방랑자</b><br>아침: 아이템 복구(3+찻주전자×2)와 이동 1회. 낮: 횃불로 폐허 탐험(+1점), 이동, 전투, 모험(아이템 2개 소진 → 점수/카드), 제작, 구호, 타격, 수리. 관계는 무관심→호의→우호→동맹, 동맹 구호는 +2점. 저녁: 숲에서 전체 수리, 드로우 1+동전.</div>
+      </div>`,
+    buttons:[{label:'닫기', kind:'primary', onClick:()=>{}}] });
+}
+function showHistory(){
+  const items = S.log.slice(-160).reverse().map(l => `<div class="tiny" style="padding:2px 0;border-bottom:1px dashed #d8c69c"><b>R${l.r}</b> ${esc(l.t)}</div>`).join('');
+  openModal({ title:'📜 게임 기록', body:`<div style="max-height:60vh;overflow:auto">${items || '<div class="tiny">기록이 없습니다.</div>'}</div>`, buttons:[{label:'닫기', kind:'primary', onClick:()=>{}}] });
+}
+function showMenu(){
+  openModal({ title:'☰ 메뉴', narrow:true,
+    body:`<div class="tiny" style="line-height:1.6">진행 상황은 자동 저장됩니다. 새 게임을 시작하면 현재 판은 버려집니다.</div>`,
+    buttons:[
+      { label:'📖 규칙 보기', onClick:showRulesModal },
+      { label:'📜 게임 기록', onClick:showHistory },
+      { label:'💾 저장하고 타이틀로', kind:'primary', onClick:()=>{ save(); showScreen('title'); renderTitle(); } },
+      { label:'🌳 새 게임 (현재 판 버림)', onClick:()=>{ confirmNewGame(); } }
+    ] });
+}
+function confirmNewGame(){
+  openModal({ title:'새 게임을 시작할까요?', narrow:true, body:`<p style="font-size:14px">현재 진행 중인 판은 저장되지 않고 버려집니다.</p>`,
+    buttons:[ { label:'새 게임 시작', kind:'primary', onClick:()=>{ S = null; clearSave(); UI.selected = null; showScreen('title'); renderTitle(); } }, { label:'취소', onClick:()=>{} } ] });
+}
+/* ============================================================
+   행동 목록 · 선택 모달
+   ============================================================ */
+function openOptionModal(title, items, intro){
+  const body = (intro ? `<p class="tiny" style="margin:0;font-size:12.5px">${esc(intro)}</p>` : '') +
+    `<div class="opt-list">${items.map((o,i) => `<button class="opt" data-opt="${i}" ${o.disabled?'disabled':''}>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}<span>${o.label}</span>${o.sub?`<span class="sub">${esc(o.sub)}</span>`:''}</button>`).join('')}</div>`;
+  openModal({ title, body, buttons:[{ label:'취소', onClick:()=>{ render(); } }] });
+  document.querySelectorAll('#modal-root [data-opt]').forEach(b => b.addEventListener('click', () => {
+    const o = items[parseInt(b.dataset.opt, 10)];
+    if(o && o.onClick){ closeModal(); o.onClick(); }
+  }));
+}
+
+function chooseBattleTarget(f, c, free){
+  const enemies = enemiesIn(f, c);
+  if(!enemies.length){ toast('이 공터에 적이 없습니다'); return; }
+  openOptionModal('⚔️ 전투 대상 선택', enemies.map(e => ({
+    label: `${FACTIONS[e].name} 공격`, tag: FACTIONS[e].glyph,
+    sub: `병사 ${e==='VB'?0:warriorsOf(e,c)} · 건물 ${bOf(e,c).length}${e==='WA'&&CL(c).sym?' · 동조':''}${e==='VB'?' · 방랑자':''}`,
+    onClick: ()=> free ? commandWarrenBattle(f, c, e) : battleAction(f, c, e)
+  })), `${c}번 공터 · 내 병사 ${f==='VB'?''+warriorsOf('VB',c):warriorsOf(f,c)+'명'}`);
+}
+
+function openOptionListModal(title, items, cls){
+  const body = `<div class="opt-list">${items.map((o,i) => `<button class="opt" data-opt="${i}" ${o.disabled?'disabled':''}>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}<span>${o.label}</span>${o.sub?`<span class="sub">${esc(o.sub)}</span>`:''}</button>`).join('')}</div>`;
+  openModal({ title, body, buttons:[{ label:'취소', onClick:()=>{ render(); } }] });
+  document.querySelectorAll('#modal-root [data-opt]').forEach(b => b.addEventListener('click', () => { const o = items[parseInt(b.dataset.opt,10)]; if(o && o.onClick){ closeModal(); o.onClick(); } }));
+}
+
+/* ---------- 고양이 후작 모달 ---------- */
+function openBuildModal(){
+  const opts = mcBuildOptions();
+  openOptionListModal('🔨 건설 — 공터와 건물 선택', opts.map(o => ({
+    label: `${MC_BUILDING_KO[o.type]} · ${o.c}번 ${SUITS[MAP[o.c].suit].name} 공터`,
+    tag: MC_BUILDING_GLYPH[o.type],
+    sub: `목재 ${o.cost}개 → +${o.vp}점 (${o.k}번째 ${MC_BUILDING_KO[o.type]})`,
+    onClick: ()=>mcBuild(o.type, o.c)
+  })), '통치 중이고 빈 칸이 있는 공터에만 지을 수 있습니다. 목재는 통치하는 연결 공터에서 모읍니다.');
+}
+function mcOverworkOptions(){
+  const p = F('MC'); const out = [];
+  if(p.actionsLeft <= 0 || p.woodSupply <= 0) return out;
+  CLEARING_IDS.forEach(c => {
+    if(bOfType('MC', c, 'sawmill') <= 0) return;
+    p.hand.forEach(id => { if(matchesSuit(cardSuitOf(id), MAP[c].suit)) out.push({ c, id }); });
+  });
+  return out;
+}
+function openOverworkModal(){
+  const opts = mcOverworkOptions();
+  openOptionListModal('🪓 과로 — 제재소 공터 문양 카드 1장 → 목재 1개', opts.map(o => ({
+    label: `${o.c}번 공터 제재소 · 「${cardOf(o.id).name}」`, tag: SUITS[cardSuitOf(o.id)].glyph,
+    sub: `목재 +1 (공급처 ${F('MC').woodSupply}개 남음) · 행동 1회`,
+    onClick: ()=>mcOverwork(o.c, o.id)
+  })), '제재소가 있는 공터와 같은 문양(또는 새 문양)의 카드를 버려 그 공터에 목재를 놓습니다.');
+}
+function openBirdModal(){
+  const p = F('MC');
+  const birds = p.hand.filter(id => cardSuitOf(id) === 'bird');
+  openOptionListModal('🦅 새 문양 카드로 +1 행동', birds.map(id => ({
+    label: `「${cardOf(id).name}」을 버리고 행동 +1`, tag: '🦅', sub: cardOf(id).costText !== '비용 없음' ? '비용 '+cardOf(id).costText : '카드 효과',
+    onClick: ()=>mcSpendBird(id)
+  })), '새 문양 카드는 1장당 추가 행동 1회를 줍니다.');
+}
+function openCraftModal(f){
+  const list = craftableHand(f);
+  if(!list.length){ toast('제작할 수 있는 카드가 없습니다'); return; }
+  const pieces = craftPieces(f);
+  openModal({ title:'🛠️ 제작 — 카드를 고르세요', wide:true,
+    body:`<img src="assets/card_craft.jpg" alt="" style="width:100%;max-height:110px;object-fit:cover;border-radius:12px;border:1.5px solid var(--line)" onerror="this.style.display='none'">
+      <p class="tiny" style="margin:0;font-size:12.5px">사용 가능한 제작 조각: ${pieces.map(p => `[${SUITS[p.suit].glyph} ${p.label}]`).join(' ')} · 남은 조각 ${pieces.length}개 (조각 1개당 턴 1회)</p>
+      <div class="cards-grid" id="craft-grid">${list.map(id => cardHTML(id, 'pick')).join('')}</div>`,
+    buttons:[{ label:'닫기', onClick:()=>render() }] });
+  document.querySelectorAll('#craft-grid [data-cardview]').forEach(el => el.addEventListener('click', () => {
+    const id = el.dataset.cardview;
+    closeModal();
+    if(doCraft(f, id)){
+      toast(`제작 완료: ${cardOf(id).name}`);
+      if(f === 'ED' && S.phase === 'daylight') { /* 제작 후에도 칙령 진행 */ }
+      afterAction();
+    }
+  }));
+}
+
+/* ---------- 고양이 행군 ---------- */
+function mcMarch(){
+  const p = F('MC'); if(p.actionsLeft <= 0) return;
+  p.actionsLeft--; p.marchLeft = 2;
+  mcMarchStep();
+}
+function mcMarchStep(){
+  const p = F('MC');
+  const froms = CLEARING_IDS.filter(c => (CL(c).w.MC||0) > 0);
+  if(!froms.length){ p.marchLeft = 0; toast('행군할 병사가 없습니다'); afterAction(); return; }
+  openOptionListModal('🚩 행군 — 출발 공터', froms.map(c => ({
+    label: `${c}번 ${SUITS[MAP[c].suit].name} 공터`, tag: SUITS[MAP[c].suit].glyph,
+    sub: `병사 ${CL(c).w.MC}명 · 연결 ${MAP[c].adj.join(', ')}`,
+    onClick: ()=>mcMarchTo(c)
+  })), `남은 행동 ${p.actionsLeft} · 행군 이동 ${p.marchLeft}회 남음`);
+}
+function mcMarchTo(from){
+  const tos = MAP[from].adj.filter(to => moveAllowed('MC', from, to));
+  if(!tos.length){ toast('통치권 때문에 이동할 곳이 없습니다'); F('MC').marchLeft = 0; afterAction(); return; }
+  openOptionListModal(`🚩 행군 ${from}번 → 도착 공터`, tos.map(to => ({
+    label: `${to}번 ${SUITS[MAP[to].suit].name} 공터`, tag: SUITS[MAP[to].suit].glyph,
+    sub: `${ruleOf(to)==='MC' ? '내가 통치' : (ruleOf(from)==='MC' ? '출발지 통치' : '통치 아님')} · 내 병사 ${CL(to).w.MC||0}명`,
+    onClick: ()=>mcMarchCount(from, to)
+  })), `출발지 ${from}번에 병사 ${CL(from).w.MC}명 · 출발지나 도착지 중 한 곳을 통치해야 이동`);
+}
+function mcMarchCount(from, to){
+  const n = CL(from).w.MC;
+  if(n <= 1){ doMcMove(from, to, 1); return; }
+  const items = [];
+  for(let k=n;k>=1;k--) items.push({ label:`병사 ${k}명 이동`, sub: k===n ? '전부' : '', onClick:()=>doMcMove(from, to, k) });
+  openOptionListModal(`🚩 ${from}→${to} 병사 수`, items, `이동할 병사 수를 고르세요 (최대 ${n}명)`);
+}
+function doMcMove(from, to, k){
+  mcMove(from, to, k);
+  const p = F('MC');
+  p.marchLeft = Math.max(0, p.marchLeft - 1);
+  const more = p.marchLeft > 0 && CLEARING_IDS.some(c => (CL(c).w.MC||0) > 0 && MAP[c].adj.some(t => moveAllowed('MC', c, t)));
+  if(more){
+    openModal({ title:'행군 계속?', narrow:true, body:`<p style="font-size:14px">행군으로 한 번 더 이동할 수 있습니다 (남은 이동 ${p.marchLeft}회).</p>`,
+      buttons:[ { label:'한 번 더 행군', kind:'primary', onClick:mcMarchStep }, { label:'행군 종료', onClick:()=>{ p.marchLeft = 0; afterAction(); } } ] });
+  } else { p.marchLeft = 0; afterAction(); }
+}
+
+/* ---------- 이어리 칙령 ---------- */
+function openDecreeAddModal(){
+  const opts = edDecreeAddOptions();
+  if(!opts.length){ toast('칙령에 추가할 카드가 없습니다'); return; }
+  openOptionListModal('🦅 칙령에 카드 추가', opts.map(o => ({
+    label: `「${cardOf(o.card).name}」 → ${DECREE_KO[o.col]} 열`, tag: SUITS[cardSuitOf(o.card)].glyph,
+    sub: `문양 ${SUITS[cardSuitOf(o.card)].name} · ${o.col==='recruit'?'둥지가 있는 맞는 문양 공터에 병사':o.col==='move'?'맞는 문양 공터에서 인접으로 이동':o.col==='battle'?'맞는 문양 공터에서 전투':'맞는 문양 공터에 통치 후 둥지 건설'}`,
+    onClick: ()=>edAddDecree(o.card, o.col)
+  })), `이번 아침 ${F('ED').decreeAdded}/2장 추가됨 · 새 문양은 아침마다 1장까지`);
+}
+function openLeaderModal(afterTurmoil){
+  const opts = edLeaderOptions();
+  openOptionListModal('🦅 이어리 지도자 선택', opts.map(l => ({
+    label: `${LEADERS[l].name}`, tag: LEAders_glyph(l),
+    sub: `충신: ${LEADERS[l].viziers.map(c => DECREE_KO[c]).join('·')} — ${LEADERS[l].ability}`,
+    onClick: ()=>edChooseLeader(l, afterTurmoil)
+  })), '지도자의 두 충신은 칙령의 해당 열에 놓여 매 턴 반드시 해결해야 합니다(새 문양처럼 아무 공터와도 맞음).');
+}
+function LEAders_glyph(l){ return { builder:'🔨', charismatic:'📣', commander:'⚔️', despot:'👑' }[l] || '🦅'; }
+
+/* ---------- 우드랜드 연합 ---------- */
+function waMoveModal(){
+  const froms = CLEARING_IDS.filter(c => (CL(c).w.WA||0) > 0);
+  if(!froms.length){ toast('이동할 병사가 없습니다'); return; }
+  openOptionListModal('🕊️ 이동 — 출발 공터', froms.map(c => ({
+    label: `${c}번 ${SUITS[MAP[c].suit].name} 공터`, tag: SUITS[MAP[c].suit].glyph, sub: `병사 ${CL(c).w.WA}명`,
+    onClick: ()=>{
+      const tos = MAP[c].adj.filter(t => moveAllowed('WA', c, t));
+      if(!tos.length){ toast('이동 가능한 곳이 없습니다'); return; }
+      openOptionListModal(`🕊️ ${c}번 → 도착 공터`, tos.map(t => ({
+        label: `${t}번 ${SUITS[MAP[t].suit].name} 공터`, tag: SUITS[MAP[t].suit].glyph, sub: `병사 ${CL(t).w.WA||0}명`,
+        onClick: ()=>{
+          const n = CL(c).w.WA;
+          if(n <= 1){ waMoveWarriors(c, t, 1); return; }
+          openOptionListModal('병사 수', Array.from({length:n}, (_,i)=>n-i).map(k => ({ label:`병사 ${k}명 이동`, onClick:()=>waMoveWarriors(c, t, k) })));
+        }
+      })), '도착 공터 선택');
+    }
+  })), `남은 행동 ${F('WA').opsLeft}회`);
+}
+function openMobilizeModal(){
+  const p = F('WA');
+  if(!p.hand.length){ toast('동원할 손패가 없습니다'); return; }
+  openOptionListModal('📣 동원 — 손패 1장을 지지자로', p.hand.map(id => ({
+    label: `「${cardOf(id).name}」 → 지지자`, tag: SUITS[cardSuitOf(id)].glyph,
+    sub: `비용 ${cardOf(id).costText} · ${cardOf(id).kind === 'ambush' ? '기습' : (cardOf(id).kind==='dominance'?'우세':'효과')}`,
+    onClick: ()=>waMobilize(id)
+  })));
+}
+function openTrainModal(){
+  const opts = waTrainOptions();
+  if(!opts.length){ toast('훈련할 수 있는 카드가 없습니다'); return; }
+  openOptionListModal('🎖️ 훈련 — 기지 문양 카드 1장 → 장교 1명', opts.map(o => ({
+    label: `「${cardOf(o.card).name}」 (${SUITS[cardSuitOf(o.card)].name}) → 장교 +1`, tag: '🎖️',
+    sub: `${SUITS[o.suit].name} 기지 문양과 일치`, onClick: ()=>waTrain(o.card)
+  })), `현재 장교 ${F('WA').officers}명`);
+}
+function openOrganizeModal(){
+  const opts = waOrganizeOptions();
+  openOptionListModal('🕊️ 조직화 — 병사 1명 → 동조 토큰', opts.map(c => ({
+    label: `${c}번 ${SUITS[MAP[c].suit].name} 공터에 동조 배치`, tag: SUITS[MAP[c].suit].glyph,
+    sub: `+${SYMPATHY_VP[Math.min(10, sympathyCount()+1)]}점 · 행동 1회`,
+    onClick: ()=>waOrganize(c)
+  })), '동조가 없는 공터에 내 병사가 있어야 합니다.');
+}
+function openWaRecruitModal(){
+  const list = CLEARING_IDS.filter(c => CL(c).b.some(b => b.o==='WA' && b.t.startsWith('base-')));
+  if(!list.length){ toast('기지가 없습니다'); return; }
+  openOptionListModal('✊ 기지에서 모집', list.map(c => ({
+    label: `${c}번 기지에서 병사 +1`, tag: '🏕️', sub: `병사 ${CL(c).w.WA||0}명`, onClick: ()=>waRecruitBase(c)
+  })));
+}
+
+/* ---------- 방랑자 ---------- */
+function vbMoveModal(slip){
+  const vb = S.f.VB; const items = [];
+  const mk = (dest, label) => {
+    let need = 1;
+    if(dest !== 'forest' && vbHostileIn(dest) && vb.char !== 'ranger') need = 2;
+    return { label, tag: dest==='forest' ? '🌲' : SUITS[MAP[dest].suit].glyph, sub: `신발 ${need}개 필요`, onClick: ()=>{ if(slip) vbSlip(dest); else vbMove(dest); render(); } };
+  };
+  if(vb.pos === 'forest'){ CLEARING_IDS.forEach(c => items.push(mk(c, `${c}번 ${SUITS[MAP[c].suit].name} 공터로`))); }
+  else {
+    items.push(mk('forest', '숲으로 들어가기'));
+    MAP[vb.pos].adj.forEach(c => items.push(mk(c, `${c}번 ${SUITS[MAP[c].suit].name} 공터로`)));
+  }
+  openOptionListModal(slip ? '🌿 슬립 — 이동 1회' : '👢 이동', items, `준비된 신발 ${readyItems('VB','boot')}개 · 현재 ${vb.pos==='forest'?'숲':vb.pos+'번 공터'}`);
+}
+function vbQuestModal(){
+  const opts = vbQuestOptions();
+  if(!opts.length){ toast('완료할 수 있는 모험이 없습니다'); return; }
+  openOptionListModal('📜 모험 완료', opts.map(q => { const Q = QUEST_BY_ID[q]; return {
+    label: `📜 ${Q.name} (${SUITS[Q.suit].name})`, tag: SUITS[Q.suit].glyph,
+    sub: `아이템 소진: ${Q.items.map(t=>ITEMS[t].glyph+ITEMS[t].name).join(' + ')}`,
+    onClick: ()=>chooseQuestReward(q)
+  }; }), '현재 공터 문양과 맞고 필요한 아이템이 준비된 모험만 보입니다.');
+}
+function chooseQuestReward(qid){
+  openModal({ title:'모험 보상 선택', narrow:true, body:`<p style="font-size:14px;line-height:1.5">「${QUEST_BY_ID[qid].name}」 완료 — 필요한 아이템을 소진하고 보상을 고르세요.</p>`,
+    buttons:[ { label:'같은 문양 완료 수만큼 점수', kind:'primary', onClick:()=>vbCompleteQuest(qid,'vp') }, { label:'카드 2장 뽑기', onClick:()=>vbCompleteQuest(qid,'draw') } ] });
+}
+function vbAidModal(){
+  const opts = vbAidOptions();
+  if(!opts.length){ toast('구호할 수 있는 대상/카드가 없습니다'); return; }
+  openOptionListModal('🤝 구호 — 카드 1장을 건네고 관계 상승', opts.map(o => ({
+    label: `${FACTIONS[o.target].name}에게 「${cardOf(o.card).name}」 건네기`, tag: FACTIONS[o.target].glyph,
+    sub: `${REL_KO[S.f.VB.rel[o.target]]} → ${S.f.VB.rel[o.target]==='allied' ? '+2점' : REL_KO[REL_STEPS[Math.min(3, REL_STEPS.indexOf(S.f.VB.rel[o.target])+1)]]}`,
+    onClick: ()=>vbAid(o.target, o.card)
+  })));
+}
+function vbStrikeModal(){
+  const opts = vbStrikeOptions();
+  if(!opts.length){ toast('타격할 수 있는 대상/아이템이 없습니다'); return; }
+  openOptionListModal('⚔️ 타격', opts.map(o => ({
+    label: `${FACTIONS[o.target].name} 타격 (${ITEMS[o.item].glyph} ${ITEMS[o.item].name} 소진)`, tag: FACTIONS[o.target].glyph,
+    sub: S.f.VB.rel[o.target]==='allied' ? '동맹 → 적대로 변함' : (S.f.VB.rel[o.target]==='hostile' ? '적대: 피해 1 (+약탈 점수)' : '피해 1'),
+    onClick: ()=>vbStrike(o.target, o.item)
+  })));
+}
+function vbRepairModal(){
+  const list = vbRepairAvailable();
+  if(!list.length){ toast('수리할 아이템이 없거나 망치가 없습니다'); return; }
+  openOptionListModal('🔧 수리 — 손상된 아이템 1개 복구', list.map(t => ({
+    label: `${ITEMS[t].glyph} ${ITEMS[t].name} 복구`, tag: '🔧', sub: `손상 ${S.f.VB.items[t].used}개 → 준비`, onClick: ()=>vbRepair(t)
+  })), '준비된 망치가 필요합니다.');
+}
+function vbRefreshModal(){
+  const vb = S.f.VB;
+  const list = ITEM_TYPES.filter(t => vb.items[t].used > 0 || vb.items[t].dmg > 0);
+  openOptionListModal('🌙 새벽 아이템 복구', list.map(t => ({
+    label: `${ITEMS[t].glyph} ${ITEMS[t].name} 복구`, tag: '🌙', sub: `소진 ${vb.items[t].used} · 손상 ${vb.items[t].dmg} → 준비 (남은 복구 ${vb.refreshLeft}회)`, onClick: ()=>vbRefresh(t)
+  })), `남은 복구 횟수 ${vb.refreshLeft}회 — 복구할 아이템을 고르세요.`);
+}
+
+/* ---------- 전투 컨텍스트 버튼 ---------- */
+function contextBattleButtons(f, c){
+  const out = [];
+  if(!S || S.winner || cur() !== f || !isHuman(f)) return out;
+  if(S.phase === 'daylight' && (f === 'MC' || f === 'VB' || f === 'ED')){
+    if(f === 'MC' && (CL(c).w.MC||0) > 0 && F('MC').actionsLeft > 0){
+      enemiesIn('MC', c).forEach(e => out.push({ label:`⚔️ 전투 → ${FACTIONS[e].name}`, kind:'primary', onClick:()=>battleAction('MC', c, e) }));
+    }
+    if(f === 'VB' && S.f.VB.pos === c){
+      enemiesIn('VB', c).forEach(e => out.push({ label:`⚔️ 전투 → ${FACTIONS[e].name}`, kind:'primary', onClick:()=>battleAction('VB', c, e) }));
+    }
+    if(craftedActive(f, 'command-warren') && !F(f).flag.warrenUsed){
+      const who = f === 'MC' ? 'MC' : (f === 'ED' ? 'ED' : 'VB');
+      if((who === 'ED' ? (CL(c).w.ED||0) : (CL(c).w[who]||0)) > 0){
+        enemiesIn(who, c).forEach(e => out.push({ label:`⚔️ 지휘 토굴(공짜 전투) → ${FACTIONS[e].name}`, onClick:()=>commandWarrenBattle(who, c, e) }));
+      }
+    }
+  }
+  if(S.phase === 'evening' && f === 'WA' && F('WA').opsLeft > 0 && (CL(c).w.WA||0) > 0){
+    enemiesIn('WA', c).forEach(e => out.push({ label:`⚔️ 전투 → ${FACTIONS[e].name}`, kind:'primary', onClick:()=>battleAction('WA', c, e) }));
+  }
+  return out;
+}
+
+/* ============================================================
+   진영별 행동 목록
+   ============================================================ */
+function buildActions(f){
+  const p = F(f); const acts = [];
+  if(S.winner) return acts;
+  if(!isHuman(f)) return [{ label: isBot(f) ? '🤖 AI가 생각 중입니다…' : '—', disabled:true }];
+  const sel = UI.selected;
+
+  if(f === 'MC'){
+    if(S.phase === 'birdsong'){
+      if(craftedActive('MC','royal-claim')) acts.push({ k:'👑', label:'왕권 주장 (1회용)', sub:`통치 공터 ${countRuled('MC')}곳 → +${countRuled('MC')}점`, hot:true, onClick:()=>royalClaim('MC') });
+      acts.push({ k:'☀️', label:'낮으로 넘어가기', onClick:()=>endPhase() });
+    } else if(S.phase === 'daylight'){
+      if(p.actionsLeft > 0){
+        acts.push({ k:'🚩', label:'행군 (이동 2회)', sub:`남은 행동 ${p.actionsLeft}`, hot:true, onClick:mcMarch });
+        if(sel && (CL(sel).w.MC||0) > 0 && enemiesIn('MC', sel).length){
+          acts.push({ k:'⚔️', label:`전투 (${sel}번 공터)`, sub:enemiesIn('MC', sel).map(e=>FACTIONS[e].name).join(', '), onClick:()=>chooseBattleTarget('MC', sel) });
+        }
+        const rec = totalB('MC','recruiter');
+        acts.push({ k:'🐱', label:'모집', sub:p.recruited ? '이번 턴 이미 모집함' : `병영 ${rec}곳에 병사 1명씩`, disabled:p.recruited || rec===0 || mcOnMap() >= 25, onClick:()=>{ mcRecruit(); } });
+        const bo = mcBuildOptions();
+        acts.push({ k:'🔨', label:'건설', sub:bo.length ? `가능 ${bo.length}곳` : '지을 곳이나 목재가 부족', disabled:bo.length===0, onClick:openBuildModal });
+        const ov = mcOverworkOptions();
+        acts.push({ k:'🪓', label:'과로', sub:ov.length ? `${ov.length}가지 가능` : '제재소 문양 카드 없음/목재 공급 없음', disabled:ov.length===0, onClick:openOverworkModal });
+      }
+      const birds = p.hand.filter(id => cardSuitOf(id) === 'bird');
+      if(birds.length) acts.push({ k:'🦅', label:'새 문양 카드로 +1 행동', sub:`「${cardOf(birds[0]).name}」 등 ${birds.length}장 (1장당 +1행동)`, onClick:openBirdModal });
+      if(craftedActive('MC','tax-collector') && !p.flag.taxUsed) acts.push({ k:'💰', label:'세리: 병사 1명 제거 → 카드 1장', sub:'낮에 한 번', onClick:()=>{ if(mcTaxCollector()) toast('카드 1장을 뽑았습니다'); } });
+      if(craftedActive('MC','codebreakers') && !p.flag.codeUsed) acts.push({ k:'🔍', label:'암호 해독자: 상대 손패 보기', onClick:()=>openCodebreakModal('MC') });
+      if(craftedActive('MC','command-warren') && !p.flag.warrenUsed && sel && (CL(sel).w.MC||0) > 0 && enemiesIn('MC', sel).length) acts.push({ k:'🪓', label:'지휘 토굴: 공짜 전투 1회', sub:`${sel}번 공터`, onClick:()=>chooseBattleTarget('MC', sel, true) });
+      const ch = craftableHand('MC');
+      if(ch.length) acts.push({ k:'🛠️', label:'제작', sub:`제작 가능 ${ch.length}장`, onClick:()=>openCraftModal('MC') });
+      acts.push({ k:'🌙', label:'낮 종료 → 저녁', onClick:()=>endPhase() });
+    } else {
+      acts.push({ k:'⏭️', label:'다음 플레이어로 (저녁 종료)', hot:true, onClick:()=>endPhase() });
+    }
+    return acts;
+  }
+
+  if(f === 'ED'){
+    if(S.phase === 'birdsong'){
+      if(!p.leader) acts.push({ k:'👑', label:'지도자 선택', hot:true, onClick:()=>openLeaderModal(false) });
+      if(p.leader && p.decreeAdded < 2) acts.push({ k:'📜', label:'칙령에 카드 추가', sub:`${p.decreeAdded}/2장 추가됨`, hot:true, onClick:openDecreeAddModal });
+      if(craftedActive('ED','royal-claim')) acts.push({ k:'👑', label:'왕권 주장 (1회용)', sub:`통치 공터 ${countRuled('ED')}곳 → +${countRuled('ED')}점`, onClick:()=>royalClaim('ED') });
+      acts.push({ k:'☀️', label:'낮으로 넘어가기', onClick:()=>endPhase() });
+    } else if(S.phase === 'daylight'){
+      if(!p.leader) acts.push({ k:'👑', label:'지도자 선택', hot:true, onClick:()=>openLeaderModal(false) });
+      if(p.dayStage === 'craft'){
+        const ch = craftableHand('ED');
+        if(ch.length) acts.push({ k:'🛠️', label:'제작', sub:`제작 가능 ${ch.length}장`, onClick:()=>openCraftModal('ED') });
+        if(craftedActive('ED','codebreakers') && !p.flag.codeUsed) acts.push({ k:'🔍', label:'암호 해독자: 상대 손패 보기', onClick:()=>openCodebreakModal('ED') });
+        acts.push({ k:'📜', label:'제작 완료 → 칙령 해결', kind:'primary', hot:true, onClick:()=>{ p.dayStage = 'decree'; save(); render(); } });
+      } else {
+        const item = edQueueItem();
+        if(item){
+          const suit = item.card === 'VIZIER' ? 'bird' : cardSuitOf(item.card);
+          const opts = edDecreeOptions(item);
+          const head = `칙령 [${DECREE_KO[item.col]}] — ${item.card==='VIZIER'?'충신(새 문양)':`「${cardOf(item.card).name}」 (${SUITS[suit].name})`}`;
+          if(!opts.length){
+            acts.push({ k:'💥', label:'혼란 발동! (해결할 수 없음)', sub:head, hot:true, onClick:()=>edTurmoil() });
+          } else if(item.col === 'recruit'){
+            opts.forEach(o => acts.push({ k:'징집', label:`${o.c}번 공터에 병사 ${o.n}명`, sub:head, hot:true, onClick:()=>edResolve(o) }));
+          } else if(item.col === 'move'){
+            // 압축: from→to 별로 '전부'와 '1명' 옵션
+            const seen = new Set();
+            opts.forEach(o => {
+              const keyAll = o.from+'-'+o.to+'-all', key1 = o.from+'-'+o.to+'-1';
+              if(o.n > 1 && !seen.has(keyAll)){ seen.add(keyAll); const maxN = Math.max(...opts.filter(x=>x.from===o.from&&x.to===o.to).map(x=>x.n)); acts.push({ k:'이동', label:`${o.from}→${o.to}로 병사 ${maxN}명 이동`, sub:head, hot:true, onClick:()=>edResolve({kind:'move', from:o.from, to:o.to, n:maxN}) }); }
+              if(!seen.has(key1)){ seen.add(key1); acts.push({ k:'이동', label:`${o.from}→${o.to}로 병사 1명 이동`, sub:head, hot:true, onClick:()=>edResolve({kind:'move', from:o.from, to:o.to, n:1}) }); }
+            });
+          } else if(item.col === 'battle'){
+            opts.forEach(o => acts.push({ k:'전투', label:`${o.c}번 공터에서 ${FACTIONS[o.def].name} 공격`, sub:head, hot:true, onClick:()=>edResolve(o) }));
+          } else if(item.col === 'build'){
+            opts.forEach(o => acts.push({ k:'건설', label:`${o.c}번 공터에 둥지 건설`, sub:head, hot:true, onClick:()=>edResolve(o) }));
+          }
+          acts.push({ k:'📜', label:'남은 칙령', sub:p.queue.map(q => `${DECREE_KO[q.col]}(${q.card==='VIZIER'?'충신':cardOf(q.card).name})`).join(' → '), disabled:true });
+        } else {
+          acts.push({ k:'🌙', label:'저녁으로', onClick:()=>beginEvening() });
+        }
+      }
+    } else {
+      acts.push({ k:'⏭️', label:'다음 플레이어로 (저녁 종료)', hot:true, onClick:()=>endPhase() });
+    }
+    return acts;
+  }
+
+  if(f === 'WA'){
+    if(S.phase === 'birdsong'){
+      waRevoltOptions().forEach(o => acts.push({ k:'✊', label:`반란! ${o.c}번 공터(${SUITS[o.suit].name})`, sub:`지지자 ${SUITS[o.suit].name} 2장 → 기지·병사·장교, 적 구성물 제거`, hot:true, onClick:()=>waRevolt(o.c) }));
+      waSpreadOptions().forEach(o => acts.push({ k:'🕊️', label:`동조 확산: ${o.c}번 공터(${SUITS[MAP[o.c].suit].name})`, sub:`지지자 ${o.cost}장 소모${o.ml?' (계엄 +1)':''} → +${o.vp}점`, hot:true, onClick:()=>waSpread(o.c) }));
+      if(!waRevoltOptions().length && !waSpreadOptions().length) acts.push({ k:'ℹ️', label:'할 수 있는 반란·확산 없음', sub:'지지자 카드를 모아 두세요', disabled:true });
+      acts.push({ k:'☀️', label:'낮으로 넘어가기', onClick:()=>endPhase() });
+    } else if(S.phase === 'daylight'){
+      const ch = craftableHand('WA');
+      if(ch.length) acts.push({ k:'🛠️', label:'제작', sub:`제작 가능 ${ch.length}장 (동조 토큰 사용)`, onClick:()=>openCraftModal('WA') });
+      if(p.hand.length) acts.push({ k:'📣', label:'동원', sub:`손패 ${p.hand.length}장 → 지지자`, onClick:openMobilizeModal });
+      const tr = waTrainOptions();
+      if(tr.length) acts.push({ k:'🎖️', label:'훈련', sub:`기지 문양 카드 ${tr.length}장 → 장교`, onClick:openTrainModal });
+      if(craftedActive('WA','codebreakers') && !p.flag.codeUsed) acts.push({ k:'🔍', label:'암호 해독자: 상대 손패 보기', onClick:()=>openCodebreakModal('WA') });
+      acts.push({ k:'🌙', label:'낮 종료 → 저녁', onClick:()=>endPhase() });
+    } else {
+      if(p.opsLeft > 0){
+        acts.push({ k:'🕊️', label:'이동', sub:`남은 행동 ${p.opsLeft}`, hot:true, onClick:waMoveModal });
+        if(sel && (CL(sel).w.WA||0) > 0 && enemiesIn('WA', sel).length) acts.push({ k:'⚔️', label:`전투 (${sel}번 공터)`, sub:enemiesIn('WA', sel).map(e=>FACTIONS[e].name).join(', '), onClick:()=>chooseBattleTarget('WA', sel) });
+        acts.push({ k:'✊', label:'모집 (기지)', sub:'기지 공터에 병사 +1', onClick:openWaRecruitModal });
+        const org = waOrganizeOptions();
+        acts.push({ k:'🕊️', label:'조직화', sub:org.length ? `${org.length}곳 가능` : '가능한 공터 없음', disabled:org.length===0, onClick:openOrganizeModal });
+        acts.push({ k:'⏭️', label:'저녁 행동 종료 → 드로우', onClick:()=>{ p.opsLeft = 0; waOpsFinished(); save(); render(); } });
+      } else {
+        acts.push({ k:'⏭️', label:'다음 플레이어로 (저녁 종료)', hot:true, onClick:()=>endPhase() });
+      }
+    }
+    return acts;
+  }
+
+  if(f === 'VB'){
+    if(S.phase === 'birdsong'){
+      if(p.refreshLeft > 0 && ITEM_TYPES.some(t => p.items[t].used > 0 || p.items[t].dmg > 0)){
+        acts.push({ k:'🌙', label:`아이템 복구 (${p.refreshLeft}회 남음)`, sub:'손상된 아이템을 골라 복구', hot:true, onClick:vbRefreshModal });
+        acts.push({ k:'⚡', label:'자동 복구 (신발·횃불·검 우선)', onClick:()=>{ const n = vbRefreshBest(); toast(n+'개 복구'); save(); render(); } });
+      }
+      if(!p.slipped) acts.push({ k:'🌿', label:'슬립 — 이동 1회', sub:'신발 소모', onClick:()=>vbMoveModal(true) });
+      acts.push({ k:'☀️', label:'낮으로 넘어가기', onClick:()=>endPhase() });
+    } else if(S.phase === 'daylight'){
+      if(vbCanExplore()) acts.push({ k:'🔦', label:`폐허 탐험 (${p.pos}번)`, sub:`횃불 소진 → 아이템 「${ITEMS[CL(p.pos).ruin].name}」 +1점`, hot:true, onClick:()=>{ if(vbExplore()) toast('폐허를 탐험했습니다'); } });
+      acts.push({ k:'👢', label:'이동', sub:`신발 ${readyItems('VB','boot')}개`, onClick:()=>vbMoveModal(false) });
+      const enemies = vbBattleOptions();
+      if(enemies.length) acts.push({ k:'⚔️', label:'전투', sub:enemies.map(e=>FACTIONS[e].name).join(', ') + (readyItems('VB','sword')>0 ? '' : ' · 준비된 검 필요'), disabled: readyItems('VB','sword') <= 0, onClick:()=>chooseBattleTarget('VB', p.pos) });
+      const qs = vbQuestOptions();
+      if(qs.length) acts.push({ k:'📜', label:'모험 완료', sub:`${qs.length}개 가능`, onClick:vbQuestModal });
+      const ch = craftableHand('VB');
+      if(ch.length) acts.push({ k:'🔨', label:'제작 (망치)', sub:`제작 가능 ${ch.length}장`, onClick:()=>openCraftModal('VB') });
+      if(vbAidOptions().length) acts.push({ k:'🤝', label:'구호', sub:'카드 1장 → 관계 상승', onClick:vbAidModal });
+      if(vbStrikeOptions().length) acts.push({ k:'⚔️', label:'타격', sub:'검/석궁 소진 → 피해 1', onClick:vbStrikeModal });
+      if(vbRepairAvailable().length) acts.push({ k:'🔧', label:'수리 (망치)', sub:`${vbRepairAvailable().length}종`, onClick:vbRepairModal });
+      if(craftedActive('VB','codebreakers') && !p.flag.codeUsed) acts.push({ k:'🔍', label:'암호 해독자: 상대 손패 보기', onClick:()=>openCodebreakModal('VB') });
+      acts.push({ k:'🌙', label:'낮 종료 → 저녁', onClick:()=>endPhase() });
+    } else {
+      if(craftedActive('VB','cobbler') && !p.flag.cobblerUsed) acts.push({ k:'👢', label:'구두장이: 공짜 이동 1회', onClick:()=>{ p.flag.cobblerUsed = true; vbMoveModal(true); } });
+      acts.push({ k:'⏭️', label:'다음 플레이어로 (저녁 종료)', hot:true, onClick:()=>endPhase() });
+    }
+    return acts;
+  }
+  return acts;
+}
+
+function openCodebreakModal(f){
+  const targets = S.order.filter(o => o !== f && F(o).hand.length > 0);
+  if(!targets.length){ toast('엿볼 손패가 없습니다'); return; }
+  openOptionListModal('🔍 암호 해독자 — 누구의 손패를 볼까요?', targets.map(t => ({
+    label: `${FACTIONS[t].name}의 손패 (${F(t).hand.length}장)`, tag: FACTIONS[t].glyph, onClick:()=>{
+      F(f).flag.codeUsed = true; save();
+      openModal({ title:`🔍 ${FACTIONS[t].name}의 손패`, wide:true,
+        body:`<div class="cards-grid">${F(t).hand.map(id => cardHTML(id)).join('')}</div>`,
+        buttons:[{ label:'닫기', kind:'primary', onClick:()=>render() }] });
+      document.querySelectorAll('#modal-root [data-cardview]').forEach(el => el.addEventListener('click', ()=>showCardModal(el.dataset.cardview)));
+    }
+  })));
+}
+/* ============================================================
+   AI 봇 — 4진영 의사결정 휴리스틱
+   ============================================================ */
+function isModalOpen(){ const r = document.getElementById('modal-root'); return r && !r.classList.contains('hidden'); }
+function scheduleBot(){
+  if(AI_BUSY) return;
+  if(!S || S.winner) return;
+  if(UI.screen !== 'game') return;
+  if(!isBot(cur())) return;
+  if(isModalOpen()) return;
+  AI_BUSY = true;
+  clearTimeout(UI.aiTimer);
+  UI.aiTimer = setTimeout(() => {
+    AI_BUSY = false;
+    if(!S || S.winner || !isBot(cur()) || isModalOpen()) return;
+    botStep();
+  }, 380);
+}
+
+function botStep(){
+  try{
+    if(!S || S.winner) return;
+    const f = cur();
+    if(!isBot(f)) return;
+    if(S.phase === 'birdsong') botBirdsong(f);
+    else if(S.phase === 'daylight') botDaylight(f);
+    else botEvening(f);
+  }catch(err){
+    console.error(err);
+    try{ log('⚠️ AI 처리 오류: ' + (err && err.message ? err.message : err)); afterAction(); }catch(e2){}
+  }
+  if(S && !S.winner && isBot(cur()) && !isModalOpen()) scheduleBot();
+}
+
+/* ---------------- 아침 ---------------- */
+function botBirdsong(f){
+  if(f === 'MC'){
+    if(craftedActive('MC','royal-claim') && countRuled('MC') >= 2){ royalClaim('MC'); return; }
+    endPhase(); return;
+  }
+  if(f === 'ED'){
+    if(!F('ED').leader){ botChooseLeader(); save(); render(); return; }
+    const pickD = edBotPickDecree();
+    if(pickD){ edAddDecree(pickD.card, pickD.col); return; }
+    if(craftedActive('ED','royal-claim') && countRuled('ED') >= 2){ royalClaim('ED'); return; }
+    endPhase(); return;
+  }
+  if(f === 'WA'){
+    const rev = waRevoltOptions();
+    if(rev.length){ waRevolt(rev[0].c); return; }
+    const sp = waSpreadOptions();
+    if(sp.length){
+      // 동조: 점수가 높고 비용이 낮은 곳 우선
+      sp.sort((a,b) => (b.vp - a.vp) || (a.cost - b.cost));
+      waSpread(sp[0].c); return;
+    }
+    endPhase(); return;
+  }
+  if(f === 'VB'){
+    const vb = F('VB');
+    if(vb.refreshLeft > 0 && ITEM_TYPES.some(t => vb.items[t].used > 0 || vb.items[t].dmg > 0)){ vbRefreshBest(); save(); render(); return; }
+    if(!vb.slipped && readyItems('VB','boot') > 0 && vb.pos === 'forest' && readyItems('VB','torch') > 0){
+      const ruinC = CLEARING_IDS.find(c => CL(c).ruin);
+      if(ruinC){ if(vbSlip(ruinC)) return; }
+    }
+    endPhase(); return;
+  }
+}
+
+function botChooseLeader(){
+  const opts = edLeaderOptions();
+  const pickL = ['builder','despot','commander','charismatic'].find(l => opts.includes(l)) || opts[0];
+  applyLeader('ED', pickL);
+  log(`🦅 이어리 왕조: 새 지도자 「${LEADERS[pickL].name}」.`, 'ED');
+}
+
+function edBotCapacity(col, suit){
+  let n = 0;
+  if(col === 'recruit'){
+    // 같은 공터에서 반복 징집 가능 → 둥지 공터가 하나라도 맞으면 여유 있음
+    const ok = CLEARING_IDS.some(c => bOfType('ED', c, 'roost') > 0 && matchesSuit(suit, MAP[c].suit) && edOnMap() < 20);
+    return ok ? 4 : 0;
+  }
+  if(col === 'move'){ CLEARING_IDS.forEach(c => { if((CL(c).w.ED||0) >= 2 && matchesSuit(suit, MAP[c].suit) && MAP[c].adj.some(t => moveAllowed('ED', c, t))) n++; }); }
+  if(col === 'battle'){ CLEARING_IDS.forEach(c => { if((CL(c).w.ED||0) >= 2 && matchesSuit(suit, MAP[c].suit) && enemiesIn('ED', c).length) n++; }); }
+  if(col === 'build'){
+    CLEARING_IDS.forEach(c => {
+      if(freeSlots(c) <= 0 || bOfType('ED', c, 'roost') > 0 || S.f.MC.keep === c || totalB('ED','roost') >= MAX_ROOSTS) return;
+      if(!matchesSuit(suit, MAP[c].suit)) return;
+      const canRuleNow = ruleOf(c) === 'ED';
+      const canRuleByMove = CLEARING_IDS.some(f => (CL(f).w.ED||0) >= 2 && MAP[f].adj.includes(c) && moveAllowed('ED', f, c));
+      if(canRuleNow || canRuleByMove) n++;
+    });
+  }
+  return n;
+}
+function edBotPickDecree(){
+  const p = F('ED');
+  if(p.decreeAdded >= 2) return null;
+  // 안전하게: 둥지가 적을 때는 아침에 1장만 추가
+  if(p.decreeAdded >= 1 && totalB('ED','roost') < 3) return null;
+  const cands = [];
+  p.hand.forEach(id => {
+    const suit = cardSuitOf(id);
+    if(suit === 'bird' && p.birdAdded) return;
+    if(edBotCapacity('recruit', suit) > p.decree.recruit.length) cands.push({ card:id, col:'recruit', suit, prio:1 });
+    if(edBotCapacity('build', suit) > 0 && edBotCapacity('build', suit) > p.decree.build.length) cands.push({ card:id, col:'build', suit, prio:0 });
+  });
+  if(!cands.length) return null;
+  cands.sort((a,b) => a.prio - b.prio);
+  return cands[0];
+}
+
+/* ---------------- 낮 ---------------- */
+function botDaylight(f){
+  if(f === 'MC') return botDaylightMC();
+  if(f === 'ED') return botDaylightED();
+  if(f === 'WA') return botDaylightWA();
+  if(f === 'VB') return botDaylightVB();
+}
+
+function botBestCraft(f){
+  const list = craftableHand(f);
+  if(!list.length) return null;
+  const val = (id) => { const c = cardOf(id); if(c.kind === 'item') return 100 + c.vp; if(c.effect === 'scouting-party' || c.effect === 'command-warren' || c.effect === 'burrow-bank') return 95; if(c.kind === 'favor') return 90; if(c.pers === 'pers') return 80; return 70; };
+  list.sort((a,b) => val(b) - val(a));
+  return list[0];
+}
+
+function botDaylightMC(){
+  const p = F('MC');
+  if(p.actionsLeft <= 0){ endPhase(); return; }
+  // 1) 제작 (무료)
+  const cid = botBestCraft('MC');
+  if(cid){ doCraft('MC', cid); return; }
+  // 2) 건설
+  const bopts = mcBuildOptions();
+  if(bopts.length){
+    bopts.sort((a,b) => (b.vp - a.vp) || (a.cost - b.cost));
+    if(mcBuild(bopts[0].type, bopts[0].c)) return;
+  }
+  // 3) 과로 (목재가 부족할 때)
+  const ov = mcOverworkOptions();
+  if(ov.length && p.woodSupply > 0){ if(mcOverwork(ov[0].c, ov[0].id)) return; }
+  // 4) 모집
+  if(!p.recruited && totalB('MC','recruiter') > 0 && mcOnMap() < 25){ if(mcRecruit()) return; }
+  // 5) 전투 (우세할 때만)
+  let bestBattle = null;
+  CLEARING_IDS.forEach(c => {
+    const mine = CL(c).w.MC || 0; if(mine < 3) return;
+    enemiesIn('MC', c).forEach(e => {
+      const ew = e === 'VB' ? readyItems('VB','sword') + 1 : (CL(c).w[e]||0);
+      if(mine >= ew + 2){ const val = mine - ew + (bOf(e,c).length + (e==='WA'&&CL(c).sym?1:0))*2 + (e==='MC'?0:0); if(!bestBattle || val > bestBattle.val) bestBattle = { c, e, val }; }
+    });
+  });
+  if(bestBattle){ if(battleAction('MC', bestBattle.c, bestBattle.e)) return; }
+  // 6) 행군 (통치 확장)
+  const mv = mcBotFindMove();
+  if(mv){ p.actionsLeft--; mcMove(mv.from, mv.to, mv.n); return; }
+  // 7) 새 카드 추가 행동
+  const bird = p.hand.find(id => cardSuitOf(id) === 'bird');
+  if(bird){ if(mcSpendBird(bird)) return; }
+  endPhase();
+}
+function mcBotFindMove(){
+  // 이동 후 통치 공터 수가 늘거나, 적·중립 공터로 진출하는 이동 찾기
+  let best = null;
+  CLEARING_IDS.forEach(from => {
+    const mine = CL(from).w.MC || 0; if(mine < 2) return;
+    MAP[from].adj.forEach(to => {
+      if(!moveAllowed('MC', from, to)) return;
+      if(ruleOf(to) === 'MC') return;
+      for(const n of [1, mine-1, mine]){
+        if(n < 1) continue;
+        // 시뮬레이션 없이 대략 점수: 도착지로 보낸 병사 수 + 도착지에 적이 적을수록 좋음
+        let gain = n;
+        if(ruleOf(from) === 'MC' && mine - n <= (CL(from).b.filter(b=>b.o==='MC').length)) gain -= 2;
+        const enemyW = (CL(to).w.ED||0) + (CL(to).w.WA||0);
+        gain -= enemyW * 0.5;
+        if(!best || gain > best.gain) best = { from, to, n, gain };
+        break;
+      }
+    });
+  });
+  return best;
+}
+
+function botDaylightED(){
+  const p = F('ED');
+  if(p.dayStage === 'craft'){
+    const cid = botBestCraft('ED');
+    if(cid){ doCraft('ED', cid); save(); render(); return; }
+    p.dayStage = 'decree';
+    p.queue = [];
+    DECREE_COLS.forEach(col => p.decree[col].forEach(card => p.queue.push({ col, card })));
+    save(); render(); return;
+  }
+  const item = edQueueItem();
+  if(!item){ endPhase(); return; }
+  const opts = edDecreeOptions(item);
+  if(!opts.length){ edTurmoil(); return; }
+  let choice = opts[0];
+  if(item.col === 'battle'){
+    // 약한 적부터
+    const score = (o) => { const e = o.def; return (e === 'VB' ? (readyItems('VB','sword')*2 + 1) : (CL(o.c).w[e]||0)*2 + bOf(e, o.c).length); };
+    opts.sort((a,b) => score(a) - score(b));
+    choice = opts[0];
+  } else if(item.col === 'move'){
+    // 뒤에 건설이 남아 있으면: 그 건설 카드 문양에 맞게 통치할 수 있는 이동을 우선
+    const buildItem = p.queue.slice(1).find(q => q.col === 'build');
+    let chosen = null;
+    if(buildItem){
+      const buildSuit = buildItem.card === 'VIZIER' ? 'bird' : cardSuitOf(buildItem.card);
+      chosen = opts.find(o => {
+        const wf = CL(o.from).w.ED || 0, wt = CL(o.to).w.ED || 0;
+        CL(o.from).w.ED = wf - o.n; CL(o.to).w.ED = wt + o.n;
+        const r = ruleOf(o.to);
+        const ok = r === 'ED' && !CL(o.to).b.some(b => b.o==='ED' && b.t==='roost') && freeSlots(o.to) > 0 && matchesSuit(buildSuit, MAP[o.to].suit) && S.f.MC.keep !== o.to;
+        CL(o.from).w.ED = wf; CL(o.to).w.ED = wt;
+        return ok;
+      });
+    }
+    if(chosen){ choice = chosen; }
+    else {
+      const hasMoreMove = p.queue.slice(1).some(q => q.col === 'move' || q.col === 'battle');
+      opts.sort((a,b) => (hasMoreMove ? a.n - b.n : b.n - a.n));
+      choice = opts[0];
+      if(hasMoreMove){ const ones = opts.filter(o => o.n === 1); if(ones.length) choice = ones[0]; }
+    }
+  } else if(item.col === 'build'){
+    // 적이 적은 공터 선호
+    opts.sort((a,b) => (enemyCountIn('ED', a.c) - enemyCountIn('ED', b.c)));
+    choice = opts[0];
+  }
+  if(choice.kind === 'battle'){ edResolve(choice); return; }
+  edResolve(choice);
+}
+function enemyCountIn(f, c){
+  let n = 0;
+  FACTION_ORDER.forEach(o => { if(o !== f && isActive(o)){ n += (CL(c).w[o]||0); if(o === 'WA' && CL(c).sym) n++; } });
+  // 고양이 요새 공터는 피한다
+  if(f !== 'MC' && S.f.MC.keep === c) n += 3;
+  return n;
+}
+
+function botDaylightWA(){
+  const p = F('WA');
+  const cid = botBestCraft('WA');
+  if(cid){ doCraft('WA', cid); return; }
+  // 훈련: 장교가 3명 미만일 때 우선
+  const tr = waTrainOptions();
+  if(tr.length && p.officers < 3){ if(waTrain(tr[0].card)) return; }
+  // 동원: 손패가 3장 이상이면 낮은 가치 카드부터 지지자로
+  if(p.hand.length >= 3){
+    const low = p.hand.slice().sort((a,b) => {
+      const va = (cardSuitOf(a)==='bird'?3:0) + (cardOf(a).kind==='ambush'?2:0);
+      const vb = (cardSuitOf(b)==='bird'?3:0) + (cardOf(b).kind==='ambush'?2:0);
+      return va - vb;
+    })[0];
+    if(low && waMobilize(low)) return;
+  }
+  if(tr.length){ if(waTrain(tr[0].card)) return; }
+  endPhase();
+}
+
+function botDaylightVB(){
+  const vb = F('VB'); const p = F('VB');
+  if(vbCanExplore()){ vbExplore(); return; }
+  const cid = botBestCraft('VB');
+  if(cid){ doCraft('VB', cid); return; }
+  const qs = vbQuestOptions();
+  if(qs.length){ vbCompleteQuest(qs[0], p.vp < 20 ? 'vp' : 'draw'); return; }
+  if(vbRepairAvailable().length && readyItems('VB','hammer') > 0){ vbRepair(vbRepairAvailable()[0]); return; }
+  const enemies = vbBattleOptions();
+  if(enemies.length && readyItems('VB','sword') > 0){
+    const weak = enemies.find(e => (CL(vb.pos).w[e]||0) <= readyItems('VB','sword') + 1);
+    if(weak){ if(battleAction('VB', vb.pos, weak)) return; }
+  }
+  if(vbAidOptions().length){ const a = vbAidOptions()[0]; if(vbAid(a.target, a.card)) return; }
+  // 이동: 폐허가 있는 공터로 (횃불이 있을 때), 아니면 모험 문양 공터로
+  if(readyItems('VB','boot') > 0 && !p.flag.movedThisDaylight){
+    let dest = null;
+    if(readyItems('VB','torch') > 0) dest = CLEARING_IDS.find(c => CL(c).ruin && c !== vb.pos);
+    if(!dest){ const qSuit = S.quests.map(q => QUEST_BY_ID[q].suit); dest = CLEARING_IDS.find(c => c !== vb.pos && c !== (vb.pos === 'forest' ? -1 : vb.pos) && qSuit.includes(MAP[c].suit) && (!MAP[vb.pos] || MAP[vb.pos].adj.includes(c) || vb.pos === 'forest')); }
+    if(dest && dest !== vb.pos){
+      const ok = (vb.pos === 'forest') || MAP[vb.pos].adj.includes(dest);
+      if(ok && vbMove(dest)){ p.flag.movedThisDaylight = true; return; }
+    }
+  }
+  endPhase();
+}
+
+/* ---------------- 저녁 ---------------- */
+function botEvening(f){
+  if(f === 'WA' && S.phase === 'evening' && F('WA').opsLeft > 0){
+    const p = F('WA');
+    const org = waOrganizeOptions();
+    if(org.length){ waOrganize(org[0]); return; }
+    // 기지 모집
+    const baseC = CLEARING_IDS.find(c => CL(c).b.some(b => b.o==='WA' && b.t.startsWith('base-')) && (CL(c).w.WA||0) < 2 && waOnMap() < WA_WARRIORS);
+    if(baseC){ waRecruitBase(baseC); return; }
+    // 전투 (우세할 때만)
+    let bb = null;
+    CLEARING_IDS.forEach(c => {
+      const mine = CL(c).w.WA || 0; if(mine < 2) return;
+      enemiesIn('WA', c).forEach(e => {
+        const ew = e === 'VB' ? readyItems('VB','sword') + 1 : (CL(c).w[e]||0) + bOf(e, c).length;
+        if(mine >= ew + 1){ const val = mine - ew; if(!bb || val > bb.val) bb = { c, e, val }; }
+      });
+    });
+    if(bb){ battleAction('WA', bb.c, bb.e); return; }
+    // 이동: 동조 없는 인접 공터로 병사 보내기
+    let mv = null;
+    CLEARING_IDS.forEach(from => {
+      const mine = CL(from).w.WA || 0; if(mine < 1) return;
+      MAP[from].adj.forEach(to => {
+        if(!moveAllowed('WA', from, to)) return;
+        if(!CL(to).sym && !mv) mv = { from, to };
+      });
+    });
+    if(mv && CL(mv.from).w.WA >= 1){ if(!waMoveWarriors(mv.from, mv.to, 1)) { p.opsLeft = 0; waOpsFinished(); } return; }
+    p.opsLeft = 0; waOpsFinished(); save(); render(); return;
+  }
+  endPhase();
+}
+/* ============================================================
+   초기화 · 이벤트 연결
+   ============================================================ */
+function initApp(){
+  renderTitle();
+  showScreen('title');
+  document.getElementById('btn-new').addEventListener('click', () => {
+    UI.setupMode = { MC:'human', ED:'bot', WA:'bot', VB:'bot' };
+    showScreen('setup'); renderSetup();
+  });
+  document.getElementById('btn-resume').addEventListener('click', () => {
+    const s = loadSave();
+    if(!s){ toast('저장된 게임이 없습니다'); return; }
+    S = s;
+    if(!S.f.VB.quests) S.f.VB.quests = [];
+    UI.selected = null; UI.pending = null;
+    showScreen('game'); render();
+    if(isBot(cur())) scheduleBot();
+  });
+  document.getElementById('btn-rules-title').addEventListener('click', showRulesModal);
+  document.getElementById('btn-back-title').addEventListener('click', () => { showScreen('title'); renderTitle(); });
+  document.getElementById('btn-rules-setup').addEventListener('click', showRulesModal);
+  document.getElementById('btn-start').addEventListener('click', newGameSetup);
+  document.getElementById('btn-rules-game').addEventListener('click', showRulesModal);
+  document.getElementById('btn-history').addEventListener('click', showHistory);
+  document.getElementById('btn-log-all').addEventListener('click', () => { if(isNarrowPortrait()){ setPTab('log'); renderLog(); } else showHistory(); });
+  document.getElementById('btn-menu').addEventListener('click', showMenu);
+  initPortraitTabs();
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && isModalOpen() && UI.modal && UI.modal.dismissable !== false) closeModal();
+  });
+  renderSetup();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+else initApp();
+</script>
+</body>
+</html>

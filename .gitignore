@@ -1,0 +1,10 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+apps/*/build/
+apps/*/app/build/
+apps/*/.gradle/
+local.properties
+*.iml
+.idea/
+dist/
