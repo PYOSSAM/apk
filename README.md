@@ -22,7 +22,8 @@
 
 ```
 .
-├─ .github/workflows/build-apks.yml   # GitHub Actions: 3개 앱 assembleDebug → APK 아티팩트(+태그 시 Release)
+├─ .github/workflows/build-apks.yml   # GitHub Actions: 3개 앱 assembleDebug → APK 아티팩트(+태그 시 Release) — 워크플로우 권한이 있는 토큰 필요
+├─ ci/build-apks.workflow.yml         # 위 워크플로우와 같은 내용 (권한 없이도 저장소에 남겨 둔 사본)
 ├─ signing/debug.keystore             # 모든 앱 공통 debug 서명 키 (비밀번호 android)
 ├─ apps/
 │  ├─ root/                           # 독립 Gradle 프로젝트 (settings.gradle · build.gradle · app/)
@@ -40,6 +41,10 @@
 ## 빌드 방법
 
 ### 1) GitHub Actions (권장 · 이 컨테이너에는 JDK/Android SDK가 없음)
+
+> **활성화 메모** · 현재 Pickle의 GitHub 연결 토큰에는 `workflows` 권한이 없어 `.github/workflows/build-apks.yml` 파일을 저장소로 푸시할 수 없었습니다(거부 메시지: refusing to allow a GitHub App to create or update workflow … without `workflows` permission). 워크플로우 내용은 저장소의 **`ci/build-apks.workflow.yml`** 에 그대로 들어 있습니다.
+> GitHub 웹(Add file → Create new file → 경로 `.github/workflows/build-apks.yml`)에 그대로 붙여 넣거나, Workflows 권한이 있는 토큰으로 `cp ci/build-apks.workflow.yml .github/workflows/build-apks.yml && git push` 하면 Actions가 살아납니다.
+> (이미 만든 APK 3종은 `apps/*/app/build/outputs/apk/debug/app-debug.apk`를 빌드해 `downloads/`에 넣어 두었습니다.)
 
 - `main`에 푸시하거나 Actions 탭에서 **Build APKs → Run workflow**를 실행하면 `ubuntu-latest`에서 3개 앱을 병렬 빌드합니다.
 - 결과물: 아티팩트 `root-boardgame-apk`, `spirit-island-apk`, `gloomhaven-jotl-apk` (각각 `<이름>.apk` 1개).
