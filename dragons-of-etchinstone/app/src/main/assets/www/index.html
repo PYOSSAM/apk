@@ -1001,6 +1001,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
   var ROLE_NAMES = ['주문', '원소', '증폭'];
   var ROLE_ICONS = ['✦', '◈', '▲'];
   var ROLE_EN = ['Spell', 'Element', 'Boost'];
+  /* 화면 표시 순서: 원소(1) → 주문(0) → 증폭(2). 내부 역할 인덱스(0=주문, 1=원소, 2=증폭)와 저장 슬롯은 그대로 유지한다. */
+  var ROLE_DISPLAY = [1, 0, 2];
   var HARD_DESC = {
     night_travel: '야간 이동 — 이번 조우의 증폭값이 선제권만큼 감소(최소 0)',
     storm: '폭풍 — 이번 조우에서 시간 손실을 받으면 같은 양의 피해',
@@ -1338,7 +1340,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
       html += '<div class="set-row">';
       if (isDragon) html += '<div class="set-label">세트 ' + (si + 1) + '</div>';
       html += '<div class="slots">';
-      for (var r = 0; r < 3; r++) {
+      for (var di = 0; di < 3; di++) {
+        var r = ROLE_DISPLAY[di];
         var slot = base + r; var id = g.roles[slot];
         var body;
         if (id != null) body = slotCardHTML(id, si, r, p.sets[si] || {});
@@ -1487,10 +1490,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
     var id = ui.sel; var cd = C.cardDef(id); var lv = g.levels[id];
     var nSlots = g.roles.length;
     var btns = '';
-    for (var s = 0; s < nSlots; s++) {
-      var r = s % 3;
+    for (var d = 0; d < nSlots; d++) {
+      var setNo = Math.floor(d / 3);
+      var r = ROLE_DISPLAY[d % 3];
+      var s = setNo * 3 + r;
       var cur = g.roles[s];
-      var label = (nSlots > 3 ? (Math.floor(s / 3) + 1) + '·' : '') + ROLE_NAMES[r];
+      var label = (nSlots > 3 ? (setNo + 1) + '·' : '') + ROLE_NAMES[r];
       btns += '<button class="rolebtn el-' + (r === 0 ? cd.el : r === 1 ? cd.el : cd.el) + '" data-act="role-btn" data-slot="' + s + '">' + ROLE_ICONS[r] + ' ' + label + (cur != null ? ' ↻' : '') + '</button>';
     }
     bar.className = '';
@@ -1798,15 +1803,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DOECore;
   function modalRules() {
     return modalHead('규칙') +
       '<div class="rules">' +
-      '<div class="guide"><b>초보자 10초 가이드</b><br>① 손패 4장 중 3장을 <b>주문·원소·증폭</b> 역할에 놓고 [결전 실행] — 남는 1장은 예비 카드. ② 원소 카드의 원소가 주문 카드의 <b>강화 원소</b>와 같으면 강화 행동 발동! ③ 적은 공격으로, 여정은 이동으로 목표치(HP/MP)를 넘기면 XP를 얻습니다. ④ 피해를 받으면 손패 카드를 눌러 레벨을 낮춰(다운그레이드) 방어력으로 흡수합니다(같은 원소 방어는 2배). ⑤ XP로 카드를 레벨업한 뒤, 예비 1장만 남기고 4장이 되게 새로 뽑습니다. 덱을 다 쓰면 다음 지역!</div>' +
+      '<div class="guide"><b>초보자 10초 가이드</b><br>① 손패 4장 중 3장을 <b>원소·주문·증폭</b> 역할에 놓고 [결전 실행] — 남는 1장은 예비 카드. ② 원소 카드의 원소가 주문 카드의 <b>강화 원소</b>와 같으면 강화 행동 발동! ③ 적은 공격으로, 여정은 이동으로 목표치(HP/MP)를 넘기면 XP를 얻습니다. ④ 피해를 받으면 손패 카드를 눌러 레벨을 낮춰(다운그레이드) 방어력으로 흡수합니다(같은 원소 방어는 2배). ⑤ XP로 카드를 레벨업한 뒤, 예비 1장만 남기고 4장이 되게 새로 뽑습니다. 덱을 다 쓰면 다음 지역!</div>' +
       '<h3>목표와 승패</h3>' +
       '<p>네 지역(비취 산맥 → 살아있는 늪 → 불타는 분지 → 가트의 숲)을 지나 <b>최종 여정</b>을 통과하고 <b>최종 적(드래곤)</b>의 공격을 버티면 승리. 최종 여정 최저 목표 미달, 또는 드래곤에게 쓰러지면 패배(점수 0).</p>' +
       '<h3>세팅</h3><p>마법사 카드 16장 모두 레벨 2로 시작(난이도에 따라 뽑은 카드를 레벨 3/1로 보정). 드래곤 카드를 고르고, 덱 맨 위 카드(키 카드)가 이번 조우를 정합니다.</p>' +
       '<h3>조우 5단계</h3>' +
       '<h4>1. 도전 (Challenge)</h4><p>키 카드의 조우 아이콘·번호로 이번 적/여정을 확인하고, 키 카드의 <b>역경</b>이 있으면 적용합니다. <b>우회(Divert)</b>: 키 카드와 손패 1장을 버리고 다음 키 카드로 — 조우당 최대 2회, 손패는 충원하지 않습니다(남은 카드로 역할을 채워야 함).</p>' +
       '<h4>2. 행동 (Action)</h4><ul>' +
-      '<li><b>주문(Spell)</b>: 행동 결정 — 적에겐 공격, 여정에겐 이동. 맞지 않는 행동(적에게 이동·여정에 공격)은 값 1로 가능. ⚔👣 카드는 둘 다 가능.</li>' +
       '<li><b>원소(Element)</b>: 카드 배경 원소가 이번 조우의 원소, 카드의 선제권이 내 선제권이 됩니다.</li>' +
+      '<li><b>주문(Spell)</b>: 행동 결정 — 적에겐 공격, 여정에겐 이동. 맞지 않는 행동(적에게 이동·여정에 공격)은 값 1로 가능. ⚔👣 카드는 둘 다 가능.</li>' +
       '<li><b>증폭(Boost)</b>: 카드의 증폭값을 이번 세트의 <b>공격/이동 또는 선제권</b>에 더합니다(여정은 이동에만).</li>' +
       '<li><b>강화 행동</b>: 원소 카드의 원소 = 주문 카드의 강화 원소일 때만 기본 행동 대신 강화 행동을 씁니다.</li>' +
       '<li>손패 3장 이상이면 세 역할 모두 배정, 2장이면 주문+한 역할(원소 또는 증폭)만. 남는 카드는 <b>예비(Reserve)</b>.</li>' +
