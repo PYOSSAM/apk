@@ -273,6 +273,81 @@ h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo",Georgia,serif;margin:0}
   .modal-body{padding:8px 10px}
   .card{width:116px;min-height:150px;font-size:10.5px}
 }
+
+/* ============ MAP PICKER — 지도 직접 선택 · 비차단 플로팅 패널 ============ */
+#board-wrap.picking{padding-bottom:150px}
+.clearing.pk-from .ring{stroke:#FFD84D;stroke-width:7;animation:pkPulseFrom 1.1s ease-in-out infinite}
+.clearing.pk-to .ring,.clearing.pk-pick .ring{stroke:#38D6FF;stroke-width:7;animation:pkPulseTo 1.1s ease-in-out infinite}
+.clearing.pk-chosen .ring{stroke:#FFD84D;stroke-width:8}
+.clearing.pk-target .ring{stroke:#38D6FF;stroke-width:9;animation:pkPulseTo .85s ease-in-out infinite}
+.clearing.fx-focus .ring{stroke:#FF7A1A;stroke-width:7;animation:fxPulse .7s ease-in-out infinite}
+@keyframes pkPulseFrom{0%,100%{stroke-width:6;stroke-opacity:1}50%{stroke-width:12;stroke-opacity:.45}}
+@keyframes pkPulseTo{0%,100%{stroke-width:6;stroke-opacity:1}50%{stroke-width:12;stroke-opacity:.4}}
+@keyframes fxPulse{0%,100%{stroke-width:6;stroke-opacity:1}50%{stroke-width:13;stroke-opacity:.4}}
+.pk-line{animation:pkDash 1s linear infinite}
+@keyframes pkDash{to{stroke-dashoffset:-48}}
+.fx-dash{animation:pkDash .9s linear infinite}
+.fx-clash-ring{animation:fxClash .5s ease-in-out infinite}
+@keyframes fxClash{0%,100%{stroke-width:6;opacity:.95}50%{stroke-width:12;opacity:.35}}
+#map-fx text{pointer-events:none;user-select:none}
+#pick-panel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);z-index:55;width:min(620px,calc(100vw - 16px));display:flex;flex-direction:column;background:rgba(24,42,31,.93);color:#F3E5C3;border:2px solid #B79C6E;border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:hidden}
+#pick-panel.free{bottom:auto;transform:none}
+#pick-panel.collapsed .pk-body{display:none}
+.pk-head{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 10px;background:rgba(45,74,55,.96);border-bottom:1px solid rgba(183,156,110,.45);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:40px}
+.pk-head:active{cursor:grabbing}
+.pk-grip{color:#9fb59f;font-size:16px;flex:none}
+.pk-title{flex:1;min-width:0;font-weight:900;font-size:13.5px;color:#FFE9B0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-min{flex:none;min-height:34px;min-width:40px;border-radius:9px;border:1.5px solid #587a61;background:#2f4737;color:#F3E5C3;font-weight:900;font-size:14px}
+.pk-body{padding:6px 10px 8px;display:flex;flex-direction:column;gap:6px}
+.pk-status{font-size:12px;color:#E8D8B0;line-height:1.35}
+.pk-status b{color:#fff}
+.pk-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding-bottom:2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.pk-chip{flex:0 0 auto;min-height:38px;padding:4px 9px;border-radius:10px;border:1.5px solid #587a61;background:#2f4737;color:#F3E5C3;font-weight:800;font-size:12.5px;white-space:nowrap}
+.pk-chip b{color:#FFE9B0}
+.pk-chip.to{border-color:#38D6FF}
+.pk-chip.sm{min-height:34px;font-size:12px}
+.pk-chip:disabled{opacity:.45}
+.pk-link{align-self:flex-start;min-height:32px;padding:2px 6px;border-radius:8px;border:none;background:transparent;color:#BFE6FF;font-weight:800;font-size:12px;text-decoration:underline}
+.pk-step{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pk-round{width:42px;height:42px;border-radius:50%;border:2px solid #587a61;background:#2f4737;color:#F3E5C3;font-weight:900;font-size:20px;line-height:1}
+.pk-num{min-width:64px;text-align:center;font-weight:900;font-size:17px;color:#FFE9B0}
+.pk-opts{display:flex;flex-direction:column;gap:5px;max-height:34vh;overflow-y:auto}
+.pk-opt{width:100%;min-height:42px;text-align:left;border-radius:10px;border:1.5px solid #6b5230;background:#FFF8E7;color:#2B2118;padding:6px 9px;font-weight:800;font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pk-opt .sub{font-weight:600;color:#5C4A36;font-size:11.5px}
+.pk-foot{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.pk-btn{min-height:40px;padding:4px 12px;border-radius:10px;border:2px solid #587a61;background:#2f4737;color:#F3E5C3;font-weight:800;font-size:13px}
+.pk-btn.primary{border-color:#3f2006;background:linear-gradient(180deg,#8f4a12,#6e350b);color:#FFF3D8}
+.pk-btn:disabled{opacity:.45}
+
+/* ============ AI 턴 배너 · 속도 조절 ============ */
+#topbar{flex-wrap:wrap}
+.ai-banner{display:none;flex:1 1 100%;order:9;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 6px;background:rgba(10,20,14,.55);border:1.5px solid #40594a;border-radius:10px;min-width:0}
+.ai-banner.on{display:flex}
+.ab-main{display:flex;align-items:center;gap:7px;flex:1 1 200px;min-width:0}
+.ab-who{flex:none;font-weight:900;font-size:12px;color:#FFE9B0;background:#2d4a37;border:1px solid #587a61;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.ab-text{flex:1;min-width:0;font-size:12.5px;color:#F3E5C3;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-ctl{display:flex;gap:4px;flex:none;align-items:center}
+.ab-ctl button{min-height:32px;padding:1px 7px;border-radius:8px;border:1.5px solid #40594a;background:#2f4737;color:#E9DCB8;font-weight:800;font-size:11.5px}
+.ab-ctl button.on{background:#F3E5C3;color:#2B2118;border-color:#7A3E9D}
+@media (max-width:940px) and (orientation:portrait){
+  #board-wrap.picking{padding-bottom:4px}
+  #pick-panel{bottom:calc(env(safe-area-inset-bottom) + 58px)}
+}
+@media (max-width:640px){
+  #board-wrap.picking{padding-bottom:4px}
+  #pick-panel{bottom:calc(env(safe-area-inset-bottom) + 116px)}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .ai-banner{padding:1px 4px;gap:4px}
+  .ab-who{font-size:10.5px;padding:1px 5px}
+  .ab-text{font-size:11px}
+  .ab-ctl button{min-height:28px;padding:0 5px;font-size:10.5px}
+  #pick-panel{width:min(520px,calc(100vw - 12px))}
+  .pk-head{min-height:34px;padding:3px 6px}
+  .pk-body{padding:4px 8px 6px;gap:4px}
+  .pk-chip{min-height:34px;font-size:11.5px}
+  .pk-btn{min-height:36px}
+}
 </style>
 <style id="apk-portrait">
 /* ============================================================
@@ -478,6 +553,19 @@ h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo",Georgia,serif;margin:0}
         <button id="btn-history" title="게임 기록">📜</button>
         <button id="btn-menu" title="메뉴">☰</button>
       </div>
+      <div id="ai-banner" class="ai-banner" aria-live="polite">
+        <div class="ab-main">
+          <span class="ab-who" id="ab-who">AI</span>
+          <span class="ab-text" id="ab-text">—</span>
+        </div>
+        <div class="ab-ctl" role="group" aria-label="AI 속도">
+          <button type="button" data-sp="slow">느림</button>
+          <button type="button" data-sp="normal" class="on">보통</button>
+          <button type="button" data-sp="fast">빠름</button>
+          <button type="button" data-sp="skip">스킵</button>
+          <button type="button" id="ab-pause" aria-label="AI 일시정지">⏸</button>
+        </div>
+      </div>
     </header>
 
     <div id="table">
@@ -497,6 +585,7 @@ h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo",Georgia,serif;margin:0}
           <image id="map-bg" href="assets/board_autumn.jpg" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice" opacity=".92" onerror="this.style.display='none'"/>
           <g id="map-lines"></g>
           <g id="map-clearings"></g>
+          <g id="map-fx"></g>
         </svg>
       </div>
       <!-- 세로 화면 전용: 선택한 공터 상세가 지도 아래에 붙는다 (JS가 #box-clearing을 옮김) -->
@@ -540,6 +629,21 @@ h1,h2,h3{font-family:Hahmlet,"Nanum Myeongjo",Georgia,serif;margin:0}
   </section>
 </div>
 
+<div id="pick-panel" class="hidden" role="region" aria-label="지도에서 공터 선택">
+  <div class="pk-head" id="pk-head" title="끌어서 이동">
+    <span class="pk-grip" aria-hidden="true">⠿</span>
+    <div class="pk-title" id="pk-title">지도에서 공터 선택</div>
+    <button type="button" class="pk-min" id="pk-collapse" aria-label="접기/펼치기">▾</button>
+  </div>
+  <div class="pk-body" id="pk-body">
+    <div class="pk-status" id="pk-status"></div>
+    <div id="pk-main"></div>
+    <div class="pk-foot">
+      <button type="button" class="pk-btn" id="pk-cancel">취소</button>
+      <button type="button" class="pk-btn primary hidden" id="pk-confirm">확인</button>
+    </div>
+  </div>
+</div>
 <div id="modal-root" class="hidden"></div>
 <div id="toast"></div>
 <script>
@@ -767,7 +871,7 @@ const RULE_SUMMARY = [
    상태 · 핵심 규칙
    ============================================================ */
 let S = null;
-let UI = { screen:'title', selected:null, pending:null, modal:null, aiTimer:null, setupMode:{MC:'x',ED:'x',WA:'x',VB:'x'} };
+let UI = { screen:'title', selected:null, pending:null, modal:null, aiTimer:null, aiPending:false, aiSeq:0, aiStepMark:0, aiStepAt:0, pick:null, pickPos:null, fxState:{ focus:[], token:0 }, setupMode:{MC:'x',ED:'x',WA:'x',VB:'x'} };
 let AI_BUSY = false;
 
 const $ = (sel) => document.querySelector(sel);
@@ -806,6 +910,8 @@ function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
 
 /* ---------- 새 게임 ---------- */
 function newGameSetup(){
+  aiResetForNewGame();
+  if(UI.pick) pickClose();
   const seats = FACTION_ORDER.filter(f => UI.setupMode[f] !== 'off');
   if(seats.length < 1){ toast('최소 1개 진영을 선택하세요'); return; }
   const firstSel = parseInt(document.getElementById('opt-first').value, 10);
@@ -1019,6 +1125,8 @@ function declareWinner(f, reason){
   if(S.winner) return;
   S.winner = { f, reason };
   log(`🏆 ${FACTIONS[f].name} 승리! (${reason})`, f);
+  aiCancelPending();
+  if(UI.pick) pickClose();
   save();
   if(UI.screen === 'game') setTimeout(showWinnerModal, 600);
 }
@@ -1094,6 +1202,7 @@ function startBattle(att, c, def, opts){
   if(att === 'ED' && F('ED').leader === 'commander') ctx.attExtra++;
   if(att === 'VB'){ if(readyItems('VB','sword') > 0) exhaustItem('sword'); }
   log(`⚔️ ${FACTIONS[att].name} → ${FACTIONS[def].name} 전투 (${c}번 ${SUITS[MAP[c].suit].name} 공터)`, att);
+  fxBattle(att, c, def);
   const defAmb = findAmbushCard(def, c);
   const immune = craftedActive(att, 'scouting-party');
   if(defAmb && !immune && !opts.noAmbush){
@@ -1209,6 +1318,7 @@ function rollAndResolve(ctx){
 
 function finalizeRoll(ctx){
   log(`🎲 주사위 ${ctx.d1}-${ctx.d2}: ${FACTIONS[ctx.att].name} 피해 ${ctx.attHits}, ${FACTIONS[ctx.def].name} 피해 ${ctx.defHits}${ctx.waDef ? ' (연합 게릴라전: 높은 눈 사용)' : ''}`, ctx.att);
+  fxDice(ctx);
   if(isHuman(ctx.att) || isHuman(ctx.def)){
     showDiceModal(ctx, () => applyBattleDamage(ctx));
   } else {
@@ -1467,7 +1577,9 @@ function applyFavor(f, suit){
    ============================================================ */
 function startTurn(first){
   if(S.winner) return;
+  if(UI.pick) pickClose();
   const f = cur();
+  if(isBot(f)) UI.aiStepMark = S.log.length;   // AI 턴 시작: 배너는 이 턴의 로그만 보여 준다
   S.phase = 'birdsong'; S.turnNo++;
   resetTurnFlags(f);
   log(`── 라운드 ${S.round} · ${FACTIONS[f].name}의 턴 ──`, f);
@@ -1693,7 +1805,7 @@ function afterAction(){
     beginEvening(); save(); render(); return;
   }
   render();
-  if(f && isBot(f) && !AI_BUSY && !isModalOpen()) scheduleBot();
+  if(f && isBot(f) && !isModalOpen()) scheduleBot();
 }
 function mcOnMap(){ let n=0; CLEARING_IDS.forEach(c => n += CL(c).w.MC||0); return n; }
 function edOnMap(){ let n=0; CLEARING_IDS.forEach(c => n += CL(c).w.ED||0); return n; }
@@ -1769,6 +1881,7 @@ function mcBuild(type, c){
   p.built[type] = k;
   p.actionsLeft--;
   log(`🔨 고양이 후작: ${c}번 공터에 ${MC_BUILDING_KO[type]} 건설(목재 ${cost}개) → +${MC_VP[type][k]}점.`, 'MC');
+  fxPulse(c, `${MC_BUILDING_GLYPH[type]} ${MC_BUILDING_KO[type]} 건설 +${MC_VP[type][k]}`, 'MC');
   score('MC', MC_VP[type][k], MC_BUILDING_KO[type]);
   afterAction();
   return true;
@@ -1783,6 +1896,8 @@ function mcRecruit(){
   });
   p.recruited = true; p.actionsLeft--;
   log(`🐱 고양이 후작: 모집 — 병영 공터에 병사 ${placed}명 배치. (남은 행동 ${p.actionsLeft})`, 'MC');
+  const recs = CLEARING_IDS.filter(c => bOfType('MC', c, 'recruiter') > 0);
+  if(recs.length){ fxFocus(recs, fxDur() + 700); fxLabel(recs[0], `🐱 모집 +${placed}명`, FACTIONS.MC, fxDur() + 800); }
   afterAction();
   return true;
 }
@@ -1819,6 +1934,7 @@ function mcMove(from, to, n){
   if(!MAP[from].adj.includes(to)) return false;
   if(!moveAllowed('MC', from, to)) return false;
   cl.w.MC -= n; CL(to).w.MC = (CL(to).w.MC||0) + n;
+  fxMove(from, to, 'MC');
   log(`🐱 고양이 후작: ${from}→${to}로 병사 ${n}명 행군.`, 'MC');
   afterAction();
   return true;
@@ -1912,17 +2028,20 @@ function edResolve(opt){
   const item = edQueueItem(); if(!item) return false;
   if(opt.kind === 'recruit'){
     CL(opt.c).w.ED = (CL(opt.c).w.ED||0) + opt.n;
+    fxPulse(opt.c, `🦅 징집 +${opt.n}`, 'ED');
     log(`🦅 이어리 왕조: 칙령 징집 — ${opt.c}번 공터에 병사 ${opt.n}명.`, 'ED');
     edPopQueue(); afterAction(); return true;
   }
   if(opt.kind === 'move'){
     CL(opt.from).w.ED -= opt.n; CL(opt.to).w.ED = (CL(opt.to).w.ED||0) + opt.n;
+    fxMove(opt.from, opt.to, 'ED');
     log(`🦅 이어리 왕조: 칙령 이동 — ${opt.from}→${opt.to} 병사 ${opt.n}명.`, 'ED');
     if(CL(opt.to).sym) outrage('ED', opt.to);
     edPopQueue(); afterAction(); return true;
   }
   if(opt.kind === 'build'){
     CL(opt.c).b.push({ o:'ED', t:'roost' });
+    fxPulse(opt.c, '🦅 둥지 건설', 'ED');
     log(`🦅 이어리 왕조: 칙령 건설 — ${opt.c}번 공터에 둥지.`, 'ED');
     edPopQueue(); afterAction(); return true;
   }
@@ -1993,6 +2112,7 @@ function waSpread(c){
   const opt = waSpreadOptions().find(o => o.c === c); if(!opt) return false;
   if(!waSpendSupporters(MAP[c].suit, opt.cost)) return false;
   CL(c).sym = true;
+  fxPulse(c, `🕊️ 동조 확산 +${opt.vp}`, 'WA');
   log(`🕊️ 우드랜드 연합: ${c}번 공터(${SUITS[MAP[c].suit].name})에 동조 확산 — 지지자 ${opt.cost}장 소모${opt.ml?'(계엄 +1)':''}.`, 'WA');
   score('WA', opt.vp, '동조 확산');
   afterAction(); return true;
@@ -2030,6 +2150,7 @@ function waRevolt(c){
   const addW = Math.max(0, Math.min(tw, WA_WARRIORS - waOnMap()));
   cl.w.WA = (cl.w.WA||0) + addW;
   p.officers = Math.min(WA_MAX_OFFICERS, p.officers + 1);
+  fxPulse(c, '✊ 반란!', 'WA');
   log(`✊ 우드랜드 연합: ${c}번 공터(${SUITS[s].name})에서 반란! 기지 건설, 병사 ${addW}명·장교 +1, 적 구성물 제거로 +${vp}점.`, 'WA');
   score('WA', vp, '반란');
   afterAction(); return true;
@@ -2073,6 +2194,7 @@ function waOrganize(c){
   if(CL(c).sym || (CL(c).w.WA||0) <= 0) return false;
   CL(c).w.WA--; CL(c).sym = true; p.opsLeft--;
   const k = Math.min(10, sympathyCount());
+  fxPulse(c, `🕊️ 동조 +${SYMPATHY_VP[k]}`, 'WA');
   log(`🕊️ 우드랜드 연합: 조직화 — ${c}번 공터에 병사 1명을 보태 동조 토큰 배치.`, 'WA');
   score('WA', SYMPATHY_VP[k], '조직화');
   if(p.opsLeft === 0) waOpsFinished();
@@ -2084,6 +2206,7 @@ function waRecruitBase(c){
   if(!CL(c).b.some(b => b.o==='WA' && b.t.startsWith('base-'))) return false;
   if(waOnMap() >= WA_WARRIORS) return false;
   CL(c).w.WA = (CL(c).w.WA||0) + 1; p.opsLeft--;
+  fxPulse(c, '✊ 연합 모집 +1', 'WA');
   log(`✊ 우드랜드 연합: 기지에서 모집 — ${c}번 공터 병사 +1.`, 'WA');
   if(p.opsLeft === 0) waOpsFinished();
   afterAction(); return true;
@@ -2094,6 +2217,7 @@ function waMoveWarriors(from, to, n){
   if((CL(from).w.WA||0) < n || n < 1) return false;
   if(!MAP[from].adj.includes(to) || !moveAllowed('WA', from, to)) return false;
   CL(from).w.WA -= n; CL(to).w.WA = (CL(to).w.WA||0) + n; p.opsLeft--;
+  fxMove(from, to, 'WA');
   log(`🕊️ 우드랜드 연합: ${from}→${to} 병사 ${n}명 이동.`, 'WA');
   if(CL(to).sym) outrage('WA', to);
   if(p.opsLeft === 0) waOpsFinished();
@@ -2125,6 +2249,7 @@ function vbMove(dest){
   if(readyItems('VB','boot') < need) return false;
   for(let i=0;i<need;i++) exhaustItem('boot');
   vb.pos = dest;
+  fxMove(from === 'forest' ? null : from, dest === 'forest' ? null : dest, 'VB');
   log(`🦝 방랑자: ${from === 'forest' ? '숲' : from+'번'} → ${dest === 'forest' ? '숲' : dest+'번 공터'} 이동(신발 ${need}개).`, 'VB');
   afterAction(); return true;
 }
@@ -2139,6 +2264,7 @@ function vbExplore(){
   const item = CL(vb.pos).ruin;
   CL(vb.pos).ruin = null;
   S.f.VB.items[item].ready++;
+  fxPulse(vb.pos, `🔦 폐허 탐험 +1`, 'VB');
   log(`🔦 방랑자: ${vb.pos}번 폐허 탐험(횃불 소진) → 아이템 「${ITEMS[item].name}」 획득.`, 'VB');
   score('VB', 1, '폐허 탐험');
   afterAction(); return true;
@@ -2169,6 +2295,7 @@ function vbCompleteQuest(qid, reward){
     log(`📜 방랑자: 모험 「${quest.name}」 완료 → +${n}점.`, 'VB');
     score('VB', n, '모험');
   }
+  if(typeof vb.pos === 'number') fxPulse(vb.pos, '📜 모험 완료', 'VB');
   afterAction(); return true;
 }
 function vbBattleOptions(){
@@ -2208,6 +2335,7 @@ function vbAid(target, cardId){
     const i = REL_STEPS.indexOf(vb.rel[target]);
     if(i >= 0 && i < REL_STEPS.length - 1){ vb.rel[target] = REL_STEPS[i+1]; log(`💚 방랑자–${FACTIONS[target].name} 관계: ${REL_KO[vb.rel[target]]}`, 'VB'); }
   }
+  if(typeof vb.pos === 'number') fxPulse(vb.pos, '🤝 구호', 'VB');
   afterAction(); return true;
 }
 function vbStrikeOptions(){
@@ -2236,6 +2364,7 @@ function vbStrike(target, itemType){
     if(vb.rel[target] === 'hostile' && (res.buildings + res.tokens) > 0) score('VB', res.buildings + res.tokens, '적대 약탈');
     if(target === 'MC' && res.warriors > 0) fieldHospital(c, res.warriors, ()=>{});
   }
+  fxPulse(c, `🗡️ 타격 → ${FACTIONS[target].name}`, 'VB');
   afterAction(); return true;
 }
 function vbRepairAvailable(){
@@ -2305,6 +2434,111 @@ function toast(msg){
   setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; setTimeout(() => el.remove(), 420); }, 1800);
 }
 
+/* ---------- 지도 위 연출 효과 (이동선·토큰 이동·공터 펄스·전투·주사위) ---------- */
+function fxDur(){ const sp = AI_SPEEDS[aiSpeedGet()] || AI_SPEEDS.normal; return Math.max(0, sp.fx); }
+function fxNow(){ return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+function fxClearAll(){
+  UI.fxState.token++;
+  UI.fxState.focus = [];
+  if(typeof document === 'undefined') return;
+  const layer = document.getElementById('map-fx');
+  if(layer) layer.innerHTML = '';
+  document.querySelectorAll('#map-clearings .clearing.fx-focus').forEach(g => g.classList.remove('fx-focus'));
+}
+function fxFocus(ids, ms){
+  if(typeof document === 'undefined') return;
+  const list = (ids || []).filter(x => typeof x === 'number' && MAP[x]);
+  if(!list.length) return;
+  const tok = ++UI.fxState.token;
+  UI.fxState.focus = list;
+  document.querySelectorAll('#map-clearings .clearing').forEach(g => g.classList.toggle('fx-focus', list.indexOf(parseInt(g.dataset.id, 10)) >= 0));
+  const wait = Math.max(250, ms || (fxDur() + 600));
+  setTimeout(() => {
+    if(tok !== UI.fxState.token) return;
+    UI.fxState.focus = [];
+    document.querySelectorAll('#map-clearings .clearing.fx-focus').forEach(g => g.classList.remove('fx-focus'));
+  }, wait);
+}
+function fxLabel(c, text, fac, ms){
+  if(typeof document === 'undefined') return;
+  const m = typeof c === 'number' ? MAP[c] : null; if(!m) return;
+  const layer = document.getElementById('map-fx'); if(!layer) return;
+  const F0 = fac || { fill:'#E3B505' };
+  const txt = String(text);
+  const w = Math.min(360, Math.max(90, txt.length * 13 + 26));
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'fx-label');
+  g.innerHTML = `<rect x="${m.x - w/2}" y="${m.y - 92}" width="${w}" height="30" rx="9" fill="rgba(27,46,34,.94)" stroke="${F0.fill}" stroke-width="2"/>` +
+    `<text x="${m.x}" y="${m.y - 72}" text-anchor="middle" font-size="15" font-weight="900" fill="#FFF3D8">${esc(txt)}</text>`;
+  layer.appendChild(g);
+  setTimeout(() => { g.style.transition = 'opacity .4s'; g.style.opacity = '0'; setTimeout(() => { if(g.parentNode) g.parentNode.removeChild(g); }, 450); }, Math.max(500, ms || 1600));
+}
+function fxPulse(c, text, f, dur){
+  if(typeof document === 'undefined') return;
+  const d = dur != null ? dur : fxDur();
+  if(d <= 0) return;
+  fxFocus([c], d + 700);
+  if(text) fxLabel(c, text, FACTIONS[f], d + 800);
+}
+function fxMove(from, to, f, dur){
+  if(typeof document === 'undefined') return;
+  const d = dur != null ? dur : fxDur();
+  if(d <= 0) return;
+  const layer = document.getElementById('map-fx'); if(!layer) return;
+  const hasA = typeof from === 'number' && !!MAP[from];
+  const hasB = typeof to === 'number' && !!MAP[to];
+  if(!hasA && !hasB) return;
+  fxFocus([hasA ? from : null, hasB ? to : null].filter(x => x != null), d + 800);
+  const fac = FACTIONS[f] || { fill:'#E3B505', glyph:'•' };
+  if(!hasA || !hasB){
+    const c = hasA ? from : to;
+    fxLabel(c, (fac.glyph || '') + (hasB ? ` ${to}번으로 이동` : ' 숲으로 이동'), fac, d + 600);
+    return;
+  }
+  const a = MAP[from], b = MAP[to];
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'fx-move');
+  g.innerHTML = `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#FFF3D8" stroke-width="11" stroke-linecap="round" opacity=".5"/>` +
+    `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${fac.fill}" stroke-width="7" stroke-linecap="round" stroke-dasharray="18 12" class="fx-dash"/>` +
+    `<g class="fx-token"><circle r="18" fill="${fac.fill}" stroke="#FFF3D8" stroke-width="3"/><text x="0" y="7" text-anchor="middle" font-size="19">${fac.glyph || '•'}</text></g>`;
+  layer.appendChild(g);
+  const tokEl = g.querySelector('.fx-token');
+  const D = Math.max(220, d);
+  if(typeof requestAnimationFrame === 'undefined'){ setTimeout(() => { if(g.parentNode) g.parentNode.removeChild(g); }, D + 400); return; }
+  const t0 = fxNow();
+  const stepFn = (now) => {
+    if(!tokEl.isConnected) return;
+    const t = Math.min(1, (now - t0) / D);
+    const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    tokEl.setAttribute('transform', `translate(${a.x + (b.x - a.x) * e}, ${a.y + (b.y - a.y) * e})`);
+    if(t < 1) requestAnimationFrame(stepFn);
+    else setTimeout(() => { g.style.transition = 'opacity .45s'; g.style.opacity = '0'; setTimeout(() => { if(g.parentNode) g.parentNode.removeChild(g); }, 500); }, 350);
+  };
+  requestAnimationFrame(stepFn);
+}
+function fxBattle(att, c, def, dur){
+  if(typeof document === 'undefined') return;
+  const d = dur != null ? dur : fxDur();
+  if(d <= 0) return;
+  fxFocus([c], d + 900);
+  const m = MAP[c]; if(!m) return;
+  const layer = document.getElementById('map-fx'); if(!layer) return;
+  const fa = FACTIONS[att] || { fill:'#E3B505' };
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'fx-clash');
+  g.innerHTML = `<circle cx="${m.x}" cy="${m.y}" r="58" fill="none" stroke="${fa.fill}" stroke-width="8" class="fx-clash-ring"/>` +
+    `<text x="${m.x + 64}" y="${m.y - 58}" text-anchor="middle" font-size="42">⚔️</text>`;
+  layer.appendChild(g);
+  setTimeout(() => { g.style.transition = 'opacity .4s'; g.style.opacity = '0'; setTimeout(() => { if(g.parentNode) g.parentNode.removeChild(g); }, 450); }, Math.max(600, d + 500));
+}
+function fxDice(ctx, dur){
+  if(typeof document === 'undefined') return;
+  const d = dur != null ? dur : fxDur();
+  if(d <= 0) return;
+  const fa = FACTIONS[ctx.att], fd = FACTIONS[ctx.def];
+  fxLabel(ctx.c, `🎲 ${ctx.d1}·${ctx.d2} → ${fa.glyph}${ctx.attHits} / ${fd.glyph}${ctx.defHits}`, fa, d + 1200);
+}
+
 /* ---------- 모달 ---------- */
 let MODAL_BUTTONS = [];
 function openModal(opt){
@@ -2338,6 +2572,7 @@ function showScreen(name){
   document.getElementById('screen-setup').classList.toggle('hidden', name !== 'setup');
   document.getElementById('screen-game').classList.toggle('on', name === 'game');
   UI.screen = name;
+  if(name !== 'game'){ aiCancelPending(); AI_PAUSED = false; }
   if(name === 'game'){ layoutResponsive(); setPTab('board'); }
 }
 
@@ -2480,6 +2715,7 @@ function renderTop(){
   document.getElementById('phases').innerHTML = ['birdsong','daylight','evening'].map(p => `<span class="pill ${S.phase===p?'on':''}">${phaseKo[p]}</span>`).join('');
   document.getElementById('turn-big').textContent = `라운드 ${S.round} · ${FACTIONS[f].name}${isBot(f)?' (AI)':''}`;
   document.getElementById('turn-small').textContent = `${phaseKo[S.phase]} 단계${S.winner ? ' · 게임 종료' : ''}`;
+  updateAiBanner();
 }
 function factionSummaryShort(f){
   const p = S.f[f];
@@ -2506,7 +2742,17 @@ function clearingSVG(id){
   const r = 50;
   const sel = UI.selected === id;
   const ringColor = ruler ? FACTIONS[ruler].fill : suit.color;
-  let s = `<g class="clearing ${sel?'sel':''}" data-id="${id}">`;
+  let cls = 'clearing' + (sel ? ' sel' : '');
+  if(UI.pick){
+    const pr = pickRoles(UI.pick);
+    if((pr.from || []).indexOf(id) >= 0) cls += ' pk-from';
+    if((pr.to || []).indexOf(id) >= 0) cls += ' pk-to';
+    if((pr.pick || []).indexOf(id) >= 0) cls += ' pk-pick';
+    if((pr.chosen || []).indexOf(id) >= 0) cls += ' pk-chosen';
+    if((pr.target || []).indexOf(id) >= 0) cls += ' pk-target';
+  }
+  if(UI.fxState && UI.fxState.focus && UI.fxState.focus.indexOf(id) >= 0) cls += ' fx-focus';
+  let s = `<g class="${cls}" data-id="${id}">`;
   s += `<circle class="hit" cx="${m.x}" cy="${m.y}" r="${r+6}"/>`;
   s += `<circle cx="${m.x}" cy="${m.y}" r="${r}" fill="${suit.bg}" fill-opacity="${ruler?0.92:0.82}" stroke="${ringColor}" stroke-width="${ruler?6:4}" class="ring"/>`;
   // suit 텍스트
@@ -2550,12 +2796,23 @@ function clearingSVG(id){
 function renderMap(){
   const lines = []; const seen = new Set();
   CLEARING_IDS.forEach(a => MAP[a].adj.forEach(b => { const k = Math.min(a,b)+'-'+Math.max(a,b); if(seen.has(k)) return; seen.add(k); lines.push([a,b]); }));
-  document.getElementById('map-lines').innerHTML = lines.map(([a,b]) =>
+  let linesHTML = lines.map(([a,b]) =>
     `<line x1="${MAP[a].x}" y1="${MAP[a].y}" x2="${MAP[b].x}" y2="${MAP[b].y}" stroke="#2f2210" stroke-width="13" stroke-linecap="round" opacity=".55"/>` +
     `<line x1="${MAP[a].x}" y1="${MAP[a].y}" x2="${MAP[b].x}" y2="${MAP[b].y}" stroke="#efd9a4" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 11" opacity=".92"/>`).join('');
+  if(UI.pick){
+    const pr = pickRoles(UI.pick);
+    (pr.lines || []).forEach(([a,b]) => {
+      if(!MAP[a] || !MAP[b]) return;
+      linesHTML += `<line x1="${MAP[a].x}" y1="${MAP[a].y}" x2="${MAP[b].x}" y2="${MAP[b].y}" stroke="#38D6FF" stroke-width="8" stroke-linecap="round" stroke-dasharray="14 10" opacity=".95" class="pk-line"/>` +
+        `<line x1="${MAP[a].x}" y1="${MAP[a].y}" x2="${MAP[b].x}" y2="${MAP[b].y}" stroke="#FFF3D8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 18" opacity=".9" class="pk-line"/>`;
+    });
+  }
+  document.getElementById('map-lines').innerHTML = linesHTML;
   document.getElementById('map-clearings').innerHTML = CLEARING_IDS.map(clearingSVG).join('');
   document.querySelectorAll('#map-clearings .clearing').forEach(g => g.addEventListener('click', () => {
-    UI.selected = parseInt(g.dataset.id, 10);
+    const id = parseInt(g.dataset.id, 10);
+    if(UI.pick){ pickTap(id); return; }
+    UI.selected = id;
     render();
   }));
 }
@@ -2701,7 +2958,7 @@ function showWinnerModal(){
         <p style="font-size:14px;line-height:1.5">${esc(S.winner.reason)} · 라운드 ${S.round}</p>
         <div class="res-row" style="justify-content:center;margin-top:8px">${S.order.map(o => `<span class="res">${FACTIONS[o].glyph} ${FACTIONS[o].name} ${S.f[o].vp}점</span>`).join('')}</div>
       </div>`,
-    buttons:[ { label:'🌳 새 게임', kind:'primary', onClick:()=>{ S = null; clearSave(); UI.selected = null; showScreen('title'); renderTitle(); } },
+    buttons:[ { label:'🌳 새 게임', kind:'primary', onClick:()=>{ aiResetForNewGame(); if(UI.pick) pickClose(); S = null; clearSave(); UI.selected = null; showScreen('title'); renderTitle(); } },
               { label:'기록 보기', onClick:showHistory } ] });
 }
 
@@ -2733,11 +2990,645 @@ function showMenu(){
 }
 function confirmNewGame(){
   openModal({ title:'새 게임을 시작할까요?', narrow:true, body:`<p style="font-size:14px">현재 진행 중인 판은 저장되지 않고 버려집니다.</p>`,
-    buttons:[ { label:'새 게임 시작', kind:'primary', onClick:()=>{ S = null; clearSave(); UI.selected = null; showScreen('title'); renderTitle(); } }, { label:'취소', onClick:()=>{} } ] });
+    buttons:[ { label:'새 게임 시작', kind:'primary', onClick:()=>{ aiResetForNewGame(); if(UI.pick) pickClose(); S = null; clearSave(); UI.selected = null; showScreen('title'); renderTitle(); } }, { label:'취소', onClick:()=>{} } ] });
 }
 /* ============================================================
    행동 목록 · 선택 모달
    ============================================================ */
+
+/* ============================================================
+   지도 직접 선택 + 비차단 플로팅 패널 (공터 고르기)
+   - 전체 화면 모달로 지도를 가리지 않고, 지도 공터를 직접 탭해 고른다.
+   - 패널은 드래그(마우스·터치 포인터)·접기 가능, 지도 위를 덮지 않게 도킹된다.
+   ============================================================ */
+function pickUnique(arr){ const out = []; (arr || []).forEach(x => { if(out.indexOf(x) < 0) out.push(x); }); return out; }
+function pickRoles(pk){
+  if(!pk) return {};
+  const K = PICK_KINDS[pk.kind];
+  try{ return (K && K.roles) ? (K.roles(pk) || {}) : {}; }catch(e){ return {}; }
+}
+function pickIsStacked(){
+  const w = (typeof window !== 'undefined' ? (window.innerWidth || 1280) : 1280);
+  const h = (typeof window !== 'undefined' ? (window.innerHeight || 720) : 720);
+  return w <= 640 || (w <= 940 && h > w);
+}
+function pickStart(kind, opts){
+  if(!S || S.winner) return;
+  const K = PICK_KINDS[kind]; if(!K) return;
+  if(isModalOpen()) closeModal();
+  const pk = Object.assign({ kind, stage:'from', from:null, to:null, count:1, selC:null, maxCount:1 }, opts || {});
+  UI.pick = pk;
+  K.init(pk);
+  const panel = document.getElementById('pick-panel'); if(!panel) return;
+  panel.classList.remove('hidden');
+  document.getElementById('board-wrap').classList.add('picking');
+  document.body.classList.add('picking');
+  renderPickPanel();
+  render();
+  dockPickPanel();
+}
+function pickClose(){
+  if(!UI.pick) return;
+  UI.pick = null;
+  const panel = document.getElementById('pick-panel');
+  if(panel){ panel.classList.add('hidden'); panel.classList.remove('collapsed'); }
+  const bw = document.getElementById('board-wrap'); if(bw){ bw.classList.remove('picking'); bw.style.paddingBottom = ''; }
+  document.body.classList.remove('picking');
+  render();
+}
+function pickCancel(){
+  const pk = UI.pick; if(!pk) return;
+  const K = PICK_KINDS[pk.kind];
+  if(K && K.onCancel){ K.onCancel(pk); }
+  else pickClose();
+}
+function pickTap(id){
+  const pk = UI.pick; if(!pk) return false;
+  const K = PICK_KINDS[pk.kind]; if(!K || !K.tap) return false;
+  const handled = K.tap(pk, id);
+  if(handled){ UI.selected = id; renderPickPanel(); render(); dockPickPanel(); }
+  return handled;
+}
+function pickConfirm(){
+  const pk = UI.pick; if(!pk) return;
+  const K = PICK_KINDS[pk.kind]; if(!K || !K.onConfirm) return;
+  const c = K.confirmInfo ? K.confirmInfo(pk) : { show:true, enabled:true };
+  if(c && c.enabled === false) return;
+  K.onConfirm(pk);
+}
+function pickStepperHTML(pk){
+  return `<div class="pk-step">` +
+    `<button type="button" class="pk-round" data-pk-dec aria-label="한 명 줄이기">−</button>` +
+    `<span class="pk-num">${pk.count}명</span>` +
+    `<button type="button" class="pk-round" data-pk-inc aria-label="한 명 늘리기">+</button>` +
+    (pk.maxCount > 1 ? `<button type="button" class="pk-chip sm" data-pk-max>최대 ${pk.maxCount}명</button>` : '') +
+    `</div>`;
+}
+function bindPkStepper(pk, root){
+  const dec = root.querySelector('[data-pk-dec]');
+  const inc = root.querySelector('[data-pk-inc]');
+  const mx = root.querySelector('[data-pk-max]');
+  if(dec) dec.addEventListener('click', () => { pk.count = Math.max(1, (pk.count || 1) - 1); renderPickPanel(); });
+  if(inc) inc.addEventListener('click', () => { pk.count = Math.min(pk.maxCount || 1, (pk.count || 1) + 1); renderPickPanel(); });
+  if(mx) mx.addEventListener('click', () => { pk.count = pk.maxCount || 1; renderPickPanel(); });
+}
+function renderPickPanel(){
+  const pk = UI.pick; if(!pk) return;
+  const K = PICK_KINDS[pk.kind]; if(!K) return;
+  const panel = document.getElementById('pick-panel'); if(!panel) return;
+  document.getElementById('pk-title').textContent = K.title ? K.title(pk) : '지도에서 공터 선택';
+  const st = document.getElementById('pk-status');
+  if(st) st.innerHTML = (K.hint ? `<div>${K.hint(pk)}</div>` : '') + (K.status ? `<div style="margin-top:2px">${K.status(pk)}</div>` : '');
+  const main = document.getElementById('pk-main');
+  if(main){ main.innerHTML = K.body ? (K.body(pk) || '') : ''; if(K.bind) K.bind(pk, main); }
+  const cf = K.confirmInfo ? K.confirmInfo(pk) : { show:false };
+  const cbtn = document.getElementById('pk-confirm');
+  if(cbtn){
+    if(cf && cf.show){ cbtn.classList.remove('hidden'); cbtn.textContent = cf.label || '확인'; cbtn.disabled = cf.enabled === false; }
+    else { cbtn.classList.add('hidden'); cbtn.disabled = true; }
+  }
+  const cbtnCancel = document.getElementById('pk-cancel');
+  if(cbtnCancel) cbtnCancel.textContent = (K.cancelLabel ? K.cancelLabel(pk) : '취소');
+  document.getElementById('pk-collapse').textContent = panel.classList.contains('collapsed') ? '▴' : '▾';
+  dockPickPanel();
+}
+function dockPickPanel(){
+  const panel = document.getElementById('pick-panel');
+  if(!panel || !UI.pick) return;
+  const bwEl = document.getElementById('board-wrap');
+  if(pickIsStacked() && !UI.pickPos){ panel.classList.remove('free'); panel.style.left = ''; panel.style.top = ''; if(bwEl) bwEl.style.paddingBottom = ''; return; }
+  const w = panel.offsetWidth, h = panel.offsetHeight;
+  let left, top;
+  if(UI.pickPos){ left = UI.pickPos.left; top = UI.pickPos.top; }
+  else {
+    if(bwEl) bwEl.style.paddingBottom = (h + 16) + 'px';   // 패널 높이만큼 지도 자리를 비워 겹치지 않게 한다
+    const bw = bwEl.getBoundingClientRect();
+    left = bw.left + (bw.width - w) / 2;
+    top = bw.bottom - h - 8;
+  }
+  left = Math.max(4, Math.min((window.innerWidth || 1280) - w - 4, left));
+  top = Math.max(4, Math.min((window.innerHeight || 720) - h - 4, top));
+  panel.classList.add('free');
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+}
+function initPickPanel(){
+  const panel = document.getElementById('pick-panel'); if(!panel) return;
+  document.getElementById('pk-cancel').addEventListener('click', pickCancel);
+  document.getElementById('pk-confirm').addEventListener('click', pickConfirm);
+  document.getElementById('pk-collapse').addEventListener('click', (e) => {
+    e.stopPropagation();
+    panel.classList.toggle('collapsed');
+    document.getElementById('pk-collapse').textContent = panel.classList.contains('collapsed') ? '▴' : '▾';
+    requestAnimationFrame(() => { if(UI.pick && !UI.pickPos) dockPickPanel(); });
+  });
+  // 드래그(마우스·터치 포인터)로 위치 이동
+  const head = document.getElementById('pk-head');
+  let drag = null;
+  head.addEventListener('pointerdown', (e) => {
+    if(e.target.closest('button')) return;
+    const r = panel.getBoundingClientRect();
+    drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+    panel.classList.add('free');
+    panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px';
+    try{ head.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  head.addEventListener('pointermove', (e) => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const vw = window.innerWidth || 1280, vh = window.innerHeight || 720;
+    const left = Math.max(4, Math.min(vw - drag.w - 4, e.clientX - drag.dx));
+    const top = Math.max(4, Math.min(vh - drag.h - 4, e.clientY - drag.dy));
+    panel.style.left = left + 'px'; panel.style.top = top + 'px';
+    UI.pickPos = { left, top };
+  });
+  const endDrag = (e) => { if(drag && e.pointerId === drag.id){ drag = null; try{ head.releasePointerCapture(e.pointerId); }catch(err){} } };
+  head.addEventListener('pointerup', endDrag);
+  head.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', () => { if(UI.pick) dockPickPanel(); });
+}
+
+/* ---------- 이동 공통 헬퍼 ---------- */
+function pickMoveTos(f, from){ return MAP[from].adj.filter(t => moveAllowed(f, from, t)); }
+function pickMoveRoles(f, pk){
+  if(pk.stage === 'from') return { from: pk.froms };
+  const tos = pickMoveTos(f, pk.from);
+  if(pk.stage === 'to') return { chosen:[pk.from], to: tos, lines: tos.map(t => [pk.from, t]) };
+  return { chosen:[pk.from], target:[pk.to], lines: tos.map(t => [pk.from, t]) };
+}
+function pickMoveTap(f, pk, id){
+  if(pk.stage === 'from'){
+    if(pk.froms.indexOf(id) < 0) return false;
+    if(!pickMoveTos(f, id).length){ toast('통치권 때문에 이동할 곳이 없습니다'); return false; }
+    pk.from = id; pk.to = null; pk.stage = 'to'; return true;
+  }
+  const tos = pickMoveTos(f, pk.from);
+  if(tos.indexOf(id) >= 0){
+    pk.to = id;
+    pk.maxCount = Math.max(1, CL(pk.from).w[f] || 0);
+    pk.count = pk.stage === 'count' ? Math.min(pk.count, pk.maxCount) : pk.maxCount;
+    if(pk.count < 1) pk.count = 1;
+    pk.stage = 'count'; return true;
+  }
+  if(pk.froms.indexOf(id) >= 0){
+    if(!pickMoveTos(f, id).length){ toast('통치권 때문에 이동할 곳이 없습니다'); return false; }
+    pk.from = id; pk.to = null; pk.stage = 'to'; return true;
+  }
+  return false;
+}
+function pickMoveBody(f, pk){
+  if(pk.stage === 'from'){
+    return `<div class="pk-chips">${pk.froms.map(c => `<button type="button" class="pk-chip" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} 병사 ${CL(c).w[f] || 0}명</button>`).join('')}</div>`;
+  }
+  const tos = pickMoveTos(f, pk.from);
+  if(pk.stage === 'to'){
+    return `<div class="pk-chips">${tos.map(t => `<button type="button" class="pk-chip to" data-pk-id="${t}"><b>${t}번</b> ${SUITS[MAP[t].suit].glyph} ${ruleOf(t) === f ? '내가 통치' : (ruleOf(pk.from) === f ? '출발지 통치' : '통치 아님')} · 병사 ${CL(t).w[f] || 0}명</button>`).join('')}</div>` +
+      `<button type="button" class="pk-link" data-pk-back>↩ 출발지 다시 고르기</button>`;
+  }
+  return pickStepperHTML(pk) + `<button type="button" class="pk-link" data-pk-back>↩ 도착지 다시 고르기</button>`;
+}
+function bindPickMove(f, pk, root){
+  root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+  const back = root.querySelector('[data-pk-back]');
+  if(back) back.addEventListener('click', () => {
+    if(pk.stage === 'count'){ pk.stage = 'to'; pk.to = null; }
+    else { pk.stage = 'from'; pk.from = null; pk.to = null; }
+    renderPickPanel();
+  });
+  bindPkStepper(pk, root);
+}
+function vbNeedBootTo(dest){
+  const vb = S.f.VB; let need = 1;
+  if(dest !== 'forest' && vb.char !== 'ranger' && vbHostileIn(dest)) need = 2;
+  return need;
+}
+
+/* ---------- 공터 선택 종류별 동작 ---------- */
+const PICK_KINDS = {
+  /* ---- 고양이 후작 행군 ---- */
+  mcMarch: {
+    init(pk){ pk.froms = CLEARING_IDS.filter(c => (CL(c).w.MC || 0) > 0); pk.stage = 'from'; pk.from = null; pk.to = null; pk.count = 1; },
+    title(pk){ return pk.leg === 2 ? '🚩 행군 · 두 번째 이동' : '🚩 행군 (이동 2회)'; },
+    hint(pk){
+      if(pk.stage === 'from') return '지도에서 금색으로 빛나는 <b>출발 공터</b>를 탭하세요. 출발지·도착지 중 한 곳은 내가 통치해야 합니다.';
+      if(pk.stage === 'to') return `${pk.from}번에서 출발 — 지도에서 청록색으로 빛나는 <b>도착 공터</b>를 탭하세요.`;
+      return `${pk.from}번 → ${pk.to}번 · 이동할 병사 수를 정하고 [이동]을 누르세요.`;
+    },
+    status(pk){ return pk.from != null ? `출발 <b>${pk.from}번</b>${pk.to != null ? ` → 도착 <b>${pk.to}번</b>` : ''}` : '출발지 미선택'; },
+    roles(pk){ return pickMoveRoles('MC', pk); },
+    tap(pk, id){ return pickMoveTap('MC', pk, id); },
+    body(pk){ return pickMoveBody('MC', pk); },
+    bind(pk, root){ bindPickMove('MC', pk, root); },
+    confirmInfo(pk){ return pk.stage === 'count' ? { show:true, label:`🚩 ${pk.from}→${pk.to} · ${pk.count}명 이동`, enabled: pk.count >= 1 && pk.count <= (CL(pk.from).w.MC || 0) } : { show:false }; },
+    onConfirm(pk){ const from = pk.from, to = pk.to, k = pk.count; pickClose(); doMcMove(from, to, k); },
+    cancelLabel(pk){ return pk.leg === 2 ? '행군 마치기' : '행군 취소'; },
+    onCancel(pk){
+      const p = F('MC');
+      if(pk.leg === 2){ p.marchLeft = 0; toast('행군을 마쳤습니다'); save(); pickClose(); }
+      else { p.actionsLeft = (p.actionsLeft || 0) + 1; p.marchLeft = 0; toast('행군을 취소했습니다 · 행동 1회 반환'); save(); pickClose(); }
+    }
+  },
+  /* ---- 우드랜드 연합 이동 ---- */
+  waMove: {
+    init(pk){ pk.froms = CLEARING_IDS.filter(c => (CL(c).w.WA || 0) > 0); pk.stage = 'from'; pk.from = null; pk.to = null; pk.count = 1; },
+    title(){ return '🕊️ 연합 이동'; },
+    hint(pk){
+      if(pk.stage === 'from') return `지도에서 금색으로 빛나는 <b>출발 공터</b>를 탭하세요. (남은 행동 ${F('WA').opsLeft}회)`;
+      if(pk.stage === 'to') return `${pk.from}번에서 출발 — 지도에서 청록색으로 빛나는 <b>도착 공터</b>를 탭하세요.`;
+      return `${pk.from}번 → ${pk.to}번 · 이동할 병사 수를 정하고 [이동]을 누르세요.`;
+    },
+    status(pk){ return pk.from != null ? `출발 <b>${pk.from}번</b>${pk.to != null ? ` → 도착 <b>${pk.to}번</b>` : ''}` : '출발지 미선택'; },
+    roles(pk){ return pickMoveRoles('WA', pk); },
+    tap(pk, id){ return pickMoveTap('WA', pk, id); },
+    body(pk){ return pickMoveBody('WA', pk); },
+    bind(pk, root){ bindPickMove('WA', pk, root); },
+    confirmInfo(pk){ return pk.stage === 'count' ? { show:true, label:`🕊️ ${pk.from}→${pk.to} · ${pk.count}명 이동`, enabled: pk.count >= 1 && pk.count <= (CL(pk.from).w.WA || 0) } : { show:false }; },
+    onConfirm(pk){ const from = pk.from, to = pk.to, k = pk.count; pickClose(); waMoveWarriors(from, to, k); },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 방랑자 이동 ---- */
+  vbMove: {
+    init(pk){
+      const vb = F('VB');
+      pk.slip = !!pk.slip;
+      if(vb.pos === 'forest'){ pk.cands = CLEARING_IDS.slice(); pk.canForest = false; }
+      else { pk.cands = MAP[vb.pos].adj.slice(); pk.canForest = true; }
+      pk.stage = 'pick'; pk.to = null;
+    },
+    title(pk){ return pk.slip ? '🌿 슬립 — 이동 1회' : '👢 방랑자 이동'; },
+    hint(pk){
+      const curPos = S.f.VB.pos === 'forest' ? '숲' : S.f.VB.pos + '번 공터';
+      if(pk.stage === 'pick') return `현재 ${curPos} · 준비된 신발 ${readyItems('VB','boot')}개 — 지도에서 청록색으로 빛나는 <b>도착 공터</b>를 탭하세요.${pk.canForest ? ' 또는 아래 [숲으로 들어가기].' : ''}`;
+      return `도착: <b>${pk.to === 'forest' ? '숲' : pk.to + '번 ' + SUITS[MAP[pk.to].suit].name + ' 공터'}</b> · 신발 ${vbNeedBootTo(pk.to)}개 소진`;
+    },
+    status(pk){ return pk.to != null ? `도착 <b>${pk.to === 'forest' ? '숲' : pk.to + '번'}</b>` : '도착지 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: (pk.to != null && pk.to !== 'forest') ? [pk.to] : [] }; },
+    tap(pk, id){
+      if(pk.cands.indexOf(id) < 0) return false;
+      const need = vbNeedBootTo(id);
+      if(readyItems('VB','boot') < need){ toast('신발이 부족합니다 (필요 ' + need + '개)'); return false; }
+      pk.to = id; pk.stage = 'confirm'; return true;
+    },
+    body(pk){
+      if(pk.stage === 'pick'){
+        const boots = readyItems('VB','boot');
+        let html = `<div class="pk-chips">${pk.cands.map(c => { const need = vbNeedBootTo(c); return `<button type="button" class="pk-chip to" data-pk-id="${c}" ${boots < need ? 'disabled' : ''}><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} · 신발 ${need}개${boots < need ? ' (부족)' : ''}</button>`; }).join('')}</div>`;
+        if(pk.canForest) html += `<button type="button" class="pk-link" data-pk-forest>🌲 숲으로 들어가기 (신발 1개)</button>`;
+        return html;
+      }
+      return `<button type="button" class="pk-link" data-pk-back>↩ 도착지 다시 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      const fo = root.querySelector('[data-pk-forest]');
+      if(fo) fo.addEventListener('click', () => {
+        if(readyItems('VB','boot') < 1){ toast('신발이 부족합니다'); return; }
+        pk.to = 'forest'; pk.stage = 'confirm'; renderPickPanel(); render();
+      });
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.to = null; pk.stage = 'pick'; renderPickPanel(); render(); });
+    },
+    confirmInfo(pk){ return pk.stage === 'confirm' ? { show:true, label: (pk.slip ? '🌿 ' : '👢 ') + (pk.to === 'forest' ? '숲으로 이동' : pk.to + '번으로 이동'), enabled: pk.to != null } : { show:false }; },
+    onConfirm(pk){
+      const to = pk.to, slip = pk.slip;
+      pickClose();
+      if(slip) vbSlip(to); else vbMove(to);
+      render();
+    },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 고양이 후작 건설 ---- */
+  mcBuild: {
+    init(pk){ pk.opts = mcBuildOptions(); pk.cands = pickUnique(pk.opts.map(o => o.c)); pk.stage = 'pick'; pk.selC = null; },
+    title(){ return '🔨 건설 — 공터와 건물 선택'; },
+    hint(pk){
+      if(pk.stage === 'pick') return '지도에서 청록색으로 빛나는 <b>건설할 공터</b>를 탭하세요. 통치 중이고 빈 칸이 있는 공터만 고를 수 있습니다.';
+      return `${pk.selC}번 공터에 지을 건물을 고르세요.`;
+    },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> ${SUITS[MAP[pk.selC].suit].glyph} · 빈 칸 ${freeSlots(pk.selC)}` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'option'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => { const ts = pickUnique(pk.opts.filter(o => o.c === c).map(o => o.type)); return `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} ${ts.map(t => MC_BUILDING_KO[t]).join('·')}</button>`; }).join('')}</div>`;
+      }
+      const list = pk.opts.filter(o => o.c === pk.selC);
+      return `<div class="pk-opts">${list.map(o => `<button type="button" class="pk-opt" data-pk-opt="${pk.opts.indexOf(o)}">${MC_BUILDING_GLYPH[o.type]} <b>${MC_BUILDING_KO[o.type]}</b> · ${o.c}번 공터 <span class="sub">목재 ${o.cost}개 → +${o.vp}점 (${o.k}번째)</span></button>`).join('')}</div>` +
+        `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      root.querySelectorAll('[data-pk-opt]').forEach(b => b.addEventListener('click', () => {
+        const o = pk.opts[parseInt(b.dataset.pkOpt, 10)]; if(!o) return;
+        pickClose(); mcBuild(o.type, o.c);
+      }));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(){ return { show:false }; },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 고양이 후작 과로 ---- */
+  mcOverwork: {
+    init(pk){ pk.opts = mcOverworkOptions(); pk.cands = pickUnique(pk.opts.map(o => o.c)); pk.stage = 'pick'; pk.selC = null; },
+    title(){ return '🪓 과로 — 제재소 공터 문양 카드 1장 → 목재 1개'; },
+    hint(pk){
+      if(pk.stage === 'pick') return '지도에서 청록색으로 빛나는 <b>제재소가 있는 공터</b>를 탭하세요.';
+      return `${pk.selC}번 공터와 같은 문양(또는 새 문양)의 카드를 골라 버리면 그 공터에 목재 +1.`;
+    },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> ${SUITS[MAP[pk.selC].suit].glyph} · 목재 공급 ${F('MC').woodSupply}개` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'option'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} 제재소 · 카드 ${pk.opts.filter(o => o.c === c).length}장</button>`).join('')}</div>`;
+      }
+      const list = pk.opts.filter(o => o.c === pk.selC);
+      return `<div class="pk-opts">${list.map(o => `<button type="button" class="pk-opt" data-pk-opt="${pk.opts.indexOf(o)}">${SUITS[cardSuitOf(o.id)].glyph} 「${esc(cardOf(o.id).name)}」 → <span class="sub">${o.c}번 목재 +1 · 행동 1회</span></button>`).join('')}</div>` +
+        `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      root.querySelectorAll('[data-pk-opt]').forEach(b => b.addEventListener('click', () => {
+        const o = pk.opts[parseInt(b.dataset.pkOpt, 10)]; if(!o) return;
+        pickClose(); mcOverwork(o.c, o.id);
+      }));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(){ return { show:false }; },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 연합 조직화 ---- */
+  waOrganize: {
+    init(pk){ pk.cands = waOrganizeOptions(); pk.stage = 'pick'; pk.selC = null; },
+    title(){ return '🕊️ 조직화 — 병사 1명 → 동조 토큰'; },
+    hint(pk){
+      if(pk.stage === 'pick') return '지도에서 청록색으로 빛나는 <b>동조를 놓을 공터</b>를 탭하세요. (동조가 없고 내 병사가 있는 공터)';
+      return `${pk.selC}번 공터에 병사 1명을 보태 동조 토큰을 놓습니다. +${SYMPATHY_VP[Math.min(10, sympathyCount() + 1)]}점 · 행동 1회`;
+    },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> ${SUITS[MAP[pk.selC].suit].glyph} · 내 병사 ${CL(pk.selC).w.WA || 0}명` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'confirm'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} 병사 ${CL(c).w.WA || 0}명</button>`).join('')}</div>`;
+      }
+      return `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(pk){ return pk.stage === 'confirm' ? { show:true, label:`🕊️ ${pk.selC}번 공터에 동조 배치`, enabled:true } : { show:false }; },
+    onConfirm(pk){ const c = pk.selC; pickClose(); waOrganize(c); },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 연합 기지 모집 ---- */
+  waRecruit: {
+    init(pk){ pk.cands = CLEARING_IDS.filter(c => CL(c).b.some(b => b.o === 'WA' && b.t.startsWith('base-'))); pk.stage = 'pick'; pk.selC = null; },
+    title(){ return '✊ 기지에서 모집'; },
+    hint(pk){
+      if(pk.stage === 'pick') return '지도에서 청록색으로 빛나는 <b>기지 공터</b>를 탭하세요. 병사가 1명 늘어납니다.';
+      return `${pk.selC}번 기지 공터에 병사 +1 (행동 1회).`;
+    },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> · 내 병사 ${CL(pk.selC).w.WA || 0}명` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'confirm'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> 기지 · 병사 ${CL(c).w.WA || 0}명</button>`).join('')}</div>`;
+      }
+      return `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(pk){ return pk.stage === 'confirm' ? { show:true, label:`✊ ${pk.selC}번 기지에서 병사 +1`, enabled:true } : { show:false }; },
+    onConfirm(pk){ const c = pk.selC; pickClose(); waRecruitBase(c); },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 이어리 칙령: 이동 ---- */
+  edMove: {
+    init(pk){
+      const item = edQueueItem(); pk.item = item;
+      const opts = item ? (edDecreeOptions(item) || []) : [];
+      pk.allOpts = opts;
+      pk.froms = pickUnique(opts.map(o => o.from));
+      pk.stage = 'from'; pk.from = null; pk.to = null; pk.count = 1;
+    },
+    title(){ return '🦅 칙령 [이동] — 출발·도착·병사 수'; },
+    hint(pk){
+      const it = pk.item; const suit = it ? (it.card === 'VIZIER' ? 'bird' : cardSuitOf(it.card)) : 'bird';
+      const lim = suit === 'bird' ? '새 문양 — 모든 공터' : `${SUITS[suit].name} 문양 공터`;
+      if(pk.stage === 'from') return `칙령 ${lim}에서 출발합니다. 지도에서 금색으로 빛나는 <b>출발 공터</b>를 탭하세요.`;
+      if(pk.stage === 'to') return `${pk.from}번에서 출발 — 지도에서 청록색으로 빛나는 <b>도착 공터</b>를 탭하세요.`;
+      return `${pk.from}번 → ${pk.to}번 · 병사 수를 정하고 [이동]을 누르세요.`;
+    },
+    status(pk){ return pk.from != null ? `출발 <b>${pk.from}번</b>${pk.to != null ? ` → 도착 <b>${pk.to}번</b>` : ''}` : '출발지 미선택'; },
+    _tos(pk){ return pickUnique(pk.allOpts.filter(o => o.from === pk.from).map(o => o.to)); },
+    _maxN(pk){
+      const ns = pk.allOpts.filter(o => o.from === pk.from && o.to === pk.to).map(o => o.n);
+      return ns.length ? Math.max.apply(null, ns) : 1;
+    },
+    roles(pk){
+      if(pk.stage === 'from') return { from: pk.froms };
+      const tos = this._tos(pk);
+      if(pk.stage === 'to') return { chosen:[pk.from], to: tos, lines: tos.map(t => [pk.from, t]) };
+      return { chosen:[pk.from], target:[pk.to], lines: tos.map(t => [pk.from, t]) };
+    },
+    tap(pk, id){
+      if(pk.stage === 'from'){
+        if(pk.froms.indexOf(id) < 0) return false;
+        pk.from = id; pk.to = null; pk.stage = 'to'; return true;
+      }
+      const tos = this._tos(pk);
+      if(tos.indexOf(id) >= 0){
+        pk.to = id; pk.maxCount = Math.max(1, this._maxN(pk));
+        pk.count = pk.stage === 'count' ? Math.min(pk.count, pk.maxCount) : pk.maxCount;
+        pk.stage = 'count'; return true;
+      }
+      if(pk.froms.indexOf(id) >= 0){ pk.from = id; pk.to = null; pk.stage = 'to'; return true; }
+      return false;
+    },
+    body(pk){
+      if(pk.stage === 'from'){
+        return `<div class="pk-chips">${pk.froms.map(c => `<button type="button" class="pk-chip" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} 병사 ${CL(c).w.ED || 0}명</button>`).join('')}</div>`;
+      }
+      const tos = this._tos(pk);
+      if(pk.stage === 'to'){
+        return `<div class="pk-chips">${tos.map(t => `<button type="button" class="pk-chip to" data-pk-id="${t}"><b>${t}번</b> ${SUITS[MAP[t].suit].glyph} 병사 ${CL(t).w.ED || 0}명</button>`).join('')}</div>` +
+          `<button type="button" class="pk-link" data-pk-back>↩ 출발지 다시 고르기</button>`;
+      }
+      return pickStepperHTML(pk) + `<button type="button" class="pk-link" data-pk-back>↩ 도착지 다시 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => {
+        if(pk.stage === 'count'){ pk.stage = 'to'; pk.to = null; }
+        else { pk.stage = 'from'; pk.from = null; pk.to = null; }
+        renderPickPanel();
+      });
+      bindPkStepper(pk, root);
+    },
+    confirmInfo(pk){ return pk.stage === 'count' ? { show:true, label:`🦅 ${pk.from}→${pk.to} · ${pk.count}명 이동`, enabled: pk.count >= 1 } : { show:false }; },
+    onConfirm(pk){ const from = pk.from, to = pk.to, n = pk.count; pickClose(); edResolve({ kind:'move', from, to, n }); },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 이어리 칙령: 징집 ---- */
+  edRecruit: {
+    init(pk){ const item = edQueueItem(); pk.item = item; pk.opts = item ? (edDecreeOptions(item) || []) : []; pk.cands = pickUnique(pk.opts.map(o => o.c)); pk.stage = 'pick'; pk.selC = null; },
+    title(){ return '🦅 칙령 [징집] — 공터 선택'; },
+    hint(pk){
+      if(pk.stage === 'pick') return '지도에서 청록색으로 빛나는 <b>징집할 공터</b>를 탭하세요.';
+      const o = pk.opts.find(x => x.c === pk.selC) || {};
+      return `${pk.selC}번 공터에 병사 ${o.n || 1}명을 배치합니다.`;
+    },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> ${SUITS[MAP[pk.selC].suit].glyph}` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'confirm'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => { const o = pk.opts.find(x => x.c === c) || {}; return `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} +병사 ${o.n || 1}명</button>`; }).join('')}</div>`;
+      }
+      return `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(pk){ return pk.stage === 'confirm' ? { show:true, label:`🦅 ${pk.selC}번에 징집`, enabled:true } : { show:false }; },
+    onConfirm(pk){ const o = pk.opts.find(x => x.c === pk.selC); pickClose(); if(o) edResolve(o); },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 이어리 칙령: 건설 ---- */
+  edBuild: {
+    init(pk){ const item = edQueueItem(); pk.item = item; pk.opts = item ? (edDecreeOptions(item) || []) : []; pk.cands = pickUnique(pk.opts.map(o => o.c)); pk.stage = 'pick'; pk.selC = null; },
+    title(){ return '🦅 칙령 [건설] — 둥지 지을 공터'; },
+    hint(pk){ return pk.stage === 'pick' ? '지도에서 청록색으로 빛나는 <b>둥지를 지을 공터</b>를 탭하세요.' : `${pk.selC}번 공터에 둥지를 건설합니다.`; },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> ${SUITS[MAP[pk.selC].suit].glyph}` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'confirm'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} 둥지</button>`).join('')}</div>`;
+      }
+      return `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(pk){ return pk.stage === 'confirm' ? { show:true, label:`🦅 ${pk.selC}번에 둥지 건설`, enabled:true } : { show:false }; },
+    onConfirm(pk){ const o = pk.opts.find(x => x.c === pk.selC); pickClose(); if(o) edResolve(o); },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 이어리 칙령: 전투 ---- */
+  edBattle: {
+    init(pk){ const item = edQueueItem(); pk.item = item; pk.opts = (item ? (edDecreeOptions(item) || []) : []).filter(o => o.kind === 'battle'); pk.cands = pickUnique(pk.opts.map(o => o.c)); pk.stage = 'pick'; pk.selC = null; },
+    title(){ return '🦅 칙령 [전투] — 공터·대상 선택'; },
+    hint(pk){ return pk.stage === 'pick' ? '지도에서 청록색으로 빛나는 <b>전투할 공터</b>를 탭하세요.' : `${pk.selC}번 공터에서 공격할 상대를 고르세요.`; },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> · 내 병사 ${CL(pk.selC).w.ED || 0}명` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'option'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} · 적 ${pickUnique(pk.opts.filter(o => o.c === c).map(o => o.def)).map(e => FACTIONS[e].name).join('·')}</button>`).join('')}</div>`;
+      }
+      const list = pk.opts.filter(o => o.c === pk.selC);
+      return `<div class="pk-opts">${list.map(o => `<button type="button" class="pk-opt" data-pk-opt="${pk.opts.indexOf(o)}">${FACTIONS[o.def].glyph} <b>${FACTIONS[o.def].name}</b> 공격 <span class="sub">병사 ${warriorsOf(o.def, o.c)} · 건물 ${bOf(o.def, o.c).length}${o.def === 'WA' && CL(o.c).sym ? ' · 동조' : ''}</span></button>`).join('')}</div>` +
+        `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      root.querySelectorAll('[data-pk-opt]').forEach(b => b.addEventListener('click', () => {
+        const o = pk.opts[parseInt(b.dataset.pkOpt, 10)]; if(!o) return;
+        pickClose(); edResolve(o);
+      }));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(){ return { show:false }; },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 전투할 공터 고르기 (고양이·연합) ---- */
+  battlePick: {
+    init(pk){
+      pk.f = pk.f || cur();
+      const f = pk.f;
+      pk.cands = CLEARING_IDS.filter(c => (CL(c).w[f] || 0) > 0 && enemiesIn(f, c).length > 0);
+      if(pk.sel != null && pk.cands.indexOf(pk.sel) >= 0){ pk.selC = pk.sel; pk.stage = 'option'; }
+      else { pk.selC = null; pk.stage = 'pick'; }
+    },
+    title(pk){ return `⚔️ 전투 — ${FACTIONS[pk.f].name}`; },
+    hint(pk){
+      if(pk.stage === 'pick') return '지도에서 청록색으로 빛나는 <b>전투할 공터</b>를 탭하세요. (내 병사와 적이 함께 있는 공터)';
+      return `${pk.selC}번 공터에서 공격할 상대를 고르세요.`;
+    },
+    status(pk){ return pk.selC != null ? `선택한 공터 <b>${pk.selC}번</b> · 내 병사 ${CL(pk.selC).w[pk.f] || 0}명` : '공터 미선택'; },
+    roles(pk){ return { pick: pk.cands, target: pk.selC != null ? [pk.selC] : [] }; },
+    tap(pk, id){ if(pk.cands.indexOf(id) < 0) return false; pk.selC = id; pk.stage = 'option'; return true; },
+    body(pk){
+      if(pk.stage === 'pick'){
+        return `<div class="pk-chips">${pk.cands.map(c => `<button type="button" class="pk-chip to" data-pk-id="${c}"><b>${c}번</b> ${SUITS[MAP[c].suit].glyph} · 적 ${enemiesIn(pk.f, c).map(e => FACTIONS[e].name).join('·')}</button>`).join('')}</div>`;
+      }
+      const enemies = enemiesIn(pk.f, pk.selC);
+      return `<div class="pk-opts">${enemies.map(e => `<button type="button" class="pk-opt" data-pk-enemy="${e}">${FACTIONS[e].glyph} <b>${FACTIONS[e].name}</b> 공격 <span class="sub">병사 ${e === 'VB' ? 0 : warriorsOf(e, pk.selC)} · 건물 ${bOf(e, pk.selC).length}${e === 'WA' && CL(pk.selC).sym ? ' · 동조' : ''}${e === 'VB' ? ' · 방랑자' : ''}</span></button>`).join('')}</div>` +
+        `<button type="button" class="pk-link" data-pk-back>↩ 다른 공터 고르기</button>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-id]').forEach(b => b.addEventListener('click', () => pickTap(parseInt(b.dataset.pkId, 10))));
+      root.querySelectorAll('[data-pk-enemy]').forEach(b => b.addEventListener('click', () => {
+        const e = b.dataset.pkEnemy; const c = pk.selC;
+        pickClose(); battleAction(pk.f, c, e);
+      }));
+      const back = root.querySelector('[data-pk-back]');
+      if(back) back.addEventListener('click', () => { pk.stage = 'pick'; pk.selC = null; renderPickPanel(); render(); });
+    },
+    confirmInfo(){ return { show:false }; },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  },
+  /* ---- 전투 대상(적) 고르기 — 선택한 공터 안에서 ---- */
+  battleTarget: {
+    init(pk){ pk.f = pk.f || cur(); pk.free = !!pk.free; pk.enemies = enemiesIn(pk.f, pk.c); pk.stage = 'option'; },
+    title(pk){ return `⚔️ 전투 대상 선택 — ${pk.c}번 공터`; },
+    hint(pk){ return `${pk.c}번 공터에서 공격할 상대를 고르세요.${pk.f === 'VB' ? '' : ' 내 병사 ' + warriorsOf(pk.f, pk.c) + '명'}`; },
+    status(pk){ return `선택한 공터 <b>${pk.c}번</b> ${SUITS[MAP[pk.c].suit].glyph}`; },
+    roles(pk){ return { target:[pk.c] }; },
+    tap(){ return false; },
+    body(pk){
+      return `<div class="pk-opts">${pk.enemies.map(e => `<button type="button" class="pk-opt" data-pk-enemy="${e}">${FACTIONS[e].glyph} <b>${FACTIONS[e].name}</b> 공격 <span class="sub">병사 ${e === 'VB' ? 0 : warriorsOf(e, pk.c)} · 건물 ${bOf(e, pk.c).length}${e === 'WA' && CL(pk.c).sym ? ' · 동조' : ''}${e === 'VB' ? ' · 방랑자' : ''}</span></button>`).join('')}</div>`;
+    },
+    bind(pk, root){
+      root.querySelectorAll('[data-pk-enemy]').forEach(b => b.addEventListener('click', () => {
+        const e = b.dataset.pkEnemy;
+        pickClose();
+        if(pk.free) commandWarrenBattle(pk.f, pk.c, e); else battleAction(pk.f, pk.c, e);
+      }));
+    },
+    confirmInfo(){ return { show:false }; },
+    cancelLabel(){ return '취소'; },
+    onCancel(pk){ pickClose(); }
+  }
+};
+
 function openOptionModal(title, items, intro){
   const body = (intro ? `<p class="tiny" style="margin:0;font-size:12.5px">${esc(intro)}</p>` : '') +
     `<div class="opt-list">${items.map((o,i) => `<button class="opt" data-opt="${i}" ${o.disabled?'disabled':''}>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}<span>${o.label}</span>${o.sub?`<span class="sub">${esc(o.sub)}</span>`:''}</button>`).join('')}</div>`;
@@ -2751,11 +3642,7 @@ function openOptionModal(title, items, intro){
 function chooseBattleTarget(f, c, free){
   const enemies = enemiesIn(f, c);
   if(!enemies.length){ toast('이 공터에 적이 없습니다'); return; }
-  openOptionModal('⚔️ 전투 대상 선택', enemies.map(e => ({
-    label: `${FACTIONS[e].name} 공격`, tag: FACTIONS[e].glyph,
-    sub: `병사 ${e==='VB'?0:warriorsOf(e,c)} · 건물 ${bOf(e,c).length}${e==='WA'&&CL(c).sym?' · 동조':''}${e==='VB'?' · 방랑자':''}`,
-    onClick: ()=> free ? commandWarrenBattle(f, c, e) : battleAction(f, c, e)
-  })), `${c}번 공터 · 내 병사 ${f==='VB'?''+warriorsOf('VB',c):warriorsOf(f,c)+'명'}`);
+  pickStart('battleTarget', { f, c, free: !!free });
 }
 
 function openOptionListModal(title, items, cls){
@@ -2766,13 +3653,8 @@ function openOptionListModal(title, items, cls){
 
 /* ---------- 고양이 후작 모달 ---------- */
 function openBuildModal(){
-  const opts = mcBuildOptions();
-  openOptionListModal('🔨 건설 — 공터와 건물 선택', opts.map(o => ({
-    label: `${MC_BUILDING_KO[o.type]} · ${o.c}번 ${SUITS[MAP[o.c].suit].name} 공터`,
-    tag: MC_BUILDING_GLYPH[o.type],
-    sub: `목재 ${o.cost}개 → +${o.vp}점 (${o.k}번째 ${MC_BUILDING_KO[o.type]})`,
-    onClick: ()=>mcBuild(o.type, o.c)
-  })), '통치 중이고 빈 칸이 있는 공터에만 지을 수 있습니다. 목재는 통치하는 연결 공터에서 모읍니다.');
+  if(!mcBuildOptions().length){ toast('지을 곳이나 목재가 부족합니다'); return; }
+  pickStart('mcBuild');
 }
 function mcOverworkOptions(){
   const p = F('MC'); const out = [];
@@ -2784,12 +3666,8 @@ function mcOverworkOptions(){
   return out;
 }
 function openOverworkModal(){
-  const opts = mcOverworkOptions();
-  openOptionListModal('🪓 과로 — 제재소 공터 문양 카드 1장 → 목재 1개', opts.map(o => ({
-    label: `${o.c}번 공터 제재소 · 「${cardOf(o.id).name}」`, tag: SUITS[cardSuitOf(o.id)].glyph,
-    sub: `목재 +1 (공급처 ${F('MC').woodSupply}개 남음) · 행동 1회`,
-    onClick: ()=>mcOverwork(o.c, o.id)
-  })), '제재소가 있는 공터와 같은 문양(또는 새 문양)의 카드를 버려 그 공터에 목재를 놓습니다.');
+  if(!mcOverworkOptions().length){ toast('과로할 수 있는 카드/공터가 없습니다'); return; }
+  pickStart('mcOverwork');
 }
 function openBirdModal(){
   const p = F('MC');
@@ -2819,47 +3697,26 @@ function openCraftModal(f){
   }));
 }
 
-/* ---------- 고양이 행군 ---------- */
+/* ---------- 고양이 행군 — 지도 직접 선택 + 비차단 패널 ---------- */
 function mcMarch(){
   const p = F('MC'); if(p.actionsLeft <= 0) return;
   p.actionsLeft--; p.marchLeft = 2;
-  mcMarchStep();
+  mcMarchStep(1);
 }
-function mcMarchStep(){
+function mcMarchStep(leg){
   const p = F('MC');
   const froms = CLEARING_IDS.filter(c => (CL(c).w.MC||0) > 0);
-  if(!froms.length){ p.marchLeft = 0; toast('행군할 병사가 없습니다'); afterAction(); return; }
-  openOptionListModal('🚩 행군 — 출발 공터', froms.map(c => ({
-    label: `${c}번 ${SUITS[MAP[c].suit].name} 공터`, tag: SUITS[MAP[c].suit].glyph,
-    sub: `병사 ${CL(c).w.MC}명 · 연결 ${MAP[c].adj.join(', ')}`,
-    onClick: ()=>mcMarchTo(c)
-  })), `남은 행동 ${p.actionsLeft} · 행군 이동 ${p.marchLeft}회 남음`);
-}
-function mcMarchTo(from){
-  const tos = MAP[from].adj.filter(to => moveAllowed('MC', from, to));
-  if(!tos.length){ toast('통치권 때문에 이동할 곳이 없습니다'); F('MC').marchLeft = 0; afterAction(); return; }
-  openOptionListModal(`🚩 행군 ${from}번 → 도착 공터`, tos.map(to => ({
-    label: `${to}번 ${SUITS[MAP[to].suit].name} 공터`, tag: SUITS[MAP[to].suit].glyph,
-    sub: `${ruleOf(to)==='MC' ? '내가 통치' : (ruleOf(from)==='MC' ? '출발지 통치' : '통치 아님')} · 내 병사 ${CL(to).w.MC||0}명`,
-    onClick: ()=>mcMarchCount(from, to)
-  })), `출발지 ${from}번에 병사 ${CL(from).w.MC}명 · 출발지나 도착지 중 한 곳을 통치해야 이동`);
-}
-function mcMarchCount(from, to){
-  const n = CL(from).w.MC;
-  if(n <= 1){ doMcMove(from, to, 1); return; }
-  const items = [];
-  for(let k=n;k>=1;k--) items.push({ label:`병사 ${k}명 이동`, sub: k===n ? '전부' : '', onClick:()=>doMcMove(from, to, k) });
-  openOptionListModal(`🚩 ${from}→${to} 병사 수`, items, `이동할 병사 수를 고르세요 (최대 ${n}명)`);
+  if(!froms.length){ p.marchLeft = 0; toast('행군할 병사가 없습니다'); if((leg || 1) === 1) p.actionsLeft = (p.actionsLeft || 0) + 1; afterAction(); return; }
+  pickStart('mcMarch', { leg: leg || 1 });
 }
 function doMcMove(from, to, k){
   mcMove(from, to, k);
   const p = F('MC');
   p.marchLeft = Math.max(0, p.marchLeft - 1);
+  if(UI.pick) pickClose();
   const more = p.marchLeft > 0 && CLEARING_IDS.some(c => (CL(c).w.MC||0) > 0 && MAP[c].adj.some(t => moveAllowed('MC', c, t)));
-  if(more){
-    openModal({ title:'행군 계속?', narrow:true, body:`<p style="font-size:14px">행군으로 한 번 더 이동할 수 있습니다 (남은 이동 ${p.marchLeft}회).</p>`,
-      buttons:[ { label:'한 번 더 행군', kind:'primary', onClick:mcMarchStep }, { label:'행군 종료', onClick:()=>{ p.marchLeft = 0; afterAction(); } } ] });
-  } else { p.marchLeft = 0; afterAction(); }
+  if(more){ save(); mcMarchStep(2); }
+  else { p.marchLeft = 0; afterAction(); }
 }
 
 /* ---------- 이어리 칙령 ---------- */
@@ -2886,21 +3743,7 @@ function LEAders_glyph(l){ return { builder:'🔨', charismatic:'📣', commande
 function waMoveModal(){
   const froms = CLEARING_IDS.filter(c => (CL(c).w.WA||0) > 0);
   if(!froms.length){ toast('이동할 병사가 없습니다'); return; }
-  openOptionListModal('🕊️ 이동 — 출발 공터', froms.map(c => ({
-    label: `${c}번 ${SUITS[MAP[c].suit].name} 공터`, tag: SUITS[MAP[c].suit].glyph, sub: `병사 ${CL(c).w.WA}명`,
-    onClick: ()=>{
-      const tos = MAP[c].adj.filter(t => moveAllowed('WA', c, t));
-      if(!tos.length){ toast('이동 가능한 곳이 없습니다'); return; }
-      openOptionListModal(`🕊️ ${c}번 → 도착 공터`, tos.map(t => ({
-        label: `${t}번 ${SUITS[MAP[t].suit].name} 공터`, tag: SUITS[MAP[t].suit].glyph, sub: `병사 ${CL(t).w.WA||0}명`,
-        onClick: ()=>{
-          const n = CL(c).w.WA;
-          if(n <= 1){ waMoveWarriors(c, t, 1); return; }
-          openOptionListModal('병사 수', Array.from({length:n}, (_,i)=>n-i).map(k => ({ label:`병사 ${k}명 이동`, onClick:()=>waMoveWarriors(c, t, k) })));
-        }
-      })), '도착 공터 선택');
-    }
-  })), `남은 행동 ${F('WA').opsLeft}회`);
+  pickStart('waMove');
 }
 function openMobilizeModal(){
   const p = F('WA');
@@ -2920,35 +3763,18 @@ function openTrainModal(){
   })), `현재 장교 ${F('WA').officers}명`);
 }
 function openOrganizeModal(){
-  const opts = waOrganizeOptions();
-  openOptionListModal('🕊️ 조직화 — 병사 1명 → 동조 토큰', opts.map(c => ({
-    label: `${c}번 ${SUITS[MAP[c].suit].name} 공터에 동조 배치`, tag: SUITS[MAP[c].suit].glyph,
-    sub: `+${SYMPATHY_VP[Math.min(10, sympathyCount()+1)]}점 · 행동 1회`,
-    onClick: ()=>waOrganize(c)
-  })), '동조가 없는 공터에 내 병사가 있어야 합니다.');
+  if(!waOrganizeOptions().length){ toast('조직화할 수 있는 공터가 없습니다'); return; }
+  pickStart('waOrganize');
 }
 function openWaRecruitModal(){
   const list = CLEARING_IDS.filter(c => CL(c).b.some(b => b.o==='WA' && b.t.startsWith('base-')));
   if(!list.length){ toast('기지가 없습니다'); return; }
-  openOptionListModal('✊ 기지에서 모집', list.map(c => ({
-    label: `${c}번 기지에서 병사 +1`, tag: '🏕️', sub: `병사 ${CL(c).w.WA||0}명`, onClick: ()=>waRecruitBase(c)
-  })));
+  pickStart('waRecruit');
 }
 
 /* ---------- 방랑자 ---------- */
 function vbMoveModal(slip){
-  const vb = S.f.VB; const items = [];
-  const mk = (dest, label) => {
-    let need = 1;
-    if(dest !== 'forest' && vbHostileIn(dest) && vb.char !== 'ranger') need = 2;
-    return { label, tag: dest==='forest' ? '🌲' : SUITS[MAP[dest].suit].glyph, sub: `신발 ${need}개 필요`, onClick: ()=>{ if(slip) vbSlip(dest); else vbMove(dest); render(); } };
-  };
-  if(vb.pos === 'forest'){ CLEARING_IDS.forEach(c => items.push(mk(c, `${c}번 ${SUITS[MAP[c].suit].name} 공터로`))); }
-  else {
-    items.push(mk('forest', '숲으로 들어가기'));
-    MAP[vb.pos].adj.forEach(c => items.push(mk(c, `${c}번 ${SUITS[MAP[c].suit].name} 공터로`)));
-  }
-  openOptionListModal(slip ? '🌿 슬립 — 이동 1회' : '👢 이동', items, `준비된 신발 ${readyItems('VB','boot')}개 · 현재 ${vb.pos==='forest'?'숲':vb.pos+'번 공터'}`);
+  pickStart('vbMove', { slip: !!slip });
 }
 function vbQuestModal(){
   const opts = vbQuestOptions();
@@ -3036,8 +3862,9 @@ function buildActions(f){
     } else if(S.phase === 'daylight'){
       if(p.actionsLeft > 0){
         acts.push({ k:'🚩', label:'행군 (이동 2회)', sub:`남은 행동 ${p.actionsLeft}`, hot:true, onClick:mcMarch });
-        if(sel && (CL(sel).w.MC||0) > 0 && enemiesIn('MC', sel).length){
-          acts.push({ k:'⚔️', label:`전투 (${sel}번 공터)`, sub:enemiesIn('MC', sel).map(e=>FACTIONS[e].name).join(', '), onClick:()=>chooseBattleTarget('MC', sel) });
+        const bcands = CLEARING_IDS.filter(c => (CL(c).w.MC||0) > 0 && enemiesIn('MC', c).length);
+        if(bcands.length){
+          acts.push({ k:'⚔️', label: sel && bcands.includes(sel) ? `전투 (${sel}번 공터)` : '전투', sub: bcands.map(c => c+'번').join(', ') + ' · 지도에서 공터 선택', hot: sel && bcands.includes(sel), onClick:()=>pickStart('battlePick', { f:'MC', sel: sel }) });
         }
         const rec = totalB('MC','recruiter');
         acts.push({ k:'🐱', label:'모집', sub:p.recruited ? '이번 턴 이미 모집함' : `병영 ${rec}곳에 병사 1명씩`, disabled:p.recruited || rec===0 || mcOnMap() >= 25, onClick:()=>{ mcRecruit(); } });
@@ -3082,19 +3909,13 @@ function buildActions(f){
           if(!opts.length){
             acts.push({ k:'💥', label:'혼란 발동! (해결할 수 없음)', sub:head, hot:true, onClick:()=>edTurmoil() });
           } else if(item.col === 'recruit'){
-            opts.forEach(o => acts.push({ k:'징집', label:`${o.c}번 공터에 병사 ${o.n}명`, sub:head, hot:true, onClick:()=>edResolve(o) }));
+            acts.push({ k:'징집', label:'지도에서 징집할 공터 선택', sub:head, hot:true, onClick:()=>pickStart('edRecruit') });
           } else if(item.col === 'move'){
-            // 압축: from→to 별로 '전부'와 '1명' 옵션
-            const seen = new Set();
-            opts.forEach(o => {
-              const keyAll = o.from+'-'+o.to+'-all', key1 = o.from+'-'+o.to+'-1';
-              if(o.n > 1 && !seen.has(keyAll)){ seen.add(keyAll); const maxN = Math.max(...opts.filter(x=>x.from===o.from&&x.to===o.to).map(x=>x.n)); acts.push({ k:'이동', label:`${o.from}→${o.to}로 병사 ${maxN}명 이동`, sub:head, hot:true, onClick:()=>edResolve({kind:'move', from:o.from, to:o.to, n:maxN}) }); }
-              if(!seen.has(key1)){ seen.add(key1); acts.push({ k:'이동', label:`${o.from}→${o.to}로 병사 1명 이동`, sub:head, hot:true, onClick:()=>edResolve({kind:'move', from:o.from, to:o.to, n:1}) }); }
-            });
+            acts.push({ k:'이동', label:'지도에서 이동 선택 (출발 → 도착 → 병사 수)', sub:head, hot:true, onClick:()=>pickStart('edMove') });
           } else if(item.col === 'battle'){
-            opts.forEach(o => acts.push({ k:'전투', label:`${o.c}번 공터에서 ${FACTIONS[o.def].name} 공격`, sub:head, hot:true, onClick:()=>edResolve(o) }));
+            acts.push({ k:'전투', label:'지도에서 전투할 공터·대상 선택', sub:head, hot:true, onClick:()=>pickStart('edBattle') });
           } else if(item.col === 'build'){
-            opts.forEach(o => acts.push({ k:'건설', label:`${o.c}번 공터에 둥지 건설`, sub:head, hot:true, onClick:()=>edResolve(o) }));
+            acts.push({ k:'건설', label:'지도에서 둥지 지을 공터 선택', sub:head, hot:true, onClick:()=>pickStart('edBuild') });
           }
           acts.push({ k:'📜', label:'남은 칙령', sub:p.queue.map(q => `${DECREE_KO[q.col]}(${q.card==='VIZIER'?'충신':cardOf(q.card).name})`).join(' → '), disabled:true });
         } else {
@@ -3124,7 +3945,8 @@ function buildActions(f){
     } else {
       if(p.opsLeft > 0){
         acts.push({ k:'🕊️', label:'이동', sub:`남은 행동 ${p.opsLeft}`, hot:true, onClick:waMoveModal });
-        if(sel && (CL(sel).w.WA||0) > 0 && enemiesIn('WA', sel).length) acts.push({ k:'⚔️', label:`전투 (${sel}번 공터)`, sub:enemiesIn('WA', sel).map(e=>FACTIONS[e].name).join(', '), onClick:()=>chooseBattleTarget('WA', sel) });
+        const wbc = CLEARING_IDS.filter(c => (CL(c).w.WA||0) > 0 && enemiesIn('WA', c).length);
+        if(wbc.length) acts.push({ k:'⚔️', label: sel && wbc.includes(sel) ? `전투 (${sel}번 공터)` : '전투', sub: wbc.map(c => c+'번').join(', ') + ' · 지도에서 공터 선택', hot: sel && wbc.includes(sel), onClick:()=>pickStart('battlePick', { f:'WA', sel: sel }) });
         acts.push({ k:'✊', label:'모집 (기지)', sub:'기지 공터에 병사 +1', onClick:openWaRecruitModal });
         const org = waOrganizeOptions();
         acts.push({ k:'🕊️', label:'조직화', sub:org.length ? `${org.length}곳 가능` : '가능한 공터 없음', disabled:org.length===0, onClick:openOrganizeModal });
@@ -3184,26 +4006,71 @@ function openCodebreakModal(f){
    AI 봇 — 4진영 의사결정 휴리스틱
    ============================================================ */
 function isModalOpen(){ const r = document.getElementById('modal-root'); return r && !r.classList.contains('hidden'); }
-function scheduleBot(){
-  if(AI_BUSY) return;
+
+/* ---------- AI 턴 속도 · 시각화 (단계별 지연 큐) ---------- */
+const AI_SPEED_KEY = 'root_bg_ai_speed_v1';
+const AI_SPEEDS = {
+  slow:   { label:'느림', base:1700, key:2200, fx:1400 },
+  normal: { label:'보통', base:950,  key:1250, fx:950 },
+  fast:   { label:'빠름', base:420,  key:560,  fx:420 },
+  skip:   { label:'스킵', base:0,    key:0,    fx:0 }
+};
+let AI_PAUSED = false;
+function aiSpeedGet(){
+  try{ const v = localStorage.getItem(AI_SPEED_KEY); return AI_SPEEDS[v] ? v : 'normal'; }
+  catch(e){ return 'normal'; }
+}
+function aiSpeedSet(v){
+  if(!AI_SPEEDS[v]) return;
+  try{ localStorage.setItem(AI_SPEED_KEY, v); }catch(e){}
+  if(UI.aiPending){ aiCancelPending(); ensureBotScheduled(); }
+  updateAiBanner();
+  toast(`AI 속도: ${AI_SPEEDS[v].label}`);
+}
+function aiCancelPending(){
+  if(UI.aiTimer){ clearTimeout(UI.aiTimer); UI.aiTimer = null; }
+  UI.aiPending = false;
+  UI.aiSeq = (UI.aiSeq || 0) + 1;
+}
+function aiResetForNewGame(){
+  aiCancelPending();
+  AI_PAUSED = false;
+  UI.aiStepMark = 0;
+  fxClearAll();
+}
+function aiDelayForStep(){
+  const sp = AI_SPEEDS[aiSpeedGet()] || AI_SPEEDS.normal;
+  const logs = (S && S.log ? S.log : []).slice(UI.aiStepMark || 0).map(l => l.t);
+  const keyRe = /⚔️|🎲|💥|행군|이동|제작|건설|반란|동조 확산|징집|칙령|탐험|모험|타격|구호|수리|모집|조직화|과로|왕권|총애|우세|혼란/;
+  return logs.some(t => keyRe.test(t)) ? sp.key : sp.base;
+}
+function ensureBotScheduled(){
   if(!S || S.winner) return;
   if(UI.screen !== 'game') return;
   if(!isBot(cur())) return;
   if(isModalOpen()) return;
-  AI_BUSY = true;
-  clearTimeout(UI.aiTimer);
+  if(UI.aiPending) return;
+  if(AI_PAUSED){ updateAiBanner(); return; }
+  const delay = aiDelayForStep();
+  const seq = ++UI.aiSeq;            // 턴 토큰: 새 게임·복원·일시정지로 무효화된 타이머는 실행되지 않는다
+  UI.aiPending = true;
   UI.aiTimer = setTimeout(() => {
-    AI_BUSY = false;
-    if(!S || S.winner || !isBot(cur()) || isModalOpen()) return;
+    if(seq !== UI.aiSeq) return;
+    UI.aiPending = false; UI.aiTimer = null;
+    if(!S || S.winner || UI.screen !== 'game' || !isBot(cur()) || isModalOpen() || AI_PAUSED){ updateAiBanner(); return; }
     botStep();
-  }, 380);
+  }, delay);
+  updateAiBanner();
 }
+function scheduleBot(){ ensureBotScheduled(); }
 
 function botStep(){
+  if(!S || S.winner) return;
+  const f = cur();
+  if(!isBot(f)) return;
+  UI.aiStepMark = S.log.length;    // 이번 단계에서 새로 쌓이는 로그부터 배너에 표시
+  UI.aiStepAt = Date.now();
   try{
-    if(!S || S.winner) return;
-    const f = cur();
-    if(!isBot(f)) return;
     if(S.phase === 'birdsong') botBirdsong(f);
     else if(S.phase === 'daylight') botDaylight(f);
     else botEvening(f);
@@ -3211,7 +4078,52 @@ function botStep(){
     console.error(err);
     try{ log('⚠️ AI 처리 오류: ' + (err && err.message ? err.message : err)); afterAction(); }catch(e2){}
   }
-  if(S && !S.winner && isBot(cur()) && !isModalOpen()) scheduleBot();
+  ensureBotScheduled();   // 내부에서 이미 예약했으면 중복 예약하지 않음
+  updateAiBanner();
+}
+
+function aiActionText(){
+  if(!S) return '';
+  const logs = (S.log || []).slice(UI.aiStepMark || 0).map(l => l.t);
+  const useful = logs.filter(t => !/^──/.test(t));
+  return useful.length ? useful[useful.length - 1] : '';
+}
+function updateAiBanner(){
+  const bn = document.getElementById('ai-banner'); if(!bn) return;
+  const show = !!(S && UI.screen === 'game' && !S.winner && isBot(cur()));
+  bn.classList.toggle('on', show);
+  if(!show) return;
+  const f = cur();
+  const phaseKo = { birdsong:'아침', daylight:'낮', evening:'저녁' }[S.phase] || '';
+  const who = document.getElementById('ab-who');
+  if(who) who.textContent = `${FACTIONS[f].glyph} ${FACTIONS[f].name} · ${phaseKo}${AI_PAUSED ? ' · ⏸ 정지' : ''}`;
+  const spd = aiSpeedGet();
+  bn.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', b.dataset.sp === spd));
+  const pb = document.getElementById('ab-pause');
+  if(pb){
+    pb.textContent = AI_PAUSED ? '▶' : '⏸';
+    pb.classList.toggle('on', AI_PAUSED);
+    pb.setAttribute('aria-label', AI_PAUSED ? 'AI 다시 재생' : 'AI 일시정지');
+  }
+  const txt = document.getElementById('ab-text'); if(!txt) return;
+  let text;
+  if(AI_PAUSED) text = '일시정지됨 — ▶ 를 누르면 계속 진행합니다';
+  else {
+    text = aiActionText();
+    if(!text) text = UI.aiPending ? '다음 행동 준비 중…' : '행동 중…';
+  }
+  txt.textContent = text;
+  txt.title = text;
+}
+function initAiBanner(){
+  const bn = document.getElementById('ai-banner'); if(!bn) return;
+  bn.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => aiSpeedSet(b.dataset.sp)));
+  const pb = document.getElementById('ab-pause');
+  if(pb) pb.addEventListener('click', () => {
+    AI_PAUSED = !AI_PAUSED;
+    if(AI_PAUSED){ aiCancelPending(); updateAiBanner(); }
+    else { updateAiBanner(); ensureBotScheduled(); }
+  });
 }
 
 /* ---------------- 아침 ---------------- */
@@ -3509,6 +4421,8 @@ function botEvening(f){
    초기화 · 이벤트 연결
    ============================================================ */
 function initApp(){
+  initPickPanel();
+  initAiBanner();
   renderTitle();
   showScreen('title');
   document.getElementById('btn-new').addEventListener('click', () => {
@@ -3518,6 +4432,8 @@ function initApp(){
   document.getElementById('btn-resume').addEventListener('click', () => {
     const s = loadSave();
     if(!s){ toast('저장된 게임이 없습니다'); return; }
+    aiResetForNewGame();
+    if(UI.pick) pickClose();
     S = s;
     if(!S.f.VB.quests) S.f.VB.quests = [];
     UI.selected = null; UI.pending = null;
@@ -3534,7 +4450,9 @@ function initApp(){
   document.getElementById('btn-menu').addEventListener('click', showMenu);
   initPortraitTabs();
   document.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape' && isModalOpen() && UI.modal && UI.modal.dismissable !== false) closeModal();
+    if(e.key !== 'Escape') return;
+    if(UI.pick){ pickCancel(); return; }
+    if(isModalOpen() && UI.modal && UI.modal.dismissable !== false) closeModal();
   });
   renderSetup();
 }

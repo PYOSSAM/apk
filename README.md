@@ -12,7 +12,7 @@
 
 | 앱 이름 | 패키지명 | APK 파일 | 원본 미니앱 | www 용량 |
 | --- | --- | --- | --- | --- |
-| 루트 | `kr.yunpyo.boardgame.root` | `root-boardgame.apk` | `mini-apps/root-boardgame` | 2.0 MB (html 192 KB + assets 1.8 MB) |
+| 루트 | `kr.yunpyo.boardgame.root` | `root-boardgame.apk` | `mini-apps/root-boardgame` | 2.0 MB (html 245 KB + assets 1.8 MB) · **v1.1.0 (versionCode 2)** |
 | 정령섬 | `kr.yunpyo.boardgame.spiritisland` | `spirit-island.apk` | `mini-apps/spirit-island-classic` | 1.4 MB (html 145 KB + assets 1.3 MB) |
 | 글룸헤이븐: 사자의 턱 | `kr.yunpyo.boardgame.jotl` | `gloomhaven-jotl.apk` | `mini-apps/gloomhaven-jotl` | 1.6 MB (html 197 KB + assets 1.4 MB) |
 
@@ -29,7 +29,16 @@
 - 빌드: `cd dragons-of-etchinstone && gradle assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
 - 직링크: `https://github.com/PYOSSAM/apk/raw/main/releases/dragons-of-etchinstone.apk`
 
-공통: `compileSdk 34` · `targetSdk 34` · `minSdk 24` (Android 7.0+) · `versionCode 1` · `versionName "1.0.0"` (에친스톤의 용들만 v1.2.0 · versionCode 3) · 세로 고정(`android:screenOrientation="portrait"`) · 외부 라이브러리 없음(순수 Java + 표준 SDK).
+공통: `compileSdk 34` · `targetSdk 34` · `minSdk 24` (Android 7.0+) · `versionCode 1` · `versionName "1.0.0"` (에친스톤의 용들 v1.2.0 · versionCode 3, 루트 v1.1.0 · versionCode 2) · 세로 고정(`android:screenOrientation="portrait"`) · 외부 라이브러리 없음(순수 Java + 표준 SDK).
+
+## 루트 v1.1.0 (2026-12-30) — 이동 선택 UI · AI 턴 시각화
+
+- 프로젝트: `apps/root` (기존과 같은 구조·같은 debug keystore 서명 → 기존 v1.0.0 위에 업그레이드 설치).
+- **이동·공터 선택**: 전체 화면 모달 대신 **지도에서 공터를 직접 탭**하는 비차단 플로팅 패널(드래그 이동·접기·반투명). 출발지는 금색, 도착 가능/선택 가능 공터는 청록색 펄스 테두리와 연결선 강조. 행군(출발→도착→병사 수 스테퍼), 연합 이동, 방랑자 이동(숲 출입 포함), 건설, 과로, 조직화, 기지 모집, 이어리 칙령(이동·징집·건설·전투), 전투 공터/대상 선택이 모두 이 방식으로 바뀌었습니다.
+- **AI 턴 속도·시각화**: AI(이어리·연합·방랑자)의 아침·낮·저녁 각 행동을 단계별 지연(보통: 일반 약 0.95초, 이동·전투·건설 등 핵심 약 1.25초)으로 순차 재생. 상단 AI 배너에 진영·단계·행동 설명과 속도 토글(**느림/보통/빠름/스킵**)·**⏸ 일시정지**가 있고, 지도에는 공터 펄스·이동 연결선과 토큰 이동·전투 ⚔️·주사위/피해 결과가 표시됩니다. 속도 설정은 `localStorage`의 `root_bg_ai_speed_v1`(세이브 `root_bg_save_v1`과 별도)에 저장.
+- 타이머는 `clearTimeout` + 턴 토큰(`UI.aiSeq`) 가드로 새 게임·이어하기·타이틀 복귀·승리 시 이전 AI 타이머가 남지 않습니다.
+- 빌드: `cd apps/root && gradle assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
+- 직링크: `https://github.com/PYOSSAM/apk/raw/main/releases/root-boardgame.apk`
 
 ## 폴더 구조
 
@@ -106,7 +115,8 @@ Gradle 래퍼(`gradlew`)는 저장소에 넣지 않았습니다. CI는 `gradle/a
   - 지도·행동: 지도 + 선택한 공터 정보(지도에서 공터를 누르면 바로 아래 표시) + 할 일 버튼(행군·전투·건설·모집·과로 등).
   - 상태·카드: 현재 진영 상태 + 손패 카드.
   - 기록: 게임 로그 전체 목록.
-- 상단바: 점수 칩 가로 스크롤 + `라운드 · 차례 진영 · 단계` 한 줄 + 규칙/기록/메뉴 버튼.
+- 상단바: 점수 칩 가로 스크롤 + `라운드 · 차례 진영 · 단계` 한 줄 + 규칙/기록/메뉴 버튼. AI 차례에는 아래에 AI 배너(행동 설명 + 느림/보통/빠름/스킵 + ⏸)가 붙습니다.
+- 선택 패널은 세로 화면에서 하단 탭·로그 줄 위에 도킹(지도 가림 0), 드래그·접기 가능.
 
 정령섬 (`apps/spirit-island`)
 
